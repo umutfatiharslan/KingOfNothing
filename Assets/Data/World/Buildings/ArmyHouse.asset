@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cc00b9b52253603449d73501ff072d07, type: 3}
   m_Name: ArmyHouse
   m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.World.BuildingDefinition
-  displayName: Army House
+  displayName: "K\u0131\u015Fla"
   kind: 16
   frames:
   - {fileID: 21300000, guid: 2bb7266a2b9e4494db34c60ba04a19a4, type: 3}
@@ -42,10 +42,24 @@ MonoBehaviour:
   stump: {fileID: 0}
   foodValue: 0
   rawFood: 0
+  cookedEquivalent: 0
+  freshDays: 0
+  placeholderId: 
+  healthDice:
+    count: 0
+    sides: 0
+    bonus: 0
+  flammable: 1
   buildingType: 2
-  description: 'Archery: soldiers train their war stats here (paid from its own storage);
-    class changes.'
+  description: "Asker te\xE7hizat\u0131 burada ku\u015Fan\u0131l\u0131r ya da \xE7\u0131kar\u0131l\u0131r
+    (8 saniye i\xE7eride)."
   menuIcon: {fileID: 0}
+  colorSprites:
+  - {fileID: 21300000, guid: 2bb7266a2b9e4494db34c60ba04a19a4, type: 3}
+  - {fileID: 21300000, guid: 1d779a0d7152745999fafde02345208d, type: 3}
+  - {fileID: 21300000, guid: 40fa9502a6dcb4bdf8829c8654ceecb0, type: 3}
+  - {fileID: 21300000, guid: c57a41b4b0b14434e9e3dc5a426febef, type: 3}
+  - {fileID: 21300000, guid: 5bdc3e2b64c8049f4a66e1061f28dd70, type: 3}
   finishedScale: 1
   centerOnFootprint: 0
   drawUnderCharacters: 0
@@ -84,7 +98,7 @@ MonoBehaviour:
   inventorySlots: 6
   slotCapacity: 100
   perchOffset: {x: 0, y: 2.3}
-  mannedHealthBonus: 100
+  mannedHealthBonus: 20
   archerRangeMultiplier: 2
   archeryBonusPerStep: 1
   archeryBonusMax: 5
@@ -114,4 +128,4 @@ MonoBehaviour:
   mineOutput: {fileID: 0}
   mineInterval: 5
   mineReserve: 500
-  buildingDataVersion: 4
+  buildingDataVersion: 15

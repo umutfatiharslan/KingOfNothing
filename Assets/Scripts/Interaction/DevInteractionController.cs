@@ -36,7 +36,14 @@ namespace KingOfNothing.Interaction
             Characters,
         }
 
-        static readonly string[] ToolNames = { "Select", "Hit", "Destroy", "Place", "Move", "Characters" };
+        static readonly string[] ToolNames = { "Seç", "Vur", "Yok et", "Yerleştir", "Taşı", "Canlılar" };
+        /// <summary>Goblins the "Canlılar" tool adds (the bosses keep their own places).</summary>
+        static readonly KingOfNothing.Goblins.GoblinType[] SpawnGoblins =
+        {
+            KingOfNothing.Goblins.GoblinType.Normal, KingOfNothing.Goblins.GoblinType.Torch, KingOfNothing.Goblins.GoblinType.Dynamite,
+            KingOfNothing.Goblins.GoblinType.TNT, KingOfNothing.Goblins.GoblinType.Baby, KingOfNothing.Goblins.GoblinType.HalfTransformed,
+            KingOfNothing.Goblins.GoblinType.CampChief, KingOfNothing.Goblins.GoblinType.GreatChief, KingOfNothing.Goblins.GoblinType.ChainGuard,
+        };
         static readonly KingOfNothing.Characters.VillagerRole[] SpawnRoles =
         {
             KingOfNothing.Characters.VillagerRole.Villager, KingOfNothing.Characters.VillagerRole.Warrior,
@@ -170,7 +177,7 @@ namespace KingOfNothing.Interaction
 
                 case DevTool.Destroy:
                     if (right) SetTool(DevTool.None);
-                    else if (left) BeginStroke("Destroy");
+                    else if (left) BeginStroke("Yok et");
                     if (stroking) DestroyAt(world, false);
                     return;
 
@@ -178,7 +185,7 @@ namespace KingOfNothing.Interaction
                     if (right) SetTool(DevTool.None);
                     else if (left)
                     {
-                        BeginStroke("Place");
+                        BeginStroke("Yerleştir");
                         PlaceAt(world);
                         lastBrushPoint = world;
                     }
@@ -304,6 +311,14 @@ namespace KingOfNothing.Interaction
                 Debug.LogWarning("[Dev] No StartingPartySpawner in the scene (it holds the villager prefab).");
                 return;
             }
+            if (spawnRole >= SpawnRoles.Length)
+            {
+                // a goblin of the chosen kind
+                var type = SpawnGoblins[Mathf.Clamp(spawnRole - SpawnRoles.Length, 0, SpawnGoblins.Length - 1)];
+                KingOfNothing.Goblins.Goblin.Spawn(type, world);
+                if (logActions) Debug.Log($"[Dev] Added goblin ({type})");
+                return;
+            }
             var role = SpawnRoles[Mathf.Clamp(spawnRole, 0, SpawnRoles.Length - 1)];
             var villager = spawner.SpawnVillager(role, world);
             if (villager != null && logActions) Debug.Log($"[Dev] Added {villager.DisplayName} ({role})");
@@ -361,7 +376,7 @@ namespace KingOfNothing.Interaction
             if (targets.Count == 0) return;
             ObjectSelection.Clear();
             var history = History;
-            history?.BeginAction($"Destroy {targets.Count} objects");
+            history?.BeginAction($"{targets.Count} nesneyi yok et");
             foreach (var o in targets) if (o != null) o.Remove();
             history?.EndAction();
             if (logActions) Debug.Log($"[Dev] Destroyed {targets.Count} selected objects");
@@ -379,7 +394,7 @@ namespace KingOfNothing.Interaction
             damageable.ApplyHit(power, null);
             if (logActions)
             {
-                string health = target is ResourceNode node ? $" ({node.Health}/{node.MaxHealth} HP)" : "";
+                string health = target is ResourceNode node ? $" ({node.Health}/{node.MaxHealth} can)" : "";
                 Debug.Log($"[Dev] Hit {target.DisplayName} for {power}{health}");
             }
         }
@@ -406,7 +421,7 @@ namespace KingOfNothing.Interaction
             if (target == null) return;
             ObjectSelection.Remove(target);
             var history = History;
-            if (ownAction) history?.BeginAction($"Destroy {target.DisplayName}");
+            if (ownAction) history?.BeginAction($"Yok et: {target.DisplayName}");
             target.Remove();
             if (ownAction) history?.EndAction();
             strokeCount++;
@@ -462,7 +477,7 @@ namespace KingOfNothing.Interaction
             var targets = new List<Vector2Int>(preview.Targets);
             preview.End();
             var history = History;
-            history?.BeginAction(objects.Count == 1 && objects[0] != null ? $"Move {objects[0].DisplayName}" : $"Move {objects.Count} objects");
+            history?.BeginAction(objects.Count == 1 && objects[0] != null ? $"Taşı: {objects[0].DisplayName}" : $"{objects.Count} nesneyi taşı");
             for (int i = 0; i < objects.Count; i++)
                 if (objects[i] != null) objects[i].MoveTo(targets[i]);
             history?.EndAction();
@@ -479,7 +494,7 @@ namespace KingOfNothing.Interaction
             if (boxDragging && Mouse.current != null)
                 ObjectSelection.DrawScreenBox(boxStart, Mouse.current.position.ReadValue());
             if (!showPanel) return;
-            windowRect = GUILayout.Window(WindowId, windowRect, DrawWindow, "Developer Tools (F2)", UiStyle.Window);
+            windowRect = GUILayout.Window(WindowId, windowRect, DrawWindow, "Geliştirici Araçları (F2)", UiStyle.Window);
             ScreenUi.Block(windowRect); // no map zoom / clicks through the panel
         }
 
@@ -491,19 +506,19 @@ namespace KingOfNothing.Interaction
             switch (tool)
             {
                 case DevTool.None:
-                    GUILayout.Label("Click / Shift+click / Shift+drag: select  |  Del: delete selected");
-                    GUILayout.Label("Right click on objects: actions (Destroy / Move Developer Mode)");
-                    GUILayout.Label("Ctrl+Left: hit  |  Ctrl+Right: destroy");
+                    GUILayout.Label("Tık / Shift+tık / Shift+sürükle: seç  |  Del: seçileni sil");
+                    GUILayout.Label("Nesneye sağ tık: eylemler (Yok et / Taşı, geliştirici)");
+                    GUILayout.Label("Ctrl+Sol: vur  |  Ctrl+Sağ: yok et");
                     break;
                 case DevTool.Hit:
-                    GUILayout.Label($"Hit power: {HitPower}");
+                    GUILayout.Label($"Vuruş gücü: {HitPower}");
                     HitPower = Mathf.RoundToInt(GUILayout.HorizontalSlider(HitPower, 1, 200));
                     break;
                 case DevTool.Destroy:
-                    GUILayout.Label("Click, or hold and drag to delete many.");
+                    GUILayout.Label("Tıkla ya da basılı tutup sürükleyerek çok sayıda sil.");
                     break;
                 case DevTool.Place:
-                    GUILayout.Label("Click, or hold and drag to paint (overlapping allowed).");
+                    GUILayout.Label("Tıkla ya da basılı tutup sürükleyerek boya (üst üste gelebilir).");
                     DrawPalette();
                     break;
                 case DevTool.Characters:
@@ -511,8 +526,8 @@ namespace KingOfNothing.Interaction
                     break;
                 case DevTool.Move:
                     GUILayout.Label(preview.IsActive
-                        ? $"Click where to put {preview.Objects.Count} object(s) (overlap allowed). Right click: cancel."
-                        : "Click an object, or drag a box over several.");
+                        ? $"{preview.Objects.Count} nesnenin konacağı yeri tıkla (üst üste gelebilir). Sağ tık: vazgeç."
+                        : "Bir nesneye tıkla ya da birkaçının üzerine kutu çiz.");
                     break;
             }
             int count = ObjectSelection.Count;
@@ -520,9 +535,9 @@ namespace KingOfNothing.Interaction
             {
                 using (new GUILayout.HorizontalScope())
                 {
-                    GUILayout.Label($"Selected: {count}");
-                    if (GUILayout.Button("Delete")) DestroySelection();
-                    if (GUILayout.Button("Clear")) ObjectSelection.Clear();
+                    GUILayout.Label($"Seçili: {count}");
+                    if (GUILayout.Button("Sil")) DestroySelection();
+                    if (GUILayout.Button("Temizle")) ObjectSelection.Clear();
                 }
             }
 
@@ -537,30 +552,30 @@ namespace KingOfNothing.Interaction
             if (history == null)
             {
                 GUILayout.Label(generator != null && !generator.ShowsOriginalMap
-                    ? "Test map (not the original): changes are not saved."
-                    : "Changes are not saved (see MapGenerator > Edited map).");
+                    ? "Deneme haritası (orijinal değil): değişiklikler kaydedilmez."
+                    : "Değişiklikler kaydedilmez (MapGenerator > Edited map).");
                 return;
             }
 
-            GUILayout.Label($"Edited map: {history.AppliedCount} changes" +
-                            (history.HistoryCount > history.AppliedCount ? $" ({history.HistoryCount - history.AppliedCount} undone)" : "") +
-                            (history.FileExists ? "" : " - no file yet (= original)"));
+            GUILayout.Label($"Düzenlenen harita: {history.AppliedCount} değişiklik" +
+                            (history.HistoryCount > history.AppliedCount ? $" ({history.HistoryCount - history.AppliedCount} geri alındı)" : "") +
+                            (history.FileExists ? "" : " - henüz dosya yok (= orijinal)"));
 
             using (new GUILayout.HorizontalScope())
             {
                 GUI.enabled = history.CanUndo;
-                if (GUILayout.Button(new GUIContent("Undo", history.UndoLabel))) Undo();
+                if (GUILayout.Button(new GUIContent("Geri al", history.UndoLabel))) Undo();
                 GUI.enabled = history.CanRedo;
-                if (GUILayout.Button(new GUIContent("Redo", history.RedoLabel))) Redo();
+                if (GUILayout.Button(new GUIContent("Yinele", history.RedoLabel))) Redo();
                 GUI.enabled = true;
             }
             string undo = history.UndoLabel;
-            if (undo != null) GUILayout.Label("Last: " + undo);
+            if (undo != null) GUILayout.Label("Son: " + undo);
 
             if (confirmReset && Time.unscaledTime > confirmResetUntil) confirmReset = false;
             if (!confirmReset)
             {
-                if (GUILayout.Button("Reset map to original")) 
+                if (GUILayout.Button("Haritayı orijinale döndür")) 
                 {
                     confirmReset = true;
                     confirmResetUntil = Time.unscaledTime + 5f;
@@ -568,25 +583,28 @@ namespace KingOfNothing.Interaction
             }
             else
             {
-                GUILayout.Label("Deletes the edited map file. Sure?");
+                GUILayout.Label("Düzenlenen harita dosyası silinir. Emin misin?");
                 using (new GUILayout.HorizontalScope())
                 {
-                    if (GUILayout.Button("Yes, reset"))
+                    if (GUILayout.Button("Evet, sıfırla"))
                     {
                         confirmReset = false;
                         CancelAll();
                         generator.ResetToOriginal();
                     }
-                    if (GUILayout.Button("Cancel")) confirmReset = false;
+                    if (GUILayout.Button("Vazgeç")) confirmReset = false;
                 }
             }
-            if (GUILayout.Button(new GUIContent("Open saves folder", history.FilePath))) OpenSavesFolder();
+            if (GUILayout.Button(new GUIContent("Kayıt klasörünü aç", history.FilePath))) OpenSavesFolder();
+            // Fog of war on / off (it keeps recording what was explored)
+            bool fogHidden = KingOfNothing.Visuals.FogOfWar.HiddenByDeveloper;
+            if (GUILayout.Button(fogHidden ? "Savaş sisini aç" : "Savaş sisini kapat")) KingOfNothing.Visuals.FogOfWar.HiddenByDeveloper = !fogHidden;
 
             // Characters, sheep, marks and the game time are saved in their own file
             if (confirmCharacters && Time.unscaledTime > confirmCharactersUntil) confirmCharacters = false;
             if (!confirmCharacters)
             {
-                if (GUILayout.Button(new GUIContent("Reset characters", KingOfNothing.Characters.CharacterSave.FilePath)))
+                if (GUILayout.Button(new GUIContent("Yeni oyun başlat", KingOfNothing.Characters.CharacterSave.FilePath)))
                 {
                     confirmCharacters = true;
                     confirmCharactersUntil = Time.unscaledTime + 5f;
@@ -594,16 +612,16 @@ namespace KingOfNothing.Interaction
             }
             else
             {
-                GUILayout.Label("New party and sheep, the character save is deleted. Sure?");
+                GUILayout.Label("Oyun kaydı silinir ve yeni oyun akışı açılır. Emin misin?");
                 using (new GUILayout.HorizontalScope())
                 {
-                    if (GUILayout.Button("Yes, reset characters"))
+                    if (GUILayout.Button("Evet, yeni oyun"))
                     {
                         confirmCharacters = false;
                         CancelAll();
                         KingOfNothing.Characters.CharacterSave.ResetCharacters();
                     }
-                    if (GUILayout.Button("Cancel")) confirmCharacters = false;
+                    if (GUILayout.Button("Vazgeç")) confirmCharacters = false;
                 }
             }
         }
@@ -645,7 +663,7 @@ namespace KingOfNothing.Interaction
             var palette = SortedPalette;
             if (palette.Count == 0)
             {
-                GUILayout.Label("No objects in the settings.");
+                GUILayout.Label("Ayarlarda nesne yok.");
                 return;
             }
             if (placeDefinition == null || !palette.Contains(placeDefinition)) placeDefinition = palette[0];
@@ -660,10 +678,22 @@ namespace KingOfNothing.Interaction
 
         void DrawCharacters()
         {
-            GUILayout.Label("Choose a profession, then click the map to add a character.");
+            GUILayout.Label("Bir canlı seç, sonra eklemek için haritaya tıkla.");
+            GUILayout.Label("Köylüler");
             var names = new string[SpawnRoles.Length];
-            for (int i = 0; i < names.Length; i++) names[i] = SpawnRoles[i].ToString();
-            spawnRole = GUILayout.SelectionGrid(Mathf.Clamp(spawnRole, 0, names.Length - 1), names, 3);
+            for (int i = 0; i < names.Length; i++) names[i] = KingOfNothing.Characters.VillagerRoles.Name(SpawnRoles[i]);
+            int pick = GUILayout.SelectionGrid(spawnRole < SpawnRoles.Length ? spawnRole : -1, names, 3);
+            if (pick >= 0 && pick != spawnRole && pick < SpawnRoles.Length) spawnRole = pick;
+            GUILayout.Label("Goblinler");
+            var gs = KingOfNothing.Goblins.GoblinSettings.Current;
+            var goblinNames = new string[SpawnGoblins.Length];
+            for (int i = 0; i < goblinNames.Length; i++)
+            {
+                var block = gs != null ? gs.Stats(SpawnGoblins[i]) : null;
+                goblinNames[i] = block != null && !string.IsNullOrEmpty(block.typeName) ? block.typeName : SpawnGoblins[i].ToString();
+            }
+            int gPick = GUILayout.SelectionGrid(spawnRole >= SpawnRoles.Length ? spawnRole - SpawnRoles.Length : -1, goblinNames, 3);
+            if (gPick >= 0 && gPick + SpawnRoles.Length != spawnRole) spawnRole = gPick + SpawnRoles.Length;
         }
     }
 }

@@ -16,10 +16,10 @@ namespace KingOfNothing.EditorTools
     /// Creates the default data assets of the map from the Tiny Swords packs, following the map generation
     /// rules document: ground tile sets, spawnable objects, the 7 biomes with their spawn rules, the global
     /// rules (gold mines, pumpkins, skulls and bones, water rocks), the reference map, the map settings, the map
-    /// edit log, a name pool, trait templates and the villager prefab.
+    /// edit log, a name pool and the villager prefab.
     /// Existing assets are kept unless "overwrite" is true, so values tuned in the Inspector are not lost.
     /// </summary>
-    public static class DefaultMapAssetsBuilder
+    public static partial class DefaultMapAssetsBuilder
     {
         const string TS = "Assets/Tiny Swords/";
         const string TSOld = "Assets/Tiny Swords Old/";
@@ -36,7 +36,6 @@ namespace KingOfNothing.EditorTools
         /// <summary>Developer edit log of an older version (replaced by OriginalMap + the edited map file).</summary>
         const string ObsoleteEditLogPath = DataRoot + "/MapEdits.asset";
         public const string NamePoolPath = "Assets/Data/Characters/NamePool.asset";
-        public const string TraitFolder = "Assets/Data/Characters/Traits";
         public const string VillagerPrefabPath = "Assets/Prefabs/Characters/Villager.prefab";
         public const string PawnAnimationsPath = "Assets/Data/Characters/PawnAnimations_Blue.asset";
         const string PawnFolder = TS + "Pawn and Resources/Pawn/Blue Pawn/";
@@ -66,7 +65,6 @@ namespace KingOfNothing.EditorTools
 
                 EditorUtility.DisplayProgressBar("King of Nothing", "Characters...", 0.9f);
                 BuildNamePool();
-                BuildTraits();
                 BuildVillagerPrefab();
                 BuildGameplaySettings(s);
 
@@ -1142,6 +1140,8 @@ namespace KingOfNothing.EditorTools
 
             settings.stats = BuildStatSettings(s);
             settings.characters = BuildCharacterSettings(s);
+            // kon15: the design documents (items, buildings, colours, goblins, places, rules)
+            BuildKon15(s, settings);
             EditorUtility.SetDirty(settings);
         }
 
@@ -1150,17 +1150,14 @@ namespace KingOfNothing.EditorTools
         const string ToolFolder = TS + "Pawn and Resources/Tools/";
         const string SheepFolder = TS + "Pawn and Resources/Meat/Sheep/";
 
-        /// <summary>Stat rules (experience, effects, milestones, trainings): the trainings get the default items once.</summary>
+        /// <summary>Stat rules (Stat Tablosu): reset to the new defaults once for kon15, then Inspector values are kept.</summary>
         static StatSettings BuildStatSettings(Spawnables s)
         {
             var stats = StatSettings.LoadOrCreateDefault();
-            bool missingItems = stats.trainings == null || stats.trainings.Count == 0 ||
-                                stats.trainings.Exists(t => t != null && t.materials.Exists(m => m == null || m.item == null));
-            if (overwrite || stats.EditorDataVersion < 1 || missingItems)
+            if (overwrite || stats.EditorDataVersion < Kon15Version)
             {
-                stats.trainings = StatSettings.DefaultTrainings(s.WoodResource, s.Rock, s.GoldResource, s.BushBranch, s.Mushrooms[1], s.RawMeat,
-                    s.PumpkinItem, null);
-                stats.EditorDataVersion = 1;
+                ResetToDefaults(stats);
+                stats.EditorDataVersion = Kon15Version;
                 EditorUtility.SetDirty(stats);
             }
             return stats;
@@ -1170,7 +1167,8 @@ namespace KingOfNothing.EditorTools
         static CharacterSettings BuildCharacterSettings(Spawnables s)
         {
             var c = CharacterSettings.LoadOrCreateDefault();
-            bool all = overwrite || c.EditorDataVersion < 1;
+            bool all = overwrite || c.EditorDataVersion < Kon15Version;
+            if (all) ResetToDefaults(c);
             T Keep<T>(T current, T value) where T : Object => all || current == null ? value : current;
             Sprite[] KeepFrames(Sprite[] current, string path) => all || current == null || current.Length == 0 ? Frames(path) : current;
 
@@ -1180,19 +1178,17 @@ namespace KingOfNothing.EditorTools
             c.priestAvatar = Keep(c.priestAvatar, First(AvatarFolder + "Avatars_04.png"));
             c.villagerAvatar = Keep(c.villagerAvatar, First(AvatarFolder + "Avatars_05.png"));
             c.xpArrow = Keep(c.xpArrow, First(IconFolder + "Icon_07.png"));
-            c.recreationIcon = Keep(c.recreationIcon, First(IconFolder + "Icon_12.png"));
             c.chopMark = Keep(c.chopMark, First(ToolFolder + "Tool_02.png"));
             c.mineMark = Keep(c.mineMark, First(ToolFolder + "Tool_04.png"));
             c.harvestMark = Keep(c.harvestMark, First(ToolFolder + "Tool_03.png"));
             c.huntMark = Keep(c.huntMark, First(ToolFolder + "Tool_03.png"));
             c.rawMeat = Keep(c.rawMeat, s.RawMeat);
             c.cookedMeat = Keep(c.cookedMeat, s.CookedMeat);
-            c.feastMeat = Keep(c.feastMeat, s.FeastMeat);
             c.masterMeat = Keep(c.masterMeat, s.MasterMeat);
             c.sheepIdle = KeepFrames(c.sheepIdle, SheepFolder + "Sheep_Idle.png");
             c.sheepMove = KeepFrames(c.sheepMove, SheepFolder + "Sheep_Move.png");
             c.sheepGrass = KeepFrames(c.sheepGrass, SheepFolder + "Sheep_Grass.png");
-            c.EditorDataVersion = 1;
+            c.EditorDataVersion = Kon15Version;
             EditorUtility.SetDirty(c);
             return c;
         }
@@ -1339,11 +1335,11 @@ namespace KingOfNothing.EditorTools
                     Rule("Gold Stones", SmallGold(s), Scatter(1.5f, 0f, 15, new IntRange(1, 2), 2, 0.5f)),
                 }));
 
-            // Swamp (color5): very dense trees and lots of water; characters walk at x0.25.
+            // Swamp (color5): very dense trees and lots of water; characters walk at x0.5.
             // The trees are the existing ones until the swamp tree asset arrives (then only this rule changes).
             var swampForest = Forest(480f, 0.38f, 0.45f, 1);
             swampForest.clusterSize = new IntRange(3, 8);
-            biomes.Add(Biome("Swamp", "Swamp (color5)", new Color32(80, 110, 70, 255), tiles.Color[5], 0.25f,
+            biomes.Add(Biome("Swamp", "Swamp (color5)", new Color32(80, 110, 70, 255), tiles.Color[5], 0.5f,
                 new BiomeGenerationProfile
                 {
                     placementMode = BiomePlacementMode.Regional,
@@ -1572,43 +1568,6 @@ namespace KingOfNothing.EditorTools
             if (fresh) EditorUtility.SetDirty(pool);
         }
 
-        static TraitDefinition Trait(string file, string displayName, string description, string flavor, TraitTrigger trigger,
-            float chance, bool hidden, float work, float move, float moraleDrain)
-        {
-            var asset = LoadOrCreate<TraitDefinition>($"{TraitFolder}/{file}.asset", out bool fresh);
-            if (!fresh) return asset;
-            asset.EditorSetup(displayName, description, flavor, trigger, chance, hidden, work, move, moraleDrain);
-            EditorUtility.SetDirty(asset);
-            return asset;
-        }
-
-        /// <summary>A few GDD traits as templates; the ones that change speed are used by the starting party.</summary>
-        public static List<TraitDefinition> BuildTraits()
-        {
-            return new List<TraitDefinition>
-            {
-                Trait("Hasty", "Hasty", "Always runs.", "Why walk when you can run?", TraitTrigger.GameStart, 1f, false, 1f, 1.4f, 0f),
-                Trait("NightOwl", "Night Owl", "Yawns during the day and works slower; works faster at night.",
-                    "Sleep is for the weak.", TraitTrigger.Random, 0.05f, true, 0.8f, 1f, 0f),
-                Trait("StoneEater", "Stone Eater", "Eats stones when starving; walks slower afterwards.",
-                    "Crunchy.", TraitTrigger.Starvation, 0.3f, true, 1f, 0.7f, 0f),
-                Trait("Sluggish", "Sluggish", "Takes their time. Every time.", "No rush.", TraitTrigger.GameStart, 1f, false, 1f, 0.75f, 0f),
-                FearOfHeights(),
-            };
-        }
-
-        /// <summary>An archer with this trait is useless on an archer tower (revealed when put on one).</summary>
-        static TraitDefinition FearOfHeights()
-        {
-            var trait = Trait("FearOfHeights", "Fear of Heights", "Useless on an archer tower: cannot shoot from up there.",
-                "The ground is where I belong.", TraitTrigger.Manual, 1f, true, 1f, 1f, 0f);
-            if (!trait.UselessOnTowers)
-            {
-                trait.EditorSetUselessOnTowers(true);
-                EditorUtility.SetDirty(trait);
-            }
-            return trait;
-        }
 
         /// <summary>Every "Pawn_*" sheet of one colour: idle / run, tools (idle, run, interact) and carrying.</summary>
         static PawnAnimationSet BuildPawnAnimations()

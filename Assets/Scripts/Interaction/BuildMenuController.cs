@@ -112,9 +112,24 @@ namespace KingOfNothing.Interaction
             CapturesMouse = true;
             var go = new GameObject("Building Preview");
             ghost = go.AddComponent<SpriteRenderer>();
-            ghost.sprite = definition.PreviewSprite;
             ghost.sortingOrder = short.MaxValue - 20;
-            go.transform.localScale = new Vector3(definition.finishedScale, definition.finishedScale, 1f);
+            if (definition.UsesPlaceholder && definition.FinishedSprite == null)
+            {
+                // A building without art yet: its coloured square
+                var e = KingOfNothing.Visuals.PlaceholderCatalog.Current.Get(definition.PlaceholderId);
+                ghost.sprite = KingOfNothing.Utilities.ProceduralSprites.BottomSquare;
+                ghostTint = e.color;
+                float size = ghost.sprite.bounds.size.x;
+                go.transform.localScale = new Vector3(e.size.x / size, e.size.y / size, 1f);
+                ghostPlaceholder = true;
+            }
+            else
+            {
+                ghost.sprite = definition.FinishedSprite;
+                ghostTint = Color.white;
+                ghostPlaceholder = false;
+                go.transform.localScale = new Vector3(definition.finishedScale, definition.finishedScale, 1f);
+            }
         }
 
         void CancelPlacement()
@@ -125,11 +140,20 @@ namespace KingOfNothing.Interaction
             ghost = null;
         }
 
+        Color ghostTint = Color.white;
+        bool ghostPlaceholder;
+
         void UpdateGhost()
         {
             if (ghost == null || ghost.sprite == null) return;
-            ghost.transform.position = SpritePosition(placing, ghost.sprite, placingCell);
-            ghost.color = placingValid ? Settings.placementValidTint : Settings.placementInvalidTint;
+            if (ghostPlaceholder)
+            {
+                var fp = placing.Footprint;
+                ghost.transform.position = WorldObjectFactory.BasePoint(fp, placingCell, Vector2.zero);
+            }
+            else ghost.transform.position = SpritePosition(placing, ghost.sprite, placingCell);
+            var t = placingValid ? Settings.placementValidTint : Settings.placementInvalidTint;
+            ghost.color = new Color(t.r * ghostTint.r, t.g * ghostTint.g, t.b * ghostTint.b, t.a);
         }
 
         /// <summary>Where the finished sprite of a building on this cell is drawn (same rules as Building).</summary>
@@ -155,7 +179,7 @@ namespace KingOfNothing.Interaction
             problem = null;
             if (definition.maxCount >= 0 && Building.CountOf(definition) >= definition.maxCount)
             {
-                problem = definition.maxCount == 1 ? $"Only one {definition.DisplayName}" : $"At most {definition.maxCount}";
+                problem = definition.maxCount == 1 ? $"Yalnızca bir {definition.DisplayName} olabilir" : $"En çok {definition.maxCount} tane";
                 return false;
             }
             var area = new RectInt(cell, definition.Footprint);
@@ -163,8 +187,8 @@ namespace KingOfNothing.Interaction
             for (int x = area.xMin; x < area.xMax; x++)
             {
                 var c = new Vector2Int(x, y);
-                if (!map.InBounds(c)) { problem = "Outside the map"; return false; }
-                if (!definition.isBridge && !map.IsLand(c)) { problem = "Needs land"; return false; }
+                if (!map.InBounds(c)) { problem = "Haritanın dışında"; return false; }
+                if (!definition.isBridge && !map.IsLand(c)) { problem = "Kara gerekir"; return false; }
             }
             // Bridges may overlap other structures in developer mode
             bool overlapAllowed = definition.isBridge && GameModeManager.IsDeveloperMode;
@@ -175,10 +199,10 @@ namespace KingOfNothing.Interaction
                 // Bridges never lie on top of each other (they join by touching), not even in developer mode
                 if (definition.isBridge && o is Building other && other.Info != null && other.Info.isBridge)
                 {
-                    problem = "Bridges join by touching each other, not by overlapping";
+                    problem = "Köprüler üst üste gelmez, uç uca eklenir";
                     return false;
                 }
-                if (!overlapAllowed && BlocksSite(o)) { problem = $"{o.DisplayName} is in the way"; return false; }
+                if (!overlapAllowed && BlocksSite(o)) { problem = $"{o.DisplayName} yolda"; return false; }
             }
             if (definition.isBridge && !BridgeRules.CanPlace(map, area, out problem)) return false;
             return true;
@@ -195,7 +219,7 @@ namespace KingOfNothing.Interaction
         {
             bool needs = NeedsMaterials(definition);
             var history = generator != null ? generator.History : null;
-            history?.BeginAction($"Template: {definition.DisplayName}");
+            history?.BeginAction($"Taslak: {definition.DisplayName}");
             var parent = generator != null ? generator.EditsRoot : null;
             var cleared = new List<WorldObject>();
             map.CollectObjects(new RectInt(cell, definition.Footprint), cleared);
@@ -217,9 +241,9 @@ namespace KingOfNothing.Interaction
         {
             if (building == null || building.Info == null || !building.Info.gameOverWhenDestroyed) return;
             gameOver = true;
-            gameOverText = $"{building.Definition.DisplayName} is gone. The kingdom is lost.";
+            gameOverText = $"{building.Definition.DisplayName} düştü. Krallık kaybedildi.";
             Debug.Log("[Buildings] GAME OVER: " + gameOverText);
-            if (Settings.pauseOnGameOver) Time.timeScale = 0f;
+            if (Settings.pauseOnGameOver) TimeControl.SetGameOver(true);
         }
 
         // ------------------------------------------------------------------ GUI
@@ -236,24 +260,21 @@ namespace KingOfNothing.Interaction
 
             DrawResourceBar();
 
-            // Bottom left: build button and the game day
-            var clock = GameClock.Instance;
-            string day = clock != null ? $"Day {clock.Day} ({Mathf.FloorToInt(clock.DayProgress * 24f):00}:00)" : "";
-            buttonRect = new Rect(10f, Screen.height - 40f, 560f, 30f);
+            // Bottom left: the villagers' windows and the build button (the date is on the HUD)
+            buttonRect = new Rect(10f, Screen.height - 40f, 520f, 30f);
             GUILayout.BeginArea(buttonRect);
             using (new GUILayout.HorizontalScope())
             {
                 // Characters, Schedule and Work (left of Build)
                 var windows = CharacterWindows.Ensure();
-                if (GUILayout.Toggle(windows.ListOpen, "Characters", GUI.skin.button, GUILayout.Width(90f)) != windows.ListOpen) windows.ToggleList();
-                if (GUILayout.Toggle(windows.ScheduleOpen, "Schedule", GUI.skin.button, GUILayout.Width(80f)) != windows.ScheduleOpen) windows.ToggleSchedule();
-                if (GUILayout.Toggle(windows.WorkOpen, "Work", GUI.skin.button, GUILayout.Width(60f)) != windows.WorkOpen) windows.ToggleWork();
-                if (GUILayout.Button(open ? $"Close build menu ({Settings.buildMenuKey})" : $"Build ({Settings.buildMenuKey})", GUILayout.Width(150f)))
+                if (GUILayout.Toggle(windows.ListOpen, "Köylüler", GUI.skin.button, GUILayout.Width(90f)) != windows.ListOpen) windows.ToggleList();
+                if (GUILayout.Toggle(windows.ScheduleOpen, "Gün Planı", GUI.skin.button, GUILayout.Width(90f)) != windows.ScheduleOpen) windows.ToggleSchedule();
+                if (GUILayout.Toggle(windows.WorkOpen, "İşler", GUI.skin.button, GUILayout.Width(70f)) != windows.WorkOpen) windows.ToggleWork();
+                if (GUILayout.Button(open ? $"İnşa menüsünü kapat ({Settings.buildMenuKey})" : $"İnşa ({Settings.buildMenuKey})", GUILayout.Width(170f)))
                 {
                     if (placing != null) CancelPlacement();
                     open = !open;
                 }
-                GUILayout.Label(day);
             }
             GUILayout.EndArea();
             ScreenUi.Block(buttonRect);
@@ -262,15 +283,15 @@ namespace KingOfNothing.Interaction
             {
                 var hint = new Rect(Screen.width * 0.5f - 260f, 50f, 520f, 26f);
                 GUI.Box(hint, placingValid
-                    ? $"{placing.DisplayName}: left click to place (Shift: more), right click / Esc: cancel" +
-                      (NeedsMaterials(placing) ? $"  - needs {CostText(placing)}" : "")
+                    ? $"{placing.DisplayName}: yerleştirmek için sol tık (Shift: devam), sağ tık / Esc: vazgeç" +
+                      (NeedsMaterials(placing) ? $"  - gerekir: {CostText(placing)}" : "")
                     : $"{placing.DisplayName}: {placingProblem}");
             }
 
             if (!open) return;
             windowRect.x = 250f;
             windowRect.y = Screen.height - 50f - windowRect.height;
-            windowRect = GUILayout.Window(WindowId, windowRect, DrawWindow, "Build", UiStyle.Window, GUILayout.Width(320f));
+            windowRect = GUILayout.Window(WindowId, windowRect, DrawWindow, "İnşa", UiStyle.Window, GUILayout.Width(340f));
             ScreenUi.Block(windowRect);
         }
 
@@ -279,6 +300,7 @@ namespace KingOfNothing.Interaction
         {
             if (resourceStyle == null)
                 resourceStyle = new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft, fontSize = 14 };
+                KingOfNothing.Utilities.UiText.Fix(resourceStyle);
             var contents = Building.TreasuryContents();
             var items = new List<SpawnableDefinition>();
             foreach (var item in Settings.resourceBarItems)
@@ -289,7 +311,7 @@ namespace KingOfNothing.Interaction
             const float cell = 82f, height = 32f;
             var bar = new Rect(10f, 10f, Mathf.Max(1, items.Count) * cell + 10f, height);
             GUI.Box(bar, GUIContent.none, UiStyle.Window);
-            if (items.Count == 0) GUI.Label(new Rect(bar.x + 8f, bar.y, 200f, height), "No stores yet", resourceStyle);
+            if (items.Count == 0) GUI.Label(new Rect(bar.x + 8f, bar.y, 200f, height), "Henüz depo yok", resourceStyle);
             for (int i = 0; i < items.Count; i++)
             {
                 var item = items[i];
@@ -305,10 +327,10 @@ namespace KingOfNothing.Interaction
         {
             var menu = Settings.buildMenu;
             bool developer = GameModeManager.IsDeveloperMode;
-            GUILayout.Label(developer ? "Developer mode: building is free." : "Villagers carry the materials to the template (Supply materials).");
+            GUILayout.Label(developer ? "Geliştirici modu: inşa bedava." : "Köylüler malzemeyi taslağa taşır (Malzeme taşı).");
             if (menu == null || menu.Count == 0)
             {
-                GUILayout.Label("No buildings in the build menu.\nRun King of Nothing > Setup > Create Default Map Assets.");
+                GUILayout.Label("İnşa menüsünde bina yok.\nKing of Nothing > Setup > Create Default Map Assets komutunu çalıştır.");
             }
             else
             {
@@ -322,9 +344,11 @@ namespace KingOfNothing.Interaction
                     using (new GUILayout.HorizontalScope())
                     {
                         var icon = definition.MenuIcon;
-                        if (icon != null) DrawSprite(GUILayoutUtility.GetRect(36f, 36f, GUILayout.Width(36f)), icon);
-                        string cost = pay ? "Needs " + CostText(definition) : "Free";
-                        string label = $"{definition.DisplayName}  ({definition.MaxHealth} HP)\n{cost}" + (limitReached ? " - limit reached" : "");
+                        var iconRect = GUILayoutUtility.GetRect(36f, 36f, GUILayout.Width(36f));
+                        if (icon != null) DrawSprite(iconRect, icon);
+                        else if (definition.UsesPlaceholder) CharacterWindows.DrawPlaceholder(iconRect, definition.PlaceholderId);
+                        string cost = pay ? "Gerekir: " + CostText(definition) : "Bedava";
+                        string label = $"{definition.DisplayName}  ({definition.MaxHealth} can)\n{cost}" + (limitReached ? " - sınıra ulaşıldı" : "");
                         if (GUILayout.Button(label, GUILayout.Height(38f)))
                         {
                             open = false;
@@ -335,22 +359,28 @@ namespace KingOfNothing.Interaction
                 }
                 GUILayout.EndScrollView();
             }
-            if (GUILayout.Button("Close")) open = false;
+            if (GUILayout.Button("Kapat")) open = false;
         }
 
         public static string CostText(BuildingDefinition definition)
         {
-            if (definition.buildCost == null || definition.buildCost.Count == 0) return "Free";
+            if (definition.buildCost == null || definition.buildCost.Count == 0) return "Bedava";
             var parts = new List<string>();
             foreach (var c in definition.buildCost)
                 if (c != null && c.item != null && c.amount > 0) parts.Add($"{c.amount} {c.item.DisplayName}");
-            return parts.Count == 0 ? "Free" : string.Join(", ", parts);
+            return parts.Count == 0 ? "Bedava" : string.Join(", ", parts);
         }
 
         /// <summary>Draws an item's sprite with its tint (cooked meat...).</summary>
         public static void DrawItem(Rect area, SpawnableDefinition item)
         {
             if (item == null) return;
+            // Items without art yet: their coloured square with the name
+            if (item.UsesPlaceholder && item.PreviewSprite == null)
+            {
+                CharacterWindows.DrawPlaceholder(area, item.PlaceholderId);
+                return;
+            }
             var old = GUI.color;
             GUI.color = item.Tint;
             DrawSprite(area, item.PreviewSprite);
@@ -376,12 +406,12 @@ namespace KingOfNothing.Interaction
         {
             var rect = new Rect(Screen.width * 0.5f - 200f, Screen.height * 0.5f - 70f, 400f, 140f);
             GUILayout.BeginArea(rect, UiStyle.Window);
-            GUILayout.Label("GAME OVER");
+            GUILayout.Label("OYUN BİTTİ");
             GUILayout.Label(gameOverText);
-            if (GUILayout.Button("Continue anyway"))
+            if (GUILayout.Button("Yine de devam et"))
             {
                 gameOver = false;
-                Time.timeScale = 1f;
+                TimeControl.SetGameOver(false);
             }
             GUILayout.EndArea();
             ScreenUi.Block(rect);

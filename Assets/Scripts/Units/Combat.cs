@@ -4,59 +4,115 @@ using UnityEngine;
 
 namespace KingOfNothing.Units
 {
-    /// <summary>What kind of thing a target is (secondary hits only jump to targets of the same kind).</summary>
     public enum TargetKind
     {
         Object,
         Building,
         Animal,
         Character,
+        /// <summary>Goblins and other enemies of the kingdom.</summary>
+        Enemy,
     }
 
-    /// <summary>One hit of a weapon or a tool on a target.</summary>
+    /// <summary>Saving throws (Çekirdek Kurallar 3.7): Dex (explosions, areas, immobility), Con (bleed, burn, poison), Will (fear, song, mind).</summary>
+    public enum SaveKind
+    {
+        None,
+        Dex,
+        Con,
+        Will,
+    }
+
+    /// <summary>
+    /// One attack (Çekirdek Kurallar: D&D combat). The attacker fills the dice and bonuses; the target makes the hit
+    /// roll against its own Armor Class (d20 + hit bonus &gt;= AC; natural 20 = critical, the dice part counts twice;
+    /// natural 1 = miss), lets saves halve area damage, applies its damage reduction (capped at 60%) and the status
+    /// effects. Hunting animals and hitting buildings / objects need no hit roll.
+    /// </summary>
     public struct HitInfo
     {
+        /// <summary>Total rolled damage before % bonuses (the fixed value of the stat level, or the creature's dice).</summary>
         public int Damage;
-        /// <summary>Who hit (null = developer mouse / the world).</summary>
+        /// <summary>The dice part of Damage (counted twice on a critical hit).</summary>
+        public int DicePart;
+        /// <summary>Product of the % damage bonuses (0 = none).</summary>
+        public float Multiplier;
+        /// <summary>Extra multiplier against buildings and structures (goblins' building multiplier, War Hammer x2).</summary>
+        public float BuildingMultiplier;
+        public int HitBonus;
+        /// <summary>No hit roll (hunting animals, hitting buildings and objects, area effects with saves).</summary>
+        public bool AutoHit;
+        public bool Advantage;
+        public bool Disadvantage;
+        /// <summary>Lowest d20 that is a critical hit (0 = 20).</summary>
+        public int CritFrom;
         public Unit Attacker;
+        /// <summary>The attacking creature (villager, goblin, sheep...) for Gifts, retaliation and XP.</summary>
+        public Component Source;
         public InteractionTool Weapon;
         public bool Ranged;
-        /// <summary>Seconds the target cannot move or act (War Hammer).</summary>
+        // Status effects carried by the hit
         public float StunSeconds;
-        /// <summary>The target bleeds (axe fights).</summary>
         public bool Bleed;
-        /// <summary>The hit breaks some of the target's defense (Pickaxe Blow).</summary>
         public bool ArmorBreak;
-        /// <summary>Training on a scarecrow: no damage at all.</summary>
+        public bool Burn;
+        public float SlowSeconds;
+        public float SlowMultiplier;
+        public float KnockbackCells;
+        public float ImmobileSeconds;
+        /// <summary>Hits on the dummy (Kukla): no damage to living things, only training.</summary>
         public bool Training;
+        /// <summary>Area damage: a save of this kind against the DC halves it.</summary>
+        public SaveKind Save;
+        public int SaveDC;
+        /// <summary>Ignores every reduction and immunity (Executioner's Grace sets the target's HP to 1 instead).</summary>
+        public bool SetToOne;
+        public bool IgnoreReductions;
+        /// <summary>Fire damage (Burn ticks, burning buildings) for resistances.</summary>
+        public bool Fire;
+        /// <summary>The hit roll was already made by the attacker (arrows decide at launch); Hit and Crit hold the result.</summary>
+        public bool PreRolled;
+        /// <summary>Results written by the target.</summary>
+        public bool Hit;
+        public bool Crit;
+        public bool Saved;
+
+        public float TotalMultiplier => Multiplier <= 0f ? 1f : Multiplier;
 
         public static HitInfo Simple(int damage, Unit attacker, InteractionTool weapon, bool ranged = false) =>
-            new HitInfo { Damage = damage, Attacker = attacker, Weapon = weapon, Ranged = ranged };
+            new HitInfo { Damage = damage, Attacker = attacker, Weapon = weapon, Ranged = ranged, AutoHit = true };
+
+        /// <summary>Area damage with a save (explosions, whirlwinds, Arms of the Mother...).</summary>
+        public static HitInfo Area(int damage, Component source, SaveKind save, int dc) =>
+            new HitInfo { Damage = damage, DicePart = damage, Source = source, AutoHit = true, Save = save, SaveDC = dc };
     }
 
-    /// <summary>Anything soldiers (and fighting villagers) can attack: map objects, buildings, animals, characters.</summary>
     public interface ICombatTarget
     {
         bool IsAlive { get; }
         string DisplayName { get; }
-        /// <summary>Solid area of the target (where weapons hit).</summary>
         Rect Hitbox { get; }
-        /// <summary>Where the target stands.</summary>
         Vector2 GroundPoint { get; }
         TargetKind TargetKind { get; }
-        /// <summary>True for things that move (they are chased, not approached once).</summary>
         bool Moves { get; }
         GameObject gameObject { get; }
-        /// <summary>Applies the hit. Returns the damage really done.</summary>
         int ReceiveHit(HitInfo hit);
     }
 
-    /// <summary>Helpers for combat targets.</summary>
+    /// <summary>A living target with D&D numbers (villagers, goblins, special creatures).</summary>
+    public interface ICombatant : ICombatTarget
+    {
+        int ArmorClass { get; }
+        int SaveBonus(SaveKind kind);
+        /// <summary>Belongs to the player's side (villagers, soldiers, mercenaries).</summary>
+        bool IsPlayerSide { get; }
+    }
+
     public static class CombatTargets
     {
         public static bool Valid(ICombatTarget t) => t != null && (t as Object) != null && t.IsAlive;
 
-        /// <summary>Targets of the same kind around a point (secondary hits: cleave, impale, whirlwind, piercing arrows).</summary>
+        /// <summary>Enemies, characters, animals or buildings around a point.</summary>
         public static void Around(Vector2 point, float radius, TargetKind kind, ICombatTarget except, Unit attacker, List<ICombatTarget> result)
         {
             result.Clear();
@@ -76,7 +132,17 @@ namespace KingOfNothing.Units
                     foreach (var b in KingOfNothing.World.Buildings.Building.All)
                         if (b != null && b.CanBeHit && !ReferenceEquals(b, except) && (b.GroundPoint - point).sqrMagnitude <= r2) result.Add(b);
                     break;
+                case TargetKind.Enemy:
+                    foreach (var e in Enemies)
+                        if (e != null && e.IsAlive && !ReferenceEquals(e, except) && (e.GroundPoint - point).sqrMagnitude <= r2 && (IsHidden == null || !IsHidden(e))) result.Add(e);
+                    break;
             }
         }
+
+        /// <summary>Enemies the kingdom cannot pick as a target right now (inside a Smoke Cover).</summary>
+        public static System.Func<ICombatTarget, bool> IsHidden;
+
+        /// <summary>Every living enemy of the kingdom (goblins, hostile creatures); filled by their components.</summary>
+        public static readonly List<ICombatTarget> Enemies = new List<ICombatTarget>();
     }
 }

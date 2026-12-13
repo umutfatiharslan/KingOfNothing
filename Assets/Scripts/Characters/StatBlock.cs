@@ -4,10 +4,7 @@ using UnityEngine;
 
 namespace KingOfNothing.Characters
 {
-    /// <summary>
-    /// Villager stats (stat table v3). The numbers stay fixed so older saves keep their meaning (removed stats:
-    /// 5 Greed, 6 Gourmet, 8 Melee, 10 Research).
-    /// </summary>
+    /// <summary>The 19 stats of the stat table (Stat Tablosu). Numbers stay fixed for the save files.</summary>
     public enum StatType
     {
         Building = 0,
@@ -26,22 +23,29 @@ namespace KingOfNothing.Characters
         Healing = 17,
         WalkSpeed = 18,
         Hunger = 19,
+        MusicMastery = 20,
+        MoodCap = 21,
+        MoodFactor = 22,
     }
 
-    /// <summary>Groups of the stat table.</summary>
+    /// <summary>Families of the stat table.</summary>
     public enum StatGroup
     {
-        /// <summary>Work and production (0 = can never do the job).</summary>
+        /// <summary>Improvable work (0 = can never do or improve it).</summary>
         Work,
-        /// <summary>War (0 = can never do it).</summary>
+        /// <summary>Improvable war (0 = cannot hold the weapon).</summary>
         War,
-        /// <summary>Support: healing, priests only.</summary>
-        Support,
-        /// <summary>Life: innate, always at least 1.</summary>
-        Life,
+        /// <summary>Improvable body: Defense, Walk Speed (never 0).</summary>
+        Body,
+        /// <summary>Class stats: Healing (priests), Music Mastery (Ozan).</summary>
+        Class,
+        /// <summary>Hard to improve: Health (XP only from breaking bones).</summary>
+        Hard,
+        /// <summary>Innate: Hunger, Mood Cap, Mood Factor (never change except special events).</summary>
+        Innate,
     }
 
-    /// <summary>Lists and names of the stats.</summary>
+    /// <summary>Lists and Turkish names of the stats.</summary>
     public static class StatInfo
     {
         public static readonly StatType[] Work =
@@ -49,35 +53,80 @@ namespace KingOfNothing.Characters
             StatType.Building, StatType.Woodcutting, StatType.Mining, StatType.Farming,
             StatType.Hunting, StatType.Fishing, StatType.Baking, StatType.Efficiency,
         };
-        public static readonly StatType[] War = { StatType.Archery, StatType.Sword, StatType.Spear, StatType.Defense, StatType.Health };
-        public static readonly StatType[] Support = { StatType.Healing };
-        public static readonly StatType[] Life = { StatType.WalkSpeed, StatType.Hunger };
+        public static readonly StatType[] War = { StatType.Archery, StatType.Sword, StatType.Spear };
+        public static readonly StatType[] Body = { StatType.Defense, StatType.WalkSpeed };
+        public static readonly StatType[] Class = { StatType.Healing, StatType.MusicMastery };
+        public static readonly StatType[] Innate = { StatType.Hunger, StatType.MoodCap, StatType.MoodFactor };
 
-        /// <summary>Every stat in table order.</summary>
+        /// <summary>Every stat in the order of the character book.</summary>
         public static readonly StatType[] All =
         {
             StatType.Building, StatType.Woodcutting, StatType.Mining, StatType.Farming, StatType.Hunting, StatType.Fishing,
             StatType.Baking, StatType.Efficiency, StatType.Archery, StatType.Sword, StatType.Spear, StatType.Defense,
-            StatType.Health, StatType.Healing, StatType.WalkSpeed, StatType.Hunger,
+            StatType.WalkSpeed, StatType.Healing, StatType.MusicMastery, StatType.Health, StatType.Hunger, StatType.MoodCap,
+            StatType.MoodFactor,
         };
+
+        /// <summary>Stats that grow with experience and can be aptitudes / school subjects (not Health, not innate).</summary>
+        public static readonly StatType[] Improvable =
+        {
+            StatType.Building, StatType.Woodcutting, StatType.Mining, StatType.Farming, StatType.Hunting, StatType.Fishing,
+            StatType.Baking, StatType.Efficiency, StatType.Archery, StatType.Sword, StatType.Spear, StatType.Defense,
+            StatType.WalkSpeed,
+        };
+
+        /// <summary>Heavy work (slaves work it x1.1): Mining, Builder, Woodcutting and hauling.</summary>
+        public static bool IsHeavyWork(StatType s) =>
+            s == StatType.Mining || s == StatType.Building || s == StatType.Woodcutting || s == StatType.Efficiency;
 
         public static StatGroup GroupOf(StatType type)
         {
             if (Array.IndexOf(Work, type) >= 0) return StatGroup.Work;
             if (Array.IndexOf(War, type) >= 0) return StatGroup.War;
-            if (type == StatType.Healing) return StatGroup.Support;
-            return StatGroup.Life;
+            if (Array.IndexOf(Body, type) >= 0) return StatGroup.Body;
+            if (Array.IndexOf(Class, type) >= 0) return StatGroup.Class;
+            if (type == StatType.Health) return StatGroup.Hard;
+            return StatGroup.Innate;
         }
 
-        public static bool IsLife(StatType type) => GroupOf(type) == StatGroup.Life;
+        public static bool IsInnate(StatType type) => GroupOf(type) == StatGroup.Innate;
+
+        /// <summary>Stats that are never 0 (body, health, innate).</summary>
+        public static bool NeverZero(StatType type)
+        {
+            var g = GroupOf(type);
+            return g == StatGroup.Body || g == StatGroup.Hard || g == StatGroup.Innate;
+        }
+
+        /// <summary>Stats with milestone abilities (Mood Cap and Mood Factor have none).</summary>
+        public static bool HasMilestones(StatType type) => type != StatType.MoodCap && type != StatType.MoodFactor;
+
+        /// <summary>Stats that grow with experience (Health only from bones; innate never).</summary>
+        public static bool GainsXp(StatType type) => !IsInnate(type);
 
         public static string Name(StatType type)
         {
             switch (type)
             {
-                case StatType.WalkSpeed: return "Walk Speed";
-                case StatType.Sword: return "Sword Fighting";
-                case StatType.Spear: return "Spear Fighting";
+                case StatType.Building: return "İnşaatçı";
+                case StatType.Woodcutting: return "Odunculuk";
+                case StatType.Mining: return "Madencilik";
+                case StatType.Farming: return "Çiftçilik";
+                case StatType.Hunting: return "Avcılık";
+                case StatType.Fishing: return "Balıkçılık";
+                case StatType.Baking: return "Fırıncılık";
+                case StatType.Efficiency: return "Verimlilik";
+                case StatType.Archery: return "Okçuluk";
+                case StatType.Sword: return "Kılıçla Dövüş";
+                case StatType.Spear: return "Mızrakla Dövüş";
+                case StatType.Defense: return "Savunma";
+                case StatType.WalkSpeed: return "Yürüme Hızı";
+                case StatType.Healing: return "Şifa";
+                case StatType.MusicMastery: return "Müzik Ustalığı";
+                case StatType.Health: return "Can";
+                case StatType.Hunger: return "Açlık";
+                case StatType.MoodCap: return "Ruh Hali Tavanı";
+                case StatType.MoodFactor: return "Ruh Hali Etkeni";
                 default: return type.ToString();
             }
         }
@@ -86,17 +135,19 @@ namespace KingOfNothing.Characters
         {
             switch (group)
             {
-                case StatGroup.Work: return "Work & production";
-                case StatGroup.War: return "War";
-                case StatGroup.Support: return "Support";
-                default: return "Life";
+                case StatGroup.Work: return "Çalışma";
+                case StatGroup.War: return "Savaş";
+                case StatGroup.Body: return "Beden";
+                case StatGroup.Class: return "Sınıf";
+                case StatGroup.Hard: return "Zor Gelişen";
+                default: return "Doğuştan";
             }
         }
 
         public static bool IsKnown(StatType type) => Array.IndexOf(All, type) >= 0;
     }
 
-    /// <summary>One stat of one character: level, experience and the school / army training of the current level.</summary>
+    /// <summary>One stat of one character: level, experience, school trainings, fixed rolled values, cap.</summary>
     [Serializable]
     public class StatProgress
     {
@@ -104,14 +155,20 @@ namespace KingOfNothing.Characters
         [Range(0, StatBlock.MaxLevel)] public int level;
         [Tooltip("Experience collected towards the next level.")]
         public float xp;
-        [Tooltip("Level whose training is finished: its XP multiplier is active while the stat is still at that level (-1 = none).")]
-        public int trainedLevel = -1;
-        [Tooltip("Level the training progress below belongs to (-1 = none).")]
-        public int trainingLevel = -1;
-        [Tooltip("Game hours already trained for that level (kept when the training is interrupted).")]
+        [Tooltip("Completed school trainings of this stat (0-4; each +0.20 XP multiplier for good).")]
+        public int trainings;
+        [Tooltip("Game hours of the running school training.")]
         public float trainingHours;
-        [Tooltip("The training cost of that level was already paid.")]
+        [Tooltip("The cost of the running training was paid.")]
         public bool trainingPaid;
+        [Tooltip("Value rolled once for this level (hit power, damage, healing wave...). Re-rolled when the level changes.")]
+        public int rolled;
+        [Tooltip("Second rolled value (Sacrifice cost of priests).")]
+        public int rolled2;
+        [Tooltip("Level the rolled values belong to (-1 = not rolled yet).")]
+        public int rolledLevel = -1;
+        [Tooltip("Highest level this stat can reach (Wound of Transformation lowers it).")]
+        [Range(0, StatBlock.MaxLevel)] public int cap = StatBlock.MaxLevel;
 
         public StatProgress() { }
 
@@ -125,10 +182,10 @@ namespace KingOfNothing.Characters
     }
 
     /// <summary>
-    /// The stats of one character. Every stat goes from 0 to 20; a stat grows by doing its job (experience) and
-    /// unlocks a milestone ability every 5 levels. Work and war stats at 0 can never be done or developed; life
-    /// stats are always at least 1. Temporary bonuses (the tower's archery) count for the level effects but not
-    /// for milestones, experience or training.
+    /// The stats of one character. Stats go from 0 to 20 (cap); improvable stats grow with experience; milestones
+    /// open at 5 / 10 / 15 / 20. Temporary bonuses (tower +5 Archery, Spear Wall...) count for the level effects and
+    /// open milestones while they last; the soldier armor is separate (AC and damage reduction only). A stat at 0
+    /// gets no bonus at all. Every value that is rolled for a level is rolled once and kept until the level changes.
     /// </summary>
     [Serializable]
     public class StatBlock
@@ -139,6 +196,9 @@ namespace KingOfNothing.Characters
         [SerializeField] List<StatProgress> values = new List<StatProgress>();
 
         readonly Dictionary<StatType, int> bonuses = new Dictionary<StatType, int>();
+
+        /// <summary>Rolls the fixed values of a stat level (set by the villager: dice from the stat settings).</summary>
+        [NonSerialized] public Action<StatProgress> Roller;
 
         /// <summary>(stat, old level, new level) of the real level.</summary>
         public event Action<StatType, int, int> Changed;
@@ -170,19 +230,25 @@ namespace KingOfNothing.Characters
         /// <summary>The progress record of a stat (created at level 0 if missing).</summary>
         public StatProgress Progress(StatType type) => Entry(type);
 
-        /// <summary>Real level (milestones, experience, training).</summary>
+        /// <summary>Real level (milestones, experience, school).</summary>
         public int Base(StatType type)
         {
             var e = Find(type);
             return e != null ? e.level : 0;
         }
 
-        /// <summary>Level used by the level effects: the real level plus temporary bonuses (tower...).</summary>
+        public int Cap(StatType type)
+        {
+            var e = Find(type);
+            return e != null ? e.cap : MaxLevel;
+        }
+
+        /// <summary>Level used by the level effects: the real level plus temporary bonuses (0 stays 0).</summary>
         public int Get(StatType type)
         {
             int level = Base(type);
             if (level <= 0) return 0;
-            return bonuses.TryGetValue(type, out int b) ? level + b : level;
+            return bonuses.TryGetValue(type, out int b) ? Mathf.Clamp(level + b, 1, MaxLevel) : level;
         }
 
         public int Bonus(StatType type) => bonuses.TryGetValue(type, out int b) ? b : 0;
@@ -194,27 +260,76 @@ namespace KingOfNothing.Characters
             else bonuses[type] = amount;
         }
 
-        /// <summary>Sets the real level (experience starts from 0 again).</summary>
+        /// <summary>Sets the real level (experience starts from 0 again; the cap holds).</summary>
         public void Set(StatType type, int level)
         {
-            level = Mathf.Clamp(level, 0, MaxLevel);
             var e = Entry(type);
+            level = Mathf.Clamp(level, 0, Mathf.Min(MaxLevel, e.cap));
+            if (StatInfo.NeverZero(type)) level = Mathf.Max(1, level);
             int old = e.level;
             e.level = level;
-            if (old != level) e.xp = 0f;
-            if (old != level) Changed?.Invoke(type, old, level);
+            if (old != level)
+            {
+                e.xp = 0f;
+                Roll(e);
+                Changed?.Invoke(type, old, level);
+            }
+            else if (e.rolledLevel != level) Roll(e);
         }
 
         public void Add(StatType type, int amount) => Set(type, Base(type) + amount);
 
+        /// <summary>Lowers the cap of a stat (Wound of Transformation); a level above it is clipped.</summary>
+        public void SetCap(StatType type, int cap)
+        {
+            var e = Entry(type);
+            e.cap = Mathf.Clamp(cap, 0, MaxLevel);
+            if (e.level > e.cap) Set(type, e.cap);
+        }
+
+        void Roll(StatProgress e)
+        {
+            e.rolledLevel = e.level;
+            Roller?.Invoke(e);
+        }
+
+        /// <summary>Makes sure every stat has its rolled values for its current level (loading, new villager).</summary>
+        public void EnsureRolled()
+        {
+            foreach (var e in values)
+                if (e != null && e.rolledLevel != e.level) Roll(e);
+        }
+
+        public int Rolled(StatType type)
+        {
+            var e = Find(type);
+            if (e == null) return 0;
+            if (e.rolledLevel != e.level) Roll(e);
+            return e.rolled;
+        }
+
+        public int Rolled2(StatType type)
+        {
+            var e = Find(type);
+            if (e == null) return 0;
+            if (e.rolledLevel != e.level) Roll(e);
+            return e.rolled2;
+        }
+
         /// <summary>Can the character do this at all (0 = never)?</summary>
         public bool CanDo(StatType type) => Base(type) > 0;
 
-        /// <summary>Number of milestone abilities unlocked for the stat (0-4).</summary>
-        public int MilestoneTier(StatType type) => Base(type) / MilestoneInterval;
-
-        /// <summary>The milestone of this level (5, 10, 15, 20) is unlocked.</summary>
-        public bool Has(StatType type, int milestoneLevel) => Base(type) >= milestoneLevel;
+        /// <summary>
+        /// The milestone of this level (5, 10, 15, 20) is open: the level with temporary bonuses reaches it, the stat
+        /// is not 0 and the cap of the stat is not below it (a capped stat never opens the milestones above its cap).
+        /// </summary>
+        public bool Has(StatType type, int milestoneLevel)
+        {
+            if (!StatInfo.HasMilestones(type)) return false;
+            var e = Find(type);
+            if (e == null || e.level <= 0 || e.cap < milestoneLevel) return false;
+            return Get(type) >= milestoneLevel;
+        }
 
         public float Xp(StatType type)
         {
@@ -222,26 +337,27 @@ namespace KingOfNothing.Characters
             return e != null ? e.xp : 0f;
         }
 
-        /// <summary>The school / army training of the current level is finished (its XP multiplier is active).</summary>
-        public bool IsTrained(StatType type)
+        public int Trainings(StatType type)
         {
             var e = Find(type);
-            return e != null && e.level > 0 && e.trainedLevel == e.level;
+            return e != null ? e.trainings : 0;
         }
 
         /// <summary>
-        /// Adds experience (already multiplied by the caller). Stats at 0 and at the maximum learn nothing.
-        /// Returns the number of levels gained.
+        /// Adds experience (already multiplied by the caller). Stats at 0, innate stats and stats at their cap learn
+        /// nothing. Returns the number of levels gained.
         /// </summary>
         public int AddXp(StatType type, float amount, Func<int, float> xpToNext)
         {
-            if (amount <= 0f) return 0;
+            if (amount <= 0f || !StatInfo.GainsXp(type)) return 0;
             var e = Find(type);
-            if (e == null || e.level <= 0 || e.level >= MaxLevel) return 0;
+            if (e == null || e.level <= 0) return 0;
+            int top = Mathf.Min(MaxLevel, e.cap);
+            if (e.level >= top) return 0;
             e.xp += amount;
             XpGained?.Invoke(type, amount);
             int gained = 0;
-            while (e.level < MaxLevel)
+            while (e.level < top)
             {
                 float need = Mathf.Max(1f, xpToNext(e.level));
                 if (e.xp < need) break;
@@ -249,14 +365,15 @@ namespace KingOfNothing.Characters
                 int old = e.level;
                 e.level++;
                 gained++;
+                Roll(e);
                 Changed?.Invoke(type, old, e.level);
                 LevelGained?.Invoke(type, old, e.level);
             }
-            if (e.level >= MaxLevel) e.xp = 0f;
+            if (e.level >= top) e.xp = 0f;
             return gained;
         }
 
-        /// <summary>Replaces everything (loading a save).</summary>
+        /// <summary>Replaces everything (loading a save). Saved rolled values are kept, never rolled again.</summary>
         public void Load(IEnumerable<StatProgress> saved)
         {
             values.Clear();
@@ -273,7 +390,26 @@ namespace KingOfNothing.Characters
             return list;
         }
 
-        /// <summary>Removes stats that no longer exist (older prefabs / saves).</summary>
-        public void Clean() => values.RemoveAll(v => v == null || !StatInfo.IsKnown(v.type));
+        /// <summary>Removes stats that no longer exist and adds the missing ones at their minimum.</summary>
+        public void Clean()
+        {
+            values.RemoveAll(v => v == null || !StatInfo.IsKnown(v.type));
+            foreach (var s in StatInfo.All)
+            {
+                var e = Entry(s);
+                if (StatInfo.NeverZero(s) && e.level < 1) e.level = 1;
+            }
+        }
+
+        /// <summary>Sum of the improvable stats (Forest Piper: below 40 a villager becomes the Flute's Captive).</summary>
+        public int ImprovableSum
+        {
+            get
+            {
+                int sum = 0;
+                foreach (var s in StatInfo.Improvable) sum += Base(s);
+                return sum;
+            }
+        }
     }
 }

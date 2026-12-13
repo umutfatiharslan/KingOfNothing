@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using KingOfNothing.Core;
 using KingOfNothing.World;
 using KingOfNothing.World.Buildings;
 using UnityEngine;
@@ -7,125 +6,151 @@ using UnityEngine;
 namespace KingOfNothing.Characters
 {
     /// <summary>
-    /// School / army house / church trainings. A character inside the building trains one stat for one level:
-    /// the cost (gold coins + materials, from the building's own storage) is paid when the training of that level
-    /// starts, the time is spent inside (CharacterBrain), and when it is done the experience of that level is
-    /// multiplied (x1.1 at level 1 ... x2.9 at level 19). Training never gives experience itself. An interrupted
-    /// training keeps its progress and payment and can be resumed from the training window.
+    /// The school (Okul, Barracks.png; Stat Tablosu 3.3): the player picks a stat for a villager (not a stat at 0, not
+    /// Health or an innate stat). While training the villager does no work. Each finished training gives that stat a
+    /// permanent +0.20 XP multiplier and half of the XP needed for the next level. Three trainings per stat, four for
+    /// an aptitude stat; 5 / 10 / 15 / 15 days; the cost doubles every tier. Stray warriors and mercenaries cannot
+    /// go to school; Healing only for priests, Music only for Ozan.
     /// </summary>
     public static class TrainingService
     {
         static StatSettings S => StatSettings.Current;
 
-        /// <summary>Stats trained in this kind of building.</summary>
-        public static List<StatType> StatsOf(BuildingType type)
+        public static bool IsSchool(Building b) => b != null && b.Type == BuildingType.School;
+
+        public static List<StatType> StatsFor(Villager v)
         {
             var list = new List<StatType>();
-            foreach (var t in S.trainings)
-                if (t != null && t.building == type && !list.Contains(t.stat)) list.Add(t.stat);
+            if (v == null) return list;
+            foreach (var s in StatInfo.Improvable) list.Add(s);
+            if (v.IsPriest) list.Add(StatType.Healing);
+            if (v.IsBard) list.Add(StatType.MusicMastery);
             return list;
         }
 
-        public static bool TrainsHere(Building b) => b != null && StatsOf(b.Type).Count > 0;
+        public static int MaxTrainings(Villager v, StatType stat) => v != null && v.HasAptitude(stat) ? S.maxTrainingsAptitude : S.maxTrainings;
 
-        static bool Inside(Villager v, Building b)
+        /// <summary>Cost of the next training of a stat: gold coins and materials, x2 every tier.</summary>
+        public static List<DropEntry> Cost(Villager v, StatType stat)
         {
-            if (v == null || b == null) return false;
-            foreach (var u in b.Occupants) if (u == v.Movement) return true;
-            return false;
+            var list = new List<DropEntry>();
+            var c = S.CostOf(stat);
+            int tier = v != null ? v.Stats.Trainings(stat) : 0;
+            int mult = 1 << Mathf.Clamp(tier, 0, 3);
+            var cs = CharacterSettings.Current;
+            var gold = MapData.Instance != null ? MapData.Instance.Gameplay.goldCoin : null;
+            if (gold != null && c.gold > 0) list.Add(new DropEntry(gold, c.gold * mult));
+            if (cs.wood != null && c.wood > 0) list.Add(new DropEntry(cs.wood, c.wood * mult));
+            if (cs.stone != null && c.stone > 0) list.Add(new DropEntry(cs.stone, c.stone * mult));
+            var product = ProductOf(stat);
+            if (product != null && c.product > 0) list.Add(new DropEntry(product, c.product * mult));
+            return list;
         }
 
-        public static List<DropEntry> Cost(StatType stat, int level)
+        static SpawnableDefinition ProductOf(StatType stat)
         {
-            var coin = MapData.Instance != null ? MapData.Instance.Gameplay.goldCoin : null;
-            return S.TrainingCost(stat, level, coin);
+            var c = CharacterSettings.Current;
+            switch (stat)
+            {
+                case StatType.Farming: return c.vegetable != null ? c.vegetable : c.grain;
+                case StatType.Hunting: return c.rawMeat;
+                case StatType.Fishing: return c.rawFish;
+                case StatType.Baking: return c.bread;
+                default: return null;
+            }
         }
 
-        /// <summary>Already paid for the current level (an interrupted training).</summary>
-        public static bool Paid(Villager v, StatType stat)
-        {
-            var p = v.Stats.Progress(stat);
-            return p.trainingLevel == p.level && p.trainingPaid;
-        }
+        public static float HoursFor(Villager v, StatType stat) => S.TrainingDays(v != null ? v.Stats.Trainings(stat) : 0) * 24f;
 
-        public static bool CanStart(Villager v, Building b, StatType stat, out string reason)
+        public static bool CanStart(Villager v, Building school, StatType stat, out string reason)
         {
             reason = null;
-            if (v == null || b == null) { reason = "Nobody"; return false; }
-            if (!b.IsUsable) { reason = "The building is not usable"; return false; }
-            var t = S.TrainingFor(stat);
-            if (t == null || t.building != b.Type) { reason = "Not trained here"; return false; }
-            if (!Inside(v, b)) { reason = "Must be inside"; return false; }
-            var stats = v.Stats;
-            if (stat == StatType.Healing && v.Role != VillagerRole.Priest) { reason = "Priests only"; return false; }
-            if (!stats.CanDo(stat)) { reason = $"{StatInfo.Name(stat)} 0: can never learn it"; return false; }
-            if (stats.Base(stat) >= StatBlock.MaxLevel) { reason = "Already at the maximum"; return false; }
-            if (stats.IsTrained(stat)) { reason = "This level is trained already"; return false; }
-            if (b.Type == BuildingType.ArmyHouse && v.Needs.Health.Normalized < S.trainingMinHealth)
-            {
-                reason = $"Needs {Mathf.RoundToInt(S.trainingMinHealth * 100f)}% health";
-                return false;
-            }
-            if (!Paid(v, stat) && !GameModeManager.IsDeveloperMode)
-                foreach (var c in Cost(stat, stats.Base(stat)))
-                    if (b.Inventory.Count(c.item) < c.amount)
-                    {
-                        reason = $"Needs {c.amount} {c.item.DisplayName} in the storage ({b.Inventory.Count(c.item)})";
-                        return false;
-                    }
+            if (v == null || !IsSchool(school) || !school.IsUsable) { reason = "Okul kullanılamıyor"; return false; }
+            if (v.Origin == VillagerOrigin.StrayWarrior || v.Origin == VillagerOrigin.Mercenary) { reason = "Okula gitmez"; return false; }
+            if (!StatsFor(v).Contains(stat)) { reason = "Bu stat okulda öğretilmez"; return false; }
+            if (!v.Stats.CanDo(stat)) { reason = "Stat 0: hiç öğrenemez"; return false; }
+            if (v.Stats.Base(stat) >= v.Stats.Cap(stat)) { reason = "Statın tavanında"; return false; }
+            if (v.Stats.Trainings(stat) >= MaxTrainings(v, stat)) { reason = "Bütün eğitimleri bitti"; return false; }
+            var p = v.Stats.Progress(stat);
+            if (!p.trainingPaid && !Building.CanAfford(Cost(v, stat))) { reason = "Bedel depolarda yok"; return false; }
             return true;
         }
 
-        public static bool Start(Villager v, Building b, StatType stat)
+        /// <summary>Starts (or continues) a training: the cost is paid from the stores the first time.</summary>
+        public static bool Start(Villager v, Building school, StatType stat)
         {
-            if (!CanStart(v, b, stat, out string reason))
-            {
-                Debug.Log($"[Training] {v?.DisplayName} cannot train {stat}: {reason}.");
-                return false;
-            }
+            if (!CanStart(v, school, stat, out _)) return false;
             var p = v.Stats.Progress(stat);
-            int level = p.level;
-            if (p.trainingLevel != level)
-            {
-                p.trainingLevel = level;
-                p.trainingHours = 0f;
-                p.trainingPaid = false;
-            }
             if (!p.trainingPaid)
             {
-                if (!GameModeManager.IsDeveloperMode)
-                    foreach (var c in Cost(stat, level)) b.Withdraw(c.item, c.amount);
+                if (!Building.Pay(Cost(v, stat))) return false;
                 p.trainingPaid = true;
+                p.trainingHours = 0f;
             }
-            v.Training.Start(b.Uid, stat);
-            v.Brain?.ResumeRoutine();
-            v.AddJournal($"Started the {StatInfo.Name(stat)} training (level {level} -> XP x{S.TrainingMultiplier(level):0.0#}) in {b.DisplayName}.");
+            v.Training.Start(school.Uid, stat);
             return true;
         }
 
         public static void Stop(Villager v)
         {
-            if (v == null || !v.Training.active) return;
+            if (v == null) return;
             v.Training.Stop();
-            v.AddJournal($"Stopped the {StatInfo.Name(v.Training.stat)} training (progress kept).");
         }
 
-        /// <summary>Asks haulers to bring what the training of this level still needs to the building's storage.</summary>
-        public static void RequestMaterials(Villager v, Building b, StatType stat)
+        public static Building SchoolOf(Villager v)
         {
-            foreach (var c in Cost(stat, v.Stats.Base(stat)))
-            {
-                int missing = c.amount - b.Inventory.Count(c.item);
-                if (missing > 0) b.Request(c.item, missing);
-            }
+            var map = MapData.Instance;
+            var t = v != null ? v.Training : null;
+            return map != null && t != null && t.buildingUid > 0 ? map.FindObject(t.buildingUid) as Building : null;
         }
 
-        /// <summary>Developer: finishes the training at once.</summary>
+        public static bool Eligible(Villager v, out string reason)
+        {
+            reason = null;
+            var t = v.Training;
+            if (!t.active) { reason = "Eğitim yok"; return false; }
+            var b = SchoolOf(v);
+            if (b == null || !b.IsUsable) { reason = "Okul yok"; t.Stop(); return false; }
+            var stats = v.Stats;
+            if (!stats.CanDo(t.stat) || stats.Base(t.stat) >= stats.Cap(t.stat) || stats.Trainings(t.stat) >= MaxTrainings(v, t.stat))
+            {
+                reason = "Öğrenecek bir şey kalmadı";
+                t.Stop();
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>Training hours inside the school. Returns true when the training was finished now.</summary>
+        public static bool Tick(Villager v, float hours)
+        {
+            var t = v.Training;
+            var p = v.Stats.Progress(t.stat);
+            p.trainingHours += hours;
+            if (p.trainingHours < HoursFor(v, t.stat)) return false;
+            Complete(v, p);
+            return true;
+        }
+
+        /// <summary>Finishes a training: +1 tier (+0.20 XP multiplier for good) and half of the XP to the next level.</summary>
+        public static void Complete(Villager v, StatProgress p)
+        {
+            int level = p.level;
+            p.trainings++;
+            p.trainingHours = 0f;
+            p.trainingPaid = false;
+            v.Training.Stop();
+            v.Training.carefulUntil = GameClock.Now + 1f;
+            v.Stats.AddXp(p.type, S.XpToNext(level) * S.trainingXpShare, S.XpToNext);
+            v.AddJournal(JournalLines.TrainingDone);
+            v.Say(KingOfNothing.Visuals.PH.SymBook, 0.5f);
+        }
+
+        /// <summary>Developer tool: finishes the running training at once.</summary>
         public static void FinishNow(Villager v, StatType stat)
         {
-            var p = v.Stats.Progress(stat);
-            p.trainingLevel = p.level;
-            p.trainingHours = S.TrainingHoursFor(p.level);
+            if (v == null) return;
+            Complete(v, v.Stats.Progress(stat));
         }
     }
 }

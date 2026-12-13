@@ -224,59 +224,120 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.Characters.Villager
   id: 
   identity:
-    displayName: Villager
+    displayName: "K\xF6yl\xFC"
     age: 20
-    lifeExpectancy: 70
-    appearance: 
-    hobbies: 
-    story: 
+    height: 1
   role: 0
+  origin: 0
   stats:
     values: []
   needs:
     Health:
-      max: 100
-      current: 100
-      changePerSecond: 0
+      max: 50
+      current: 50
     Satiety:
       max: 100
       current: 100
-      changePerSecond: -0.05
-    Morale:
-      max: 100
-      current: 100
-      changePerSecond: 0
-  traits: []
+  mood:
+    value: 35
+    capDelta: 0
+    sleepHoursToday: 0
+  climate:
+    cold: 0
+    heat: 0
+    wetHours: 0
+    frost: 0
+    heatStroke: 0
+  inventory: []
+  titles:
+    active: 0
+    earned: 
+    counters: 
+  aptitudes: 
   schedule: 
   priorities: []
   journal: []
   memory:
-    bonusMaxHealth: 0
-    healedDay: -99
-    secondWindUsed: 0
-    lastStandDay: -99
+    homeUid: 0
+    manualHold: 0
+    commandBoostUntil: 0
+    secondWindDay: -99
+    lastWordDay: -99
     immortalDay: -99
-    firstHitDay: -99
-    shieldDay: -99
+    invulnerableUntil: 0
     shieldAmount: 0
     shieldUntil: 0
+    inFight: 0
+    lastCombatTime: -999
+    firstHitTaken: 0
+    firstStrikeDone: 0
+    fullBellyDefense: 0
     masterMealDay: -99
     masterMealsToday: 0
-    masterStat: -1
-    masterUntil: 0
-    feastUntil: 0
+    boostedStats: 
+    boostedUntil: 0
+    essenceUntil: 0
+    essenceKind: -1
+    drunkUntil: 0
+    prayedUntil: 0
+    purifiedUntil: 0
+    hillBonusUntil: 0
+    sleptHours: 0
+    sleepDay: -1
+    sleptUnderLantern: 0
+    sleptOnHill: 0
+    sleptInPlain: 0
+    deepSleepUntil: 0
     felledDay: -99
-    felledToday: 0
-    lastFelledTree: 
     suppliedTemplates: 0
-    homeUid: 0
-    commandBoostUntil: 0
-    manualHold: 0
+    buildingsSupplied: 0
+    lastWorkStatHour: -1
+    fertileAreasMade: 0
+    motherEarthDay: -99
+    ripenDay: -99
+    giantBones: 0
+    giantBoneUids: 
+    screamHours: 0
+    screamCapPenalty: 0
+    readAncientBook: 0
+    springRestDay: -99
+    springRestHours: 0
+    pipedImmuneUntil: 0
+    pipeImmune: 0
+    captiveSince: -1
+    captiveKind: 0
+    stunnedUntil: 0
+    stunCooldownUntil: 0
+    lungeReadyAt: 0
+    whirlwindReadyAt: 0
+    arrowRainReadyAt: 0
+    harvestBowReadyAt: 0
+    rodHookReadyAt: 0
+    comboTarget: 0
+    comboCount: 0
+    afterBlock: 0
+    equipUntil: 0
+    carryingWater: 0
+    revoltDay: -1
+    contractUntilDay: -1
+    contractFee: 0
+    renewalOffered: 0
+    hungryDays: 0
+    yetiRead: 0
+    fluteImmune: 0
+    bargainBonus: 0
+    equipRole: -1
+    fleeCount: 0
+    miracleDay: -99
+    bondageSince: -1
   training:
     buildingUid: 0
     stat: 0
     active: 0
     resumeAfterMeal: 0
+    carefulUntil: -1
+  wound: 0
+  woundHealth: 0
   showNameTag: 1
   nameTagOffset: {x: 0, y: 1.35, z: 0}
   nameTagCharacterSize: 0.08

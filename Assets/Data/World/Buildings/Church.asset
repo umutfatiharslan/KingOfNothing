@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cc00b9b52253603449d73501ff072d07, type: 3}
   m_Name: Church
   m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.World.BuildingDefinition
-  displayName: Church
+  displayName: Kilise
   kind: 16
   frames:
   - {fileID: 21300000, guid: a45aff6aa2c5d4d5f879c10f0231ba12, type: 3}
@@ -42,10 +42,23 @@ MonoBehaviour:
   stump: {fileID: 0}
   foodValue: 0
   rawFood: 0
+  cookedEquivalent: 0
+  freshDays: 0
+  placeholderId: 
+  healthDice:
+    count: 0
+    sides: 0
+    bonus: 0
+  flammable: 0
   buildingType: 3
-  description: 'Monastery: heals 20 health for 40 gold coins (once a day per character);
-    priests train healing here.'
+  description: "Dinlenen her saat +3 can; k\xF6yl\xFCler burada rahip olur."
   menuIcon: {fileID: 0}
+  colorSprites:
+  - {fileID: 21300000, guid: a45aff6aa2c5d4d5f879c10f0231ba12, type: 3}
+  - {fileID: 21300000, guid: 9d04bb2c5630042c7b93442ef26a6843, type: 3}
+  - {fileID: 21300000, guid: dba6a0ea45c49416fa947ae23f50275d, type: 3}
+  - {fileID: 21300000, guid: 1b31b5c18d1114c22b3cc92b7cecc6a3, type: 3}
+  - {fileID: 21300000, guid: d8438425f07ba4e019d15b79cb6ce389, type: 3}
   finishedScale: 1
   centerOnFootprint: 0
   drawUnderCharacters: 0
@@ -87,7 +100,7 @@ MonoBehaviour:
   inventorySlots: 6
   slotCapacity: 100
   perchOffset: {x: 0, y: 2.3}
-  mannedHealthBonus: 100
+  mannedHealthBonus: 20
   archerRangeMultiplier: 2
   archeryBonusPerStep: 1
   archeryBonusMax: 5
@@ -117,4 +130,4 @@ MonoBehaviour:
   mineOutput: {fileID: 0}
   mineInterval: 5
   mineReserve: 500
-  buildingDataVersion: 4
+  buildingDataVersion: 15

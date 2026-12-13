@@ -1,0 +1,859 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2555dd2c2ce61a541af1ce9ce2daa126, type: 3}
+  m_Name: PlaceholderCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.Visuals.PlaceholderCatalog
+  labelSize: 0.035
+  labelColor: {r: 1, g: 1, b: 1, a: 1}
+  showLabels: 1
+  entries:
+  - id: goblin
+    displayName: Goblin
+    color: {r: 0.29803923, g: 0.5411765, b: 0.23529412, a: 1}
+    size: {x: 0.7, y: 0.9}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Normal (yumruklu) goblin: y\xFCr\xFCme, yumruk, bekleme, \xF6l\xFCm."
+  - id: goblin_baby
+    displayName: Yavru Goblin
+    color: {r: 0.43529412, g: 0.68235296, b: 0.3529412, a: 1}
+    size: {x: 0.45, y: 0.55}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Normal goblin x0.55.
+  - id: goblin_camp_chief
+    displayName: "Oba Ba\u015F\u0131"
+    color: {r: 0.24313726, g: 0.43137255, b: 0.18431373, a: 1}
+    size: {x: 0.8, y: 1.05}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Normal goblin x1.15.
+  - id: goblin_great_chief
+    displayName: "B\xFCy\xFCk \u015Eef"
+    color: {r: 0.18431373, g: 0.3529412, b: 0.14117648, a: 1}
+    size: {x: 0.9, y: 1.15}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Normal goblin x1.25.
+  - id: last_judgement
+    displayName: "Son Yarg\u0131"
+    color: {r: 0.36862746, g: 0.3529412, b: 0.18039216, a: 1}
+    size: {x: 1, y: 1.3}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Normal goblin x1.4, elinde par\u015F\xF6men."
+  - id: mother_red_lake
+    displayName: "K\u0131z\u0131l G\xF6l\xFCn Anas\u0131"
+    color: {r: 0.5568628, g: 0.16470589, b: 0.13333334, a: 1}
+    size: {x: 1, y: 1.25}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Normal goblin, Doyum ile b\xFCy\xFCr (x2.5'e kadar)."
+  - id: mother_child
+    displayName: "Anan\u0131n \xC7ocu\u011Fu"
+    color: {r: 0.7019608, g: 0.25490198, b: 0.18431373, a: 1}
+    size: {x: 0.7, y: 0.9}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Normal t\xFCrden Anan\u0131n \xC7ocu\u011Fu (k\u0131z\u0131l ton)."
+  - id: pack_animal
+    displayName: "Y\xFCk Hayvan\u0131"
+    color: {r: 0.627451, g: 0.5019608, b: 0.3137255, a: 1}
+    size: {x: 1.1, y: 1}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Uzun bacakl\u0131, h\xF6rg\xFC\xE7l\xFC, uzun boyunlu y\xFCk hayvan\u0131."
+  - id: mercy_blindness
+    displayName: "K\xF6rl\xFCk"
+    color: {r: 0.96862745, g: 0.96862745, b: 0.9607843, a: 1}
+    size: {x: 0.7, y: 1}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Tanr\u0131n\u0131n Merhameti: saf beyaz, kollar a\xE7\u0131k."
+  - id: mercy_deafness
+    displayName: "Sa\u011F\u0131rl\u0131k"
+    color: {r: 0.8509804, g: 0.8666667, b: 0.88235295, a: 1}
+    size: {x: 0.7, y: 1}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Tanr\u0131n\u0131n Merhameti: saf beyaz, kollar a\xE7\u0131k."
+  - id: mercy_silence
+    displayName: Sessizlik
+    color: {r: 0.93333334, g: 0.9411765, b: 0.9490196, a: 1}
+    size: {x: 0.7, y: 1}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Tanr\u0131n\u0131n Merhameti: saf beyaz, kollar a\xE7\u0131k."
+  - id: oldest_tale
+    displayName: En Eski Masal
+    color: {r: 0.98039216, g: 0.98039216, b: 0.98039216, a: 1}
+    size: {x: 0.7, y: 1}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Saf beyaz Sava\u015F\xE7\u0131."
+  - id: stray_tent
+    displayName: "\xC7ad\u0131r"
+    color: {r: 0.54509807, g: 0.4509804, b: 0.33333334, a: 1}
+    size: {x: 1.6, y: 1.2}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Ba\u015F\u0131bo\u015F sava\u015F\xE7\u0131lar\u0131n \xE7ad\u0131r\u0131."
+  - id: merchant
+    displayName: "Gezgin T\xFCccar"
+    color: {r: 0.6901961, g: 0.5411765, b: 0.24313726, a: 1}
+    size: {x: 0.7, y: 1}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "K\xF6yl\xFC, hardal-toprak tonu; yan\u0131nda y\xFCk hayvan\u0131."
+  - id: red_merchant
+    displayName: "K\u0131z\u0131l T\xFCccar"
+    color: {r: 0.49019608, g: 0.12156863, b: 0.12156863, a: 1}
+    size: {x: 0.7, y: 1}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "K\xF6yl\xFC, koyu k\u0131z\u0131l; zincirli kafile."
+  - id: convoy_slave
+    displayName: "K\xF6le"
+    color: {r: 0.7254902, g: 0.7058824, b: 0.6666667, a: 1}
+    size: {x: 0.65, y: 0.95}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Kafiledeki soluk k\xF6yl\xFCler."
+  - id: escort_traveller
+    displayName: Yolcu
+    color: {r: 0.6117647, g: 0.56078434, b: 0.47843137, a: 1}
+    size: {x: 0.7, y: 1}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Yoldaki Emanet: kervan ya da \xF6nemli ki\u015Fi."
+  - id: mercenary
+    displayName: "Paral\u0131 Asker"
+    color: {r: 0.43137255, g: 0.44313726, b: 0.47058824, a: 1}
+    size: {x: 0.7, y: 1}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Asker, gri-\xE7elik tonu."
+  - id: half_transformed
+    displayName: "Yar\u0131 D\xF6n\xFC\u015Fm\xFC\u015F"
+    color: {r: 0.49803922, g: 0.6392157, b: 0.41960785, a: 1}
+    size: {x: 0.7, y: 1}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "K\xF6yl\xFC, ye\u015Filimsi deri; \xE7al\u0131\u015F\u0131rken alet, sald\u0131r\u0131rken
+      k\u0131l\u0131\xE7."
+  - id: chain_guard
+    displayName: "Zincir Muhaf\u0131z\u0131"
+    color: {r: 0.43137255, g: 0.4509804, b: 0.47058824, a: 1}
+    size: {x: 0.75, y: 1.05}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Son Yarg\u0131'n\u0131n deli m\u0131zrakl\u0131 muhaf\u0131z\u0131 (soluk
+      demir)."
+  - id: goblin_house
+    displayName: Goblin Evi
+    color: {r: 0.3529412, g: 0.2901961, b: 0.22745098, a: 1}
+    size: {x: 2, y: 1.6}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "\xC7amur ve kemikten ev (yedek: Goblin_House.png koyu kemik tonu)."
+  - id: goblin_tower
+    displayName: "G\xF6zc\xFC Kulesi"
+    color: {r: 0.3529412, g: 0.2901961, b: 0.22745098, a: 1}
+    size: {x: 1.2, y: 2.6}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "A\u011Fa\xE7 g\xF6vdesi g\xF6zc\xFC kulesi, tepesinde k\xFC\xE7\xFCk ate\u015F."
+  - id: burnt_ring
+    displayName: "Yan\u0131k Halka"
+    color: {r: 0.18039216, g: 0.16470589, b: 0.14901961, a: 1}
+    size: {x: 3, y: 0.3}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Yok edilen oban\u0131n kal\u0131nt\u0131s\u0131."
+  - id: red_lake
+    displayName: "K\u0131z\u0131l G\xF6l"
+    color: {r: 0.47843137, g: 0.11764706, b: 0.11764706, a: 1}
+    size: {x: 6, y: 1}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Batakl\u0131\u011F\u0131n ortas\u0131nda kan rengi su."
+  - id: scream_echo
+    displayName: "Yank\u0131"
+    color: {r: 0.41568628, g: 0.41568628, b: 0.47843137, a: 1}
+    size: {x: 1, y: 1}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "\u0130lk \xD6l\xFCm\xFCn \xC7\u0131\u011Fl\u0131\u011F\u0131 i\u015Fareti."
+  - id: fishing_rod
+    displayName: Olta
+    color: {r: 0.54509807, g: 0.3529412, b: 0.16862746, a: 1}
+    size: {x: 0.12, y: 0.6}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Olta ve bal\u0131k tutma animasyonu."
+  - id: small_harp
+    displayName: "K\xFC\xE7\xFCk Arp"
+    color: {r: 0.83137256, g: 0.6862745, b: 0.21568628, a: 1}
+    size: {x: 0.3, y: 0.35}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Ozan'\u0131n k\xFC\xE7\xFCk arp\u0131 ve \xE7alma animasyonu."
+  - id: hand_torch
+    displayName: "Me\u015Fale"
+    color: {r: 0.8784314, g: 0.47843137, b: 0.16470589, a: 1}
+    size: {x: 0.12, y: 0.45}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Ate\u015F Ta\u015F\u0131y\u0131c\u0131n\u0131n elindeki me\u015Fale."
+  - id: item_bread
+    displayName: Ekmek
+    color: {r: 0.8509804, g: 0.627451, b: 0.35686275, a: 1}
+    size: {x: 0.45, y: 0.3}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Standart \xF6\u011F\xFCn."
+  - id: item_cooked_meat
+    displayName: "Pi\u015Fmi\u015F Et"
+    color: {r: 0.627451, g: 0.32156864, b: 0.1764706, a: 1}
+    size: {x: 0.45, y: 0.35}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "F\u0131r\u0131nda pi\u015Fmi\u015F et."
+  - id: item_hearth_meat
+    displayName: "Ocak Ustas\u0131 Eti"
+    color: {r: 0.8509804, g: 0.54901963, b: 0.22745098, a: 1}
+    size: {x: 0.45, y: 0.35}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Pi\u015Fmi\u015F et + s\u0131cak ton."
+  - id: item_raw_fish
+    displayName: "\xC7i\u011F Bal\u0131k"
+    color: {r: 0.49803922, g: 0.654902, b: 0.7882353, a: 1}
+    size: {x: 0.5, y: 0.25}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Tutulan bal\u0131k."
+  - id: item_cooked_fish
+    displayName: "Pi\u015Fmi\u015F Bal\u0131k"
+    color: {r: 0.7882353, g: 0.5411765, b: 0.3529412, a: 1}
+    size: {x: 0.5, y: 0.25}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "F\u0131r\u0131nda pi\u015Fmi\u015F bal\u0131k."
+  - id: item_vegetable
+    displayName: Sebze
+    color: {r: 0.48235294, g: 0.7137255, b: 0.38039216, a: 1}
+    size: {x: 0.4, y: 0.4}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Tarla ve yabani sebze \xFCr\xFCn\xFC."
+  - id: item_fruit
+    displayName: Meyve
+    color: {r: 0.8784314, g: 0.4392157, b: 0.22745098, a: 1}
+    size: {x: 0.35, y: 0.35}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Meyve \xE7al\u0131s\u0131 \xFCr\xFCn\xFC."
+  - id: item_grain
+    displayName: "Tah\u0131l"
+    color: {r: 0.9098039, g: 0.7882353, b: 0.3529412, a: 1}
+    size: {x: 0.4, y: 0.45}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Tah\u0131l ekini (f\u0131r\u0131nda ekmek olur)."
+  - id: item_seed
+    displayName: Tohum
+    color: {r: 0.6117647, g: 0.47843137, b: 0.23529412, a: 1}
+    size: {x: 0.3, y: 0.25}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Tarla tohumu.
+  - id: item_wool
+    displayName: "Y\xFCn"
+    color: {r: 0.92941177, g: 0.9019608, b: 0.8392157, a: 1}
+    size: {x: 0.4, y: 0.3}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "T\xFCccar mal\u0131."
+  - id: item_water_bucket
+    displayName: "Su Kovas\u0131"
+    color: {r: 0.2901961, g: 0.5647059, b: 0.8509804, a: 1}
+    size: {x: 0.3, y: 0.35}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Sulama ve yang\u0131n s\xF6nd\xFCrme."
+  - id: item_skull
+    displayName: "Kafatas\u0131"
+    color: {r: 0.9019608, g: 0.8745098, b: 0.78431374, a: 1}
+    size: {x: 0.4, y: 0.35}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Ta\u015F\u0131nabilir kafatas\u0131 (k\u0131r\u0131l\u0131r, Can XP)."
+  - id: item_gold_coin
+    displayName: "Alt\u0131n"
+    color: {r: 1, g: 0.84313726, b: 0, a: 1}
+    size: {x: 0.3, y: 0.3}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Alt\u0131n para (para birimi)."
+  - id: item_scroll_unworn
+    displayName: "Y\u0131pranmam\u0131\u015F Par\u015F\xF6men"
+    color: {r: 0.9529412, g: 0.9137255, b: 0.8235294, a: 1}
+    size: {x: 0.35, y: 0.45}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Ka\u011F\u0131t 1: y\u0131pranmam\u0131\u015F."
+  - id: item_scroll_written
+    displayName: "Yaz\u0131l\u0131 Par\u015F\xF6men"
+    color: {r: 0.8901961, g: 0.827451, b: 0.65882355, a: 1}
+    size: {x: 0.35, y: 0.45}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Ka\u011F\u0131t 2: yaz\u0131l\u0131."
+  - id: item_scroll_old
+    displayName: "\xC7ok Eski Par\u015F\xF6men"
+    color: {r: 0.7490196, g: 0.654902, b: 0.47843137, a: 1}
+    size: {x: 0.35, y: 0.45}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Ka\u011F\u0131t 3: \xE7ok eski."
+  - id: item_ancient_book
+    displayName: Kadim Kitap
+    color: {r: 0.41960785, g: 0.2901961, b: 0.16470589, a: 1}
+    size: {x: 0.45, y: 0.35}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "\u0130lk \xD6l\xFCm\xFCn \xC7\u0131\u011Fl\u0131\u011F\u0131'n\u0131n
+      ortas\u0131ndaki kitap."
+  - id: item_nectar_work
+    displayName: "\xC7al\u0131\u015Fma Nektar\u0131"
+    color: {r: 0.8862745, g: 0.6392157, b: 0.23137255, a: 1}
+    size: {x: 0.25, y: 0.3}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Gece Kandili \xF6z\xFC."
+  - id: item_nectar_step
+    displayName: "Ad\u0131m Nektar\u0131"
+    color: {r: 0.48235294, g: 0.7764706, b: 0.49411765, a: 1}
+    size: {x: 0.25, y: 0.3}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Gece Kandili \xF6z\xFC."
+  - id: item_nectar_defense
+    displayName: "Savunma Nektar\u0131"
+    color: {r: 0.56078434, g: 0.7019608, b: 0.8509804, a: 1}
+    size: {x: 0.25, y: 0.3}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Gece Kandili \xF6z\xFC."
+  - id: item_nectar_attack
+    displayName: "Sald\u0131r\u0131 Nektar\u0131"
+    color: {r: 0.8509804, g: 0.3254902, b: 0.30980393, a: 1}
+    size: {x: 0.25, y: 0.3}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Gece Kandili \xF6z\xFC."
+  - id: item_nectar_knowledge
+    displayName: "Bilgi Nektar\u0131"
+    color: {r: 0.60784316, g: 0.49803922, b: 0.81960785, a: 1}
+    size: {x: 0.25, y: 0.3}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Gece Kandili \xF6z\xFC."
+  - id: lantern_work
+    displayName: Gece Kandili
+    color: {r: 0.8862745, g: 0.6392157, b: 0.23137255, a: 1}
+    size: {x: 0.35, y: 0.5}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "\xC7i\xE7ek 1 (\xC7al\u0131\u015Fma \xF6z\xFC rengi); gece parlar."
+  - id: lantern_step
+    displayName: Gece Kandili
+    color: {r: 0.48235294, g: 0.7764706, b: 0.49411765, a: 1}
+    size: {x: 0.35, y: 0.5}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "\xC7i\xE7ek 2 (Ad\u0131m \xF6z\xFC rengi); gece parlar."
+  - id: lantern_defense
+    displayName: Gece Kandili
+    color: {r: 0.56078434, g: 0.7019608, b: 0.8509804, a: 1}
+    size: {x: 0.35, y: 0.5}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "\xC7i\xE7ek 3 (Savunma \xF6z\xFC rengi); gece parlar."
+  - id: lantern_attack
+    displayName: Gece Kandili
+    color: {r: 0.8509804, g: 0.3254902, b: 0.30980393, a: 1}
+    size: {x: 0.35, y: 0.5}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "\xC7i\xE7ek 4 (Sald\u0131r\u0131 \xF6z\xFC rengi); gece parlar."
+  - id: lantern_knowledge
+    displayName: Gece Kandili
+    color: {r: 0.60784316, g: 0.49803922, b: 0.81960785, a: 1}
+    size: {x: 0.35, y: 0.5}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "\xC7i\xE7ek 5 (Bilgi \xF6z\xFC rengi); gece parlar."
+  - id: fruit_on_bush
+    displayName: Meyve
+    color: {r: 0.8784314, g: 0.4392157, b: 0.22745098, a: 1}
+    size: {x: 0.25, y: 0.25}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Olgun meyve \xE7al\u0131s\u0131n\u0131n meyveleri."
+  - id: giant_skull
+    displayName: "Dev Kafatas\u0131"
+    color: {r: 0.9019608, g: 0.8745098, b: 0.78431374, a: 1}
+    size: {x: 3, y: 2.6}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "8-10 k\xF6yl\xFC boyunda kafatas\u0131 (ta\u015F\u0131namaz)."
+  - id: sealed_jar
+    displayName: "M\xFCh\xFCrl\xFC K\xFCp"
+    color: {r: 0.2901961, g: 0.22745098, b: 0.16470589, a: 1}
+    size: {x: 0.7, y: 0.9}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "A\u011Fz\u0131 katranl\u0131 koyu toprak k\xFCp."
+  - id: silver_willow_spring
+    displayName: "G\xFCm\xFC\u015F S\xF6\u011F\xFCtl\xFC P\u0131nar"
+    color: {r: 0.78039217, g: 0.80784315, b: 0.8392157, a: 1}
+    size: {x: 3, y: 3}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Ke\u015Fif b\xF6lgesi."
+  - id: ember_mushroom
+    displayName: "Kor Mantar\u0131"
+    color: {r: 0.70980394, g: 0.27450982, b: 0.16862746, a: 1}
+    size: {x: 2.5, y: 5}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Kuleden uzun mantar, g\xF6vde oyu\u011Funda kor."
+  - id: giant_mushroom
+    displayName: Dev Mantar
+    color: {r: 0.47843137, g: 0.36078432, b: 0.5568628, a: 1}
+    size: {x: 2, y: 3}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Mor Ta\xE7l\u0131 Ova'n\u0131n dev mantarlar\u0131."
+  - id: hill_of_the_living
+    displayName: "Ya\u015Fayanlar\u0131n Tepesi"
+    color: {r: 0.36862746, g: 0.47843137, b: 0.2901961, a: 1}
+    size: {x: 6, y: 4}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Sarma\u015F\u0131kl\u0131, nefes alan tepe."
+  - id: giant_feather
+    displayName: "Dev Gri T\xFCy"
+    color: {r: 0.6039216, g: 0.6039216, b: 0.6039216, a: 1}
+    size: {x: 0.6, y: 1.6}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Ya\u015Fayanlar\u0131n Tepesi \xE7evresindeki t\xFCyler."
+  - id: bld_well
+    displayName: Kuyu
+    color: {r: 0.30980393, g: 0.42745098, b: 0.54901963, a: 1}
+    size: {x: 1, y: 1}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Su: yang\u0131n s\xF6nd\xFCrme ve sulama."
+  - id: bld_field
+    displayName: Tarla
+    color: {r: 0.54509807, g: 0.41960785, b: 0.24313726, a: 1}
+    size: {x: 3, y: 3}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "B\xFCy\xFCme evreleri: s\xFCr\xFClm\xFC\u015F, filiz, olgun, kurumu\u015F,
+      karl\u0131."
+  - id: bld_storage
+    displayName: Depo
+    color: {r: 0.5529412, g: 0.43137255, b: 0.29803923, a: 1}
+    size: {x: 2, y: 1.6}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Erzak ve malzeme deposu.
+  - id: bld_fence
+    displayName: "\xC7it"
+    color: {r: 0.627451, g: 0.47058824, b: 0.2901961, a: 1}
+    size: {x: 1, y: 0.7}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Herkesi durdurur; koyun a\u011F\u0131l\u0131."
+  - id: bld_gate
+    displayName: "Kap\u0131"
+    color: {r: 0.76862746, g: 0.6039216, b: 0.3529412, a: 1}
+    size: {x: 1, y: 0.8}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "K\xF6yl\xFCler ge\xE7er, hayvanlar ge\xE7emez."
+  - id: bld_campfire
+    displayName: "Kamp Ate\u015Fi"
+    color: {r: 0.78431374, g: 0.3764706, b: 0.16470589, a: 1}
+    size: {x: 0.9, y: 0.5}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "3 h\xFCcre \u0131\u015F\u0131k ve \u0131s\u0131."
+  - id: bld_torch_pole
+    displayName: "Me\u015Fale Dire\u011Fi"
+    color: {r: 0.41960785, g: 0.2901961, b: 0.16470589, a: 1}
+    size: {x: 0.25, y: 1.4}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "3 h\xFCcre \u0131\u015F\u0131k, 1 h\xFCcre \u0131s\u0131."
+  - id: bld_bakery
+    displayName: "F\u0131r\u0131n"
+    color: {r: 0.70980394, g: 0.39607844, b: 0.11372549, a: 1}
+    size: {x: 2, y: 1.8}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Ekmek, pi\u015Fmi\u015F et ve bal\u0131k, alt\u0131n eritme; i\xE7i \u0131s\u0131
+      kayna\u011F\u0131."
+  - id: bld_net
+    displayName: "A\u011F"
+    color: {r: 0.47843137, g: 0.5411765, b: 0.6039216, a: 1}
+    size: {x: 0.9, y: 0.5}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "A\u011F ve Kanca (Bal\u0131k\xE7\u0131l\u0131k 20)."
+  - id: crop_grain
+    displayName: "Tah\u0131l Ekini"
+    color: {r: 0.43529412, g: 0.6392157, b: 0.3529412, a: 1}
+    size: {x: 2.6, y: 0.9}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Tarladaki tah\u0131l: filiz, b\xFCy\xFCyen, olgun (alt\u0131n), kurumu\u015F,
+      karl\u0131."
+  - id: crop_vegetable
+    displayName: Sebze Ekini
+    color: {r: 0.30980393, g: 0.56078434, b: 0.22745098, a: 1}
+    size: {x: 2.6, y: 0.7}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Tarladaki sebze: filiz, b\xFCy\xFCyen, olgun, kurumu\u015F, karl\u0131."
+  - id: hand_bucket
+    displayName: "Su Kovas\u0131"
+    color: {r: 0.2901961, g: 0.5647059, b: 0.8509804, a: 1}
+    size: {x: 0.22, y: 0.26}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "K\xF6yl\xFCn\xFCn elindeki kova."
+  - id: bone_dust
+    displayName: Kemik Tozu
+    color: {r: 0.84705883, g: 0.8235294, b: 0.7529412, a: 1}
+    size: {x: 0.8, y: 0.2}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "K\u0131r\u0131lan kemi\u011Fin geride b\u0131rakt\u0131\u011F\u0131 toz
+      y\u0131\u011F\u0131n\u0131."
+  - id: giant_bone_pile
+    displayName: "Dev Kemik Y\u0131\u011F\u0131n\u0131"
+    color: {r: 0.8901961, g: 0.8627451, b: 0.7764706, a: 1}
+    size: {x: 2.4, y: 1.2}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Ta\u015F\u0131namaz; yerinde k\u0131r\u0131l\u0131r."
+  - id: smiling_knight
+    displayName: "G\xFCl\xFCmseyen \u015E\xF6valye"
+    color: {r: 0.5411765, g: 0.49803922, b: 0.44705883, a: 1}
+    size: {x: 0.75, y: 1.05}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Asker, soluk gri-pas tonu; s\u0131rt\u0131nda k\u0131r\u0131k silahlar."
+  - id: broken_weapon
+    displayName: "K\u0131r\u0131k Silah"
+    color: {r: 0.47843137, g: 0.46666667, b: 0.43137255, a: 1}
+    size: {x: 0.15, y: 0.7}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "D\xFCello yerinde topra\u011Fa e\u011Fik saplanm\u0131\u015F k\u0131r\u0131k
+      silah."
+  - id: stray_warrior
+    displayName: "Ba\u015F\u0131bo\u015F Sava\u015F\xE7\u0131"
+    color: {r: 0.627451, g: 0.5372549, b: 0.41960785, a: 1}
+    size: {x: 0.7, y: 1}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Asker, soluk kahverengi ton (kampta).
+  - id: grave_soil
+    displayName: "Mezar Topra\u011F\u0131"
+    color: {r: 0.30588236, g: 0.23137255, b: 0.17254902, a: 1}
+    size: {x: 0.8, y: 0.25}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "K\u0131r\u0131lan k\xFCpten d\xF6k\xFClen toprak."
+  - id: mercy_die
+    displayName: Zar
+    color: {r: 0.9490196, g: 0.9490196, b: 0.9490196, a: 1}
+    size: {x: 0.35, y: 0.35}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Havada beliren zar (Sessizlik 1d7, Zar\u0131n Kutsamas\u0131)."
+  - id: ruin_building
+    displayName: Harabe
+    color: {r: 0.6039216, g: 0.5882353, b: 0.5568628, a: 1}
+    size: {x: 2, y: 1.8}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: "Terk edilmi\u015F krall\u0131\u011F\u0131n y\u0131k\u0131k binas\u0131
+      (yedek: bina asset'i soluk gri)."
+  - id: sym_book
+    displayName: Kitap
+    color: {r: 0.54509807, g: 0.3529412, b: 0.16862746, a: 1}
+    size: {x: 0.22, y: 0.22}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Balon simgesi.
+  - id: sym_bulb
+    displayName: Ampul
+    color: {r: 1, g: 0.8784314, b: 0.4, a: 1}
+    size: {x: 0.22, y: 0.22}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Balon simgesi.
+  - id: sym_up_arrow
+    displayName: "Yukar\u0131 Ok"
+    color: {r: 0.43529412, g: 0.8117647, b: 0.43529412, a: 1}
+    size: {x: 0.22, y: 0.22}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Balon simgesi.
+  - id: sym_star
+    displayName: "Y\u0131ld\u0131z"
+    color: {r: 1, g: 0.84313726, b: 0, a: 1}
+    size: {x: 0.22, y: 0.22}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Balon simgesi.
+  - id: sym_pen
+    displayName: Kalem
+    color: {r: 0.22745098, g: 0.22745098, b: 0.22745098, a: 1}
+    size: {x: 0.22, y: 0.22}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Balon simgesi.
+  - id: sym_smile
+    displayName: "G\xFClen Y\xFCz"
+    color: {r: 1, g: 0.8235294, b: 0.3019608, a: 1}
+    size: {x: 0.22, y: 0.22}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Balon simgesi.
+  - id: sym_dark_cloud
+    displayName: Kara Bulut
+    color: {r: 0.2901961, g: 0.2901961, b: 0.3529412, a: 1}
+    size: {x: 0.22, y: 0.22}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Balon simgesi.
+  - id: sym_check
+    displayName: Tik
+    color: {r: 0.24705882, g: 0.6862745, b: 0.30980393, a: 1}
+    size: {x: 0.22, y: 0.22}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Balon simgesi.
+  - id: sym_zzz
+    displayName: Zzz
+    color: {r: 0.49803922, g: 0.56078434, b: 0.7490196, a: 1}
+    size: {x: 0.22, y: 0.22}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Balon simgesi.
+  - id: sym_snowflake
+    displayName: Kar Tanesi
+    color: {r: 0.7490196, g: 0.8901961, b: 1, a: 1}
+    size: {x: 0.22, y: 0.22}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Balon simgesi.
+  - id: sym_sun
+    displayName: "G\xFCne\u015F"
+    color: {r: 1, g: 0.7019608, b: 0, a: 1}
+    size: {x: 0.22, y: 0.22}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Balon simgesi.
+  - id: sym_raindrop
+    displayName: "Ya\u011Fmur Damlas\u0131"
+    color: {r: 0.2901961, g: 0.5647059, b: 0.8509804, a: 1}
+    size: {x: 0.22, y: 0.22}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Balon simgesi.
+  - id: sym_exclamation
+    displayName: "\xDCnlem"
+    color: {r: 0.8980392, g: 0.22352941, b: 0.20784314, a: 1}
+    size: {x: 0.22, y: 0.22}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Balon simgesi.
+  - id: sym_heart
+    displayName: Kalp
+    color: {r: 0.8784314, g: 0.2627451, b: 0.41960785, a: 1}
+    size: {x: 0.22, y: 0.22}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Balon simgesi.
+  - id: sym_broken_heart
+    displayName: "K\u0131r\u0131k Kalp"
+    color: {r: 0.61960787, g: 0.18431373, b: 0.2901961, a: 1}
+    size: {x: 0.22, y: 0.22}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Balon simgesi.
+  - id: sym_crossed_swords
+    displayName: "\xC7apraz K\u0131l\u0131\xE7lar"
+    color: {r: 0.61960787, g: 0.61960787, b: 0.61960787, a: 1}
+    size: {x: 0.22, y: 0.22}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Balon simgesi.
+  - id: sym_note
+    displayName: Nota
+    color: {r: 0.41568628, g: 0.3529412, b: 0.8039216, a: 1}
+    size: {x: 0.22, y: 0.22}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Balon simgesi.
+  - id: sym_coin
+    displayName: "Alt\u0131n Para"
+    color: {r: 1, g: 0.84313726, b: 0, a: 1}
+    size: {x: 0.22, y: 0.22}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Balon simgesi.
+  - id: sym_angry
+    displayName: "K\u0131zg\u0131n Y\xFCz"
+    color: {r: 0.84705883, g: 0.2627451, b: 0.08235294, a: 1}
+    size: {x: 0.22, y: 0.22}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Balon simgesi.
+  - id: sym_question
+    displayName: "Soru \u0130\u015Fareti"
+    color: {r: 0.36078432, g: 0.41960785, b: 0.7529412, a: 1}
+    size: {x: 0.22, y: 0.22}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Balon simgesi.
+  - id: sym_cross
+    displayName: "\xC7arp\u0131"
+    color: {r: 0.4862745, g: 0.5176471, b: 0.3882353, a: 1}
+    size: {x: 0.22, y: 0.22}
+    sprite: {fileID: 0}
+    frames: []
+    spriteScale: 1
+    note: Balon simgesi (bozuk yemek).

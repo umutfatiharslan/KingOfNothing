@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cc00b9b52253603449d73501ff072d07, type: 3}
   m_Name: House3
   m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.World.BuildingDefinition
-  displayName: House 3
+  displayName: Ev 3
   kind: 16
   frames:
   - {fileID: 21300000, guid: 96ad664d87f2f48b7babf2f621531ae5, type: 3}
@@ -42,9 +42,24 @@ MonoBehaviour:
   stump: {fileID: 0}
   foodValue: 0
   rawFood: 0
+  cookedEquivalent: 0
+  freshDays: 0
+  placeholderId: 
+  healthDice:
+    count: 0
+    sides: 0
+    bonus: 0
+  flammable: 1
   buildingType: 4
-  description: Villager house, door on the side.
+  description: "\u0130ki k\xF6yl\xFCn\xFCn evi; oca\u011F\u0131 k\u0131\u015F\u0131n
+    \u0131s\u0131t\u0131r."
   menuIcon: {fileID: 0}
+  colorSprites:
+  - {fileID: 21300000, guid: 96ad664d87f2f48b7babf2f621531ae5, type: 3}
+  - {fileID: 21300000, guid: b6eafc6c638784324becfa1966effa56, type: 3}
+  - {fileID: 21300000, guid: 4072398f97c2a4bd69440a0d7d29983b, type: 3}
+  - {fileID: 21300000, guid: 255d981ca436d413d84f7803cad52e4b, type: 3}
+  - {fileID: 21300000, guid: c94d66993de80409fb65b3577475c483, type: 3}
   finishedScale: 1
   centerOnFootprint: 0
   drawUnderCharacters: 0
@@ -83,7 +98,7 @@ MonoBehaviour:
   inventorySlots: 4
   slotCapacity: 100
   perchOffset: {x: 0, y: 2.3}
-  mannedHealthBonus: 100
+  mannedHealthBonus: 20
   archerRangeMultiplier: 2
   archeryBonusPerStep: 1
   archeryBonusMax: 5
@@ -113,4 +128,4 @@ MonoBehaviour:
   mineOutput: {fileID: 0}
   mineInterval: 5
   mineReserve: 500
-  buildingDataVersion: 4
+  buildingDataVersion: 15

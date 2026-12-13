@@ -1,0 +1,570 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af0db14fd6ecd1247a4c52f143f4fa47, type: 3}
+  m_Name: GoblinSettings
+  m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.Goblins.GoblinSettings
+  stats:
+  - type: 0
+    typeName: Yumruklu Goblin
+    health:
+      count: 6
+      sides: 10
+      bonus: 6
+    armorClass: 12
+    hitBonus: 4
+    damage:
+      count: 2
+      sides: 6
+      bonus: 3
+    interval: 0.9
+    save: 2
+    speed: 1.1
+    perception: 8
+    buildingMultiplier: 0.5
+    regen:
+      count: 1
+      sides: 11
+      bonus: 9
+    reach: 1
+    range: 0
+    hasLevel: 1
+    maxLevel: 5
+    halfLevel: 0
+    damagePerLevel: 2
+    boneChance: 0.4
+    skullChance: 0.1
+    placeholderId: goblin
+    scale: 1
+    regenHalf: 0
+    canCarryGifts: 1
+  - type: 1
+    typeName: "Me\u015Faleli Goblin"
+    health:
+      count: 5
+      sides: 10
+      bonus: 5
+    armorClass: 12
+    hitBonus: 3
+    damage:
+      count: 2
+      sides: 6
+      bonus: 2
+    interval: 1.3
+    save: 1
+    speed: 1.2
+    perception: 8
+    buildingMultiplier: 1.5
+    regen:
+      count: 1
+      sides: 11
+      bonus: 9
+    reach: 1
+    range: 0
+    hasLevel: 1
+    maxLevel: 5
+    halfLevel: 0
+    damagePerLevel: 2
+    boneChance: 0.4
+    skullChance: 0.1
+    placeholderId: goblin
+    scale: 1
+    regenHalf: 0
+    canCarryGifts: 1
+  - type: 2
+    typeName: Dinamit Atan
+    health:
+      count: 4
+      sides: 10
+      bonus: 4
+    armorClass: 13
+    hitBonus: 5
+    damage:
+      count: 3
+      sides: 6
+      bonus: 0
+    interval: 2
+    save: 2
+    speed: 0.9
+    perception: 9
+    buildingMultiplier: 2
+    regen:
+      count: 1
+      sides: 11
+      bonus: 9
+    reach: 1
+    range: 6
+    hasLevel: 1
+    maxLevel: 5
+    halfLevel: 0
+    damagePerLevel: 2
+    boneChance: 0.4
+    skullChance: 0.1
+    placeholderId: goblin
+    scale: 1
+    regenHalf: 0
+    canCarryGifts: 1
+  - type: 3
+    typeName: TNT Goblini
+    health:
+      count: 14
+      sides: 10
+      bonus: 28
+    armorClass: 11
+    hitBonus: 0
+    damage:
+      count: 5
+      sides: 10
+      bonus: 0
+    interval: 3
+    save: 1
+    speed: 1
+    perception: 8
+    buildingMultiplier: 2
+    regen:
+      count: 1
+      sides: 11
+      bonus: 9
+    reach: 1
+    range: 0
+    hasLevel: 1
+    maxLevel: 5
+    halfLevel: 0
+    damagePerLevel: 3
+    boneChance: 0.4
+    skullChance: 0.1
+    placeholderId: goblin
+    scale: 1
+    regenHalf: 0
+    canCarryGifts: 1
+  - type: 4
+    typeName: Yavru Goblin
+    health:
+      count: 2
+      sides: 10
+      bonus: 0
+    armorClass: 12
+    hitBonus: 4
+    damage:
+      count: 1
+      sides: 6
+      bonus: 1
+    interval: 0.8
+    save: 0
+    speed: 1.2
+    perception: 6
+    buildingMultiplier: 1
+    regen:
+      count: 1
+      sides: 11
+      bonus: 9
+    reach: 1
+    range: 0
+    hasLevel: 1
+    maxLevel: 4
+    halfLevel: 1
+    damagePerLevel: 2
+    boneChance: 0.2
+    skullChance: 0
+    placeholderId: goblin_baby
+    scale: 0.55
+    regenHalf: 1
+    canCarryGifts: 0
+  - type: 5
+    typeName: "Yar\u0131 D\xF6n\xFC\u015Fm\xFC\u015F"
+    health:
+      count: 4
+      sides: 10
+      bonus: 4
+    armorClass: 11
+    hitBonus: 3
+    damage:
+      count: 1
+      sides: 8
+      bonus: 2
+    interval: 1.1
+    save: 1
+    speed: 0.9
+    perception: 8
+    buildingMultiplier: 1
+    regen:
+      count: 1
+      sides: 11
+      bonus: 9
+    reach: 1
+    range: 0
+    hasLevel: 0
+    maxLevel: 5
+    halfLevel: 0
+    damagePerLevel: 2
+    boneChance: 0
+    skullChance: 0
+    placeholderId: half_transformed
+    scale: 1
+    regenHalf: 1
+    canCarryGifts: 0
+  - type: 6
+    typeName: "Oba Ba\u015F\u0131"
+    health:
+      count: 10
+      sides: 10
+      bonus: 6
+    armorClass: 12
+    hitBonus: 4
+    damage:
+      count: 2
+      sides: 6
+      bonus: 3
+    interval: 0.9
+    save: 2
+    speed: 1.1
+    perception: 8
+    buildingMultiplier: 0.5
+    regen:
+      count: 1
+      sides: 11
+      bonus: 9
+    reach: 1
+    range: 0
+    hasLevel: 1
+    maxLevel: 5
+    halfLevel: 0
+    damagePerLevel: 2
+    boneChance: 1
+    skullChance: 1
+    placeholderId: goblin_camp_chief
+    scale: 1.15
+    regenHalf: 0
+    canCarryGifts: 1
+  - type: 7
+    typeName: "B\xFCy\xFCk \u015Eef"
+    health:
+      count: 14
+      sides: 10
+      bonus: 6
+    armorClass: 12
+    hitBonus: 5
+    damage:
+      count: 2
+      sides: 6
+      bonus: 3
+    interval: 0.9
+    save: 2
+    speed: 1.1
+    perception: 8
+    buildingMultiplier: 0.5
+    regen:
+      count: 1
+      sides: 11
+      bonus: 9
+    reach: 1
+    range: 0
+    hasLevel: 1
+    maxLevel: 5
+    halfLevel: 0
+    damagePerLevel: 2
+    boneChance: 1
+    skullChance: 1
+    placeholderId: goblin_great_chief
+    scale: 1.25
+    regenHalf: 0
+    canCarryGifts: 1
+  - type: 8
+    typeName: "Son Yarg\u0131"
+    health:
+      count: 18
+      sides: 100
+      bonus: 0
+    armorClass: 13
+    hitBonus: 5
+    damage:
+      count: 2
+      sides: 6
+      bonus: 3
+    interval: 1.5
+    save: 6
+    speed: 0.4
+    perception: 0
+    buildingMultiplier: 1
+    regen:
+      count: 1
+      sides: 11
+      bonus: 9
+    reach: 2
+    range: 0
+    hasLevel: 0
+    maxLevel: 5
+    halfLevel: 0
+    damagePerLevel: 2
+    boneChance: 0
+    skullChance: 0
+    placeholderId: last_judgement
+    scale: 1.4
+    regenHalf: 0
+    canCarryGifts: 0
+  - type: 9
+    typeName: "K\u0131z\u0131l G\xF6l\xFCn Anas\u0131"
+    health:
+      count: 20
+      sides: 100
+      bonus: 0
+    armorClass: 14
+    hitBonus: 8
+    damage:
+      count: 4
+      sides: 12
+      bonus: 6
+    interval: 2
+    save: 6
+    speed: 0.5
+    perception: 15
+    buildingMultiplier: 1
+    regen:
+      count: 1
+      sides: 11
+      bonus: 9
+    reach: 2
+    range: 0
+    hasLevel: 0
+    maxLevel: 5
+    halfLevel: 0
+    damagePerLevel: 2
+    boneChance: 0
+    skullChance: 0
+    placeholderId: mother_red_lake
+    scale: 1
+    regenHalf: 0
+    canCarryGifts: 0
+  - type: 10
+    typeName: "Zincir Muhaf\u0131z\u0131"
+    health:
+      count: 8
+      sides: 100
+      bonus: 0
+    armorClass: 16
+    hitBonus: 5
+    damage:
+      count: 1
+      sides: 10
+      bonus: 5
+    interval: 1.2
+    save: 3
+    speed: 0.4
+    perception: 4
+    buildingMultiplier: 1
+    regen:
+      count: 1
+      sides: 11
+      bonus: 9
+    reach: 1.5
+    range: 0
+    hasLevel: 0
+    maxLevel: 5
+    halfLevel: 0
+    damagePerLevel: 2
+    boneChance: 0
+    skullChance: 0
+    placeholderId: chain_guard
+    scale: 1
+    regenHalf: 0
+    canCarryGifts: 0
+  looks:
+  - type: 1
+    idle:
+    - {fileID: -1407817821, guid: 65552a3db4be9dd47970990e20081d97, type: 3}
+    - {fileID: -987624103, guid: 65552a3db4be9dd47970990e20081d97, type: 3}
+    - {fileID: 1485659265, guid: 65552a3db4be9dd47970990e20081d97, type: 3}
+    - {fileID: -1834825674, guid: 65552a3db4be9dd47970990e20081d97, type: 3}
+    - {fileID: -1453175683, guid: 65552a3db4be9dd47970990e20081d97, type: 3}
+    - {fileID: -1950509269, guid: 65552a3db4be9dd47970990e20081d97, type: 3}
+    - {fileID: 570579473, guid: 65552a3db4be9dd47970990e20081d97, type: 3}
+    run:
+    - {fileID: 311008013, guid: 65552a3db4be9dd47970990e20081d97, type: 3}
+    - {fileID: -16945513, guid: 65552a3db4be9dd47970990e20081d97, type: 3}
+    - {fileID: -104234683, guid: 65552a3db4be9dd47970990e20081d97, type: 3}
+    - {fileID: -1489350946, guid: 65552a3db4be9dd47970990e20081d97, type: 3}
+    - {fileID: 491993980, guid: 65552a3db4be9dd47970990e20081d97, type: 3}
+    - {fileID: -1515872044, guid: 65552a3db4be9dd47970990e20081d97, type: 3}
+    attack:
+    - {fileID: -1979406616, guid: 65552a3db4be9dd47970990e20081d97, type: 3}
+    - {fileID: 1376915931, guid: 65552a3db4be9dd47970990e20081d97, type: 3}
+    - {fileID: -1566128558, guid: 65552a3db4be9dd47970990e20081d97, type: 3}
+    - {fileID: 1215939356, guid: 65552a3db4be9dd47970990e20081d97, type: 3}
+    - {fileID: -1126581756, guid: 65552a3db4be9dd47970990e20081d97, type: 3}
+    - {fileID: -1327179828, guid: 65552a3db4be9dd47970990e20081d97, type: 3}
+    scale: 1
+    yOffset: 0.35
+  - type: 2
+    idle:
+    - {fileID: 1651467270, guid: 754463a89b45051439bb8d6d78e20b7a, type: 3}
+    - {fileID: 120248764, guid: 754463a89b45051439bb8d6d78e20b7a, type: 3}
+    - {fileID: -541534950, guid: 754463a89b45051439bb8d6d78e20b7a, type: 3}
+    - {fileID: -2122103542, guid: 754463a89b45051439bb8d6d78e20b7a, type: 3}
+    - {fileID: -154027616, guid: 754463a89b45051439bb8d6d78e20b7a, type: 3}
+    - {fileID: -1572047110, guid: 754463a89b45051439bb8d6d78e20b7a, type: 3}
+    run:
+    - {fileID: 134114417, guid: 754463a89b45051439bb8d6d78e20b7a, type: 3}
+    - {fileID: -888827503, guid: 754463a89b45051439bb8d6d78e20b7a, type: 3}
+    - {fileID: -1024914565, guid: 754463a89b45051439bb8d6d78e20b7a, type: 3}
+    - {fileID: 2127991537, guid: 754463a89b45051439bb8d6d78e20b7a, type: 3}
+    - {fileID: -1715034990, guid: 754463a89b45051439bb8d6d78e20b7a, type: 3}
+    - {fileID: 636029160, guid: 754463a89b45051439bb8d6d78e20b7a, type: 3}
+    attack:
+    - {fileID: 1247629007, guid: 754463a89b45051439bb8d6d78e20b7a, type: 3}
+    - {fileID: 1710637613, guid: 754463a89b45051439bb8d6d78e20b7a, type: 3}
+    - {fileID: 1138051948, guid: 754463a89b45051439bb8d6d78e20b7a, type: 3}
+    - {fileID: 855058466, guid: 754463a89b45051439bb8d6d78e20b7a, type: 3}
+    - {fileID: -531483470, guid: 754463a89b45051439bb8d6d78e20b7a, type: 3}
+    - {fileID: 1254532847, guid: 754463a89b45051439bb8d6d78e20b7a, type: 3}
+    - {fileID: 178277196, guid: 754463a89b45051439bb8d6d78e20b7a, type: 3}
+    scale: 1
+    yOffset: 0.35
+  - type: 3
+    idle:
+    - {fileID: -2117927397, guid: 0e99a6cdcb2536347b410c1cc3459fe4, type: 3}
+    run:
+    - {fileID: 922951806, guid: 0e99a6cdcb2536347b410c1cc3459fe4, type: 3}
+    attack:
+    - {fileID: 1237727248, guid: 0e99a6cdcb2536347b410c1cc3459fe4, type: 3}
+    - {fileID: 1763909587, guid: 0e99a6cdcb2536347b410c1cc3459fe4, type: 3}
+    - {fileID: 1154234441, guid: 0e99a6cdcb2536347b410c1cc3459fe4, type: 3}
+    - {fileID: -439517141, guid: 0e99a6cdcb2536347b410c1cc3459fe4, type: 3}
+    - {fileID: 602685743, guid: 0e99a6cdcb2536347b410c1cc3459fe4, type: 3}
+    - {fileID: -1001771920, guid: 0e99a6cdcb2536347b410c1cc3459fe4, type: 3}
+    scale: 1
+    yOffset: 0.3
+  dynamiteSprite: {fileID: -1267155252, guid: f025001959fb3c645b415aed31749b97, type: 3}
+  houseDefinition: {fileID: 11400000, guid: 17620b2a2a30b994da6d73082f04260e, type: 2}
+  towerDefinition: {fileID: 11400000, guid: 2c8969918fc38b24a84636b79e180770, type: 2}
+  weightOfTimeDays: 15
+  weightOfTimeMax: 5
+  levelI: 6
+  levelII: 12
+  levelIII: 16
+  levelIV: 19
+  healthDicePerLevel: 2
+  tints:
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 0.369, g: 0.478, b: 0.227, a: 1}
+  - {r: 0.467, g: 0.537, b: 0.294, a: 1}
+  - {r: 0.49, g: 0.482, b: 0.243, a: 1}
+  - {r: 0.478, g: 0.361, b: 0.227, a: 1}
+  - {r: 0.353, g: 0.4, b: 0.314, a: 1}
+  sizeRange: {x: 0.9, y: 1.1}
+  motherChildTint: {r: 0.702, g: 0.255, b: 0.184, a: 1}
+  regenDelay: 30
+  fleeHealthShare: 0.2
+  nightWalk: 1.1
+  nightPerception: 2
+  winterWalk: 0.9
+  springPerception: 2
+  baseWalkSpeed: 2.4
+  torchIgnite: 0.15
+  torchBurnDC: 12
+  torchWaterSeconds: 30
+  throwDC: 10
+  throwBonus: 5
+  dynamiteSaveDC: 13
+  fuse:
+    count: 1
+    sides: 4
+    bonus: 1
+  towerRange: 8
+  towerPerception: 12
+  tntSaveDC: 14
+  tntStunSeconds: 3
+  ringMin: 40
+  ringMax: 70
+  maxGroups: 5
+  maxGroupsSpring: 7
+  groupEveryDays: 3
+  groupEveryDaysWinter: 5
+  groupEveryDaysSpring: 2
+  groupSize:
+    count: 1
+    sides: 10
+    bonus: 0
+  groupGrowthDays: 30
+  groupGrowthMax: 3
+  wanderingMix: {x: 9, y: 13, z: 17}
+  campRaidMix: {x: 40, y: 25, z: 20}
+  nightRaidMix: {x: 35, y: 35, z: 20}
+  motherChildMix: {x: 50, y: 20, z: 15}
+  convoyAttraction: 1.5
+  campMaterializeDistance: 60
+  campSleepDistance: 100
+  campHouseEveryDays: 15
+  campHouseEveryDaysSpring: 8
+  obaAtHouses: 6
+  greatObaAtHouses: 12
+  maxHouses: 20
+  obaRaidEveryDays: 5
+  greatObaRaidEveryDays: 4
+  raidShare: 0.25
+  houseHealth:
+    count: 10
+    sides: 20
+    bonus: 100
+  towerHealth:
+    count: 8
+    sides: 20
+    bonus: 80
+  goldPerHouse:
+    count: 1
+    sides: 10
+    bonus: 0
+  goldPerHouseGreat:
+    count: 2
+    sides: 10
+    bonus: 0
+  structureTint: {r: 0.353, g: 0.29, b: 0.227, a: 1}
+  greatChiefAuraRadius: 6
+  greatChiefAuraSave: 2
+  judgementHealth:
+    count: 18
+    sides: 100
+    bonus: 0
+  guardPool:
+    count: 8
+    sides: 100
+    bonus: 0
+  shieldDays:
+    count: 1
+    sides: 7
+    bonus: 0
+  oldBloodPerDay: 100
+  judgementHealthPer10: 0.1
+  judgementDamagePer10: 0.06
+  judgementArmorEveryDays: 35
+  edictWhisperRadius: 8
+  edictWhisperMood: -5
+  motherHealth:
+    count: 20
+    sides: 100
+    bonus: 0
+  motherPerSatiation: 0.05
+  motherMaxScale: 2.5
+  motherChaseCells: 15
+  motherArmsAt: 5
+  motherWaveAt: 15
+  motherShadowAt: 30
+  motherArmsSeconds: 6
+  motherArmsDamage:
+    count: 3
+    sides: 8
+    bonus: 6
+  motherArmsDC: 15
+  motherWaveSeconds: 20
+  motherShadowDays: 5
+  motherShadowGroup: 8
+  childrenMarchAt: 6
+  deadCardHours: 1
+  dataVersion: 0

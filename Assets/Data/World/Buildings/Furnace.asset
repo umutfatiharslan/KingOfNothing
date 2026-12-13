@@ -12,10 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cc00b9b52253603449d73501ff072d07, type: 3}
   m_Name: Furnace
   m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.World.BuildingDefinition
-  displayName: Furnace
+  displayName: "F\u0131r\u0131n"
   kind: 16
-  frames:
-  - {fileID: 21300000, guid: d79309ce9b85f47f5bfffa6659e02bfd, type: 3}
+  frames: []
   animate: 0
   animationFps: 10
   prefabOverride: {fileID: 0}
@@ -42,25 +41,30 @@ MonoBehaviour:
   stump: {fileID: 0}
   foodValue: 0
   rawFood: 0
+  cookedEquivalent: 0
+  freshDays: 0
+  placeholderId: bld_bakery
+  healthDice:
+    count: 0
+    sides: 0
+    bonus: 0
+  flammable: 0
   buildingType: 7
-  description: A baker melts gold with wood into gold coins and cooks raw meat. Placeholder
-    art.
+  description: "Tah\u0131ldan ekmek, pi\u015Fmi\u015F et ve bal\u0131k; alt\u0131n
+    cevheri alt\u0131na eritilir. \xC7al\u0131\u015F\u0131rken i\xE7i ve \xE7evresi
+    s\u0131cak."
   menuIcon: {fileID: 0}
-  finishedScale: 0.5
+  colorSprites:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  finishedScale: 1
   centerOnFootprint: 0
   drawUnderCharacters: 0
-  constructionStages:
-  - sprite: {fileID: 21300000, guid: eb8c7738ea36dbd48bc4304fd2ae479b, type: 3}
-    scale: 0.75
-    groundInset: 0.125
-    belowHealth: 60
-    repeatPerCell: 0
-  destroyedStages:
-  - sprite: {fileID: 21300000, guid: 65a74e59b4e920843bd373807cf0be98, type: 3}
-    scale: 0.75
-    groundInset: 0.41
-    belowHealth: 2147483647
-    repeatPerCell: 0
+  constructionStages: []
+  destroyedStages: []
   destroyedHealth: 60
   spawnDestroyed: 0
   activeSprite: {fileID: 0}
@@ -84,7 +88,7 @@ MonoBehaviour:
   inventorySlots: 6
   slotCapacity: 30
   perchOffset: {x: 0, y: 2.3}
-  mannedHealthBonus: 100
+  mannedHealthBonus: 20
   archerRangeMultiplier: 2
   archeryBonusPerStep: 1
   archeryBonusMax: 5
@@ -104,7 +108,43 @@ MonoBehaviour:
   furnaceOutputAmount: 1
   furnaceSeconds: 8
   furnaceRecipes:
-  - name: Gold coin
+  - name: Ekmek
+    inputs:
+    - item: {fileID: 11400000, guid: 41ba0994ef61e7046b92713b8bd9f219, type: 2}
+      amount: 3
+      chance: 1
+    - item: {fileID: 11400000, guid: 84b4c11467022ff4896d4d95d158e3b3, type: 2}
+      amount: 3
+      chance: 1
+    output: {fileID: 11400000, guid: 72bbd01f3ad2727429a30965946fb44e, type: 2}
+    outputAmount: 3
+    seconds: 8
+    cooking: 1
+  - name: "Pi\u015Fmi\u015F Et"
+    inputs:
+    - item: {fileID: 11400000, guid: 38a864700ff49d443b840f67fbc33d83, type: 2}
+      amount: 3
+      chance: 1
+    - item: {fileID: 11400000, guid: 84b4c11467022ff4896d4d95d158e3b3, type: 2}
+      amount: 3
+      chance: 1
+    output: {fileID: 11400000, guid: 1ac632fa3ec2b0a45b68872ffb6d0fbd, type: 2}
+    outputAmount: 3
+    seconds: 8
+    cooking: 1
+  - name: "Pi\u015Fmi\u015F Bal\u0131k"
+    inputs:
+    - item: {fileID: 11400000, guid: e37fd36cf1987914e9993ef0b0622742, type: 2}
+      amount: 3
+      chance: 1
+    - item: {fileID: 11400000, guid: 84b4c11467022ff4896d4d95d158e3b3, type: 2}
+      amount: 3
+      chance: 1
+    output: {fileID: 11400000, guid: f442578c701917b43b6629fd3f847c94, type: 2}
+    outputAmount: 3
+    seconds: 8
+    cooking: 1
+  - name: "Alt\u0131n"
     inputs:
     - item: {fileID: 11400000, guid: 2c1ee34b62ec06a4b8af6848d378f072, type: 2}
       amount: 1
@@ -116,18 +156,6 @@ MonoBehaviour:
     outputAmount: 1
     seconds: 8
     cooking: 0
-  - name: Cooked meat
-    inputs:
-    - item: {fileID: 11400000, guid: 38a864700ff49d443b840f67fbc33d83, type: 2}
-      amount: 1
-      chance: 1
-    - item: {fileID: 11400000, guid: 84b4c11467022ff4896d4d95d158e3b3, type: 2}
-      amount: 1
-      chance: 1
-    output: {fileID: 11400000, guid: 1ac632fa3ec2b0a45b68872ffb6d0fbd, type: 2}
-    outputAmount: 1
-    seconds: 6
-    cooking: 1
   smokeFrames:
   - {fileID: -3938067102993155475, guid: dc61687b6a5c544dd919bee8fb6648ab, type: 3}
   - {fileID: -2814413885907626888, guid: dc61687b6a5c544dd919bee8fb6648ab, type: 3}
@@ -146,4 +174,4 @@ MonoBehaviour:
   mineOutput: {fileID: 0}
   mineInterval: 5
   mineReserve: 500
-  buildingDataVersion: 4
+  buildingDataVersion: 15

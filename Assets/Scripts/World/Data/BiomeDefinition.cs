@@ -41,6 +41,8 @@ namespace KingOfNothing.World
         public bool ForbidsSnow => (Tags & BiomeTags.Arid) != 0 || (generation != null && (generation.repelledTags & BiomeTags.Snowy) != 0);
 
 #if UNITY_EDITOR
+        public void EditorSetSpeed(float speed) => movementSpeedMultiplier = speed;
+
         public void EditorSetup(string newName, Color color, GroundTileSet tiles, float speed, BiomeGenerationProfile profile, List<SpawnRule> rules)
         {
             displayName = newName;

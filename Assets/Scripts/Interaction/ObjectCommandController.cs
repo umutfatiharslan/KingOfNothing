@@ -6,6 +6,8 @@ using KingOfNothing.Units;
 using KingOfNothing.Utilities;
 using KingOfNothing.World;
 using KingOfNothing.World.Buildings;
+using KingOfNothing.World.Fire;
+using KingOfNothing.World.Nature;
 using KingOfNothing.World.Objects;
 using KingOfNothing.World.Persistence;
 using UnityEngine;
@@ -104,7 +106,7 @@ namespace KingOfNothing.Interaction
                 return;
             }
 
-            if (menuOpen && escape) menuOpen = false;
+            if (menuOpen && (escape || KingOfNothing.Special.Silence.OrdersSilenced)) menuOpen = false;
             if (herding) UpdateHerding(mouse, escape);
         }
 
@@ -165,7 +167,7 @@ namespace KingOfNothing.Interaction
             var workersAll = menuUnits.FindAll(IsWorker);
             var soldiersAll = menuUnits.FindAll(IsSoldier);
 
-            if (!hasUnits) menu.Add(new MenuItem { Label = "Select characters to give orders", Enabled = false });
+            if (!hasUnits) menu.Add(new MenuItem { Label = "Emir vermek için köylü seç", Enabled = false });
 
             // One entry per kind of work, each only for its own objects (villagers only)
             var byVerb = new Dictionary<string, List<ResourceNode>>();
@@ -194,12 +196,12 @@ namespace KingOfNothing.Interaction
                 if (soldiersHelp) workers.AddRange(soldiersAll);
                 if (workers.Count == 0 && soldiersAll.Count > 0)
                 {
-                    if (bushes.Count == 0 || verb != "Cut") continue; // nothing soldiers may do here
+                    if (bushes.Count == 0 || verb != "Topla") continue; // nothing soldiers may do here
                     workers.AddRange(soldiersAll);
                     targets = bushes;
                 }
                 bool canWork = workers.Count > 0;
-                string why = !canWork && workersAll.Count > 0 ? $" - nobody can ({StatInfo.Name(HitObjectJob.StatFor(workersAll[0], targets[0]))} 0)" : "";
+                string why = !canWork && workersAll.Count > 0 ? $" - yapabilen yok ({StatInfo.Name(HitObjectJob.StatFor(workersAll[0], targets[0]))} 0)" : "";
                 var item = new MenuItem
                 {
                     Label = (targets.Count == 1 ? verb : $"{verb} ({targets.Count})") + why,
@@ -209,17 +211,18 @@ namespace KingOfNothing.Interaction
                 // Individually / together only matter with several characters
                 if (workers.Count > 1)
                 {
-                    item.Children.Add(new MenuItem { Label = $"{verb} individually", Run = () => AssignWork(workers, targets, verb, false) });
-                    item.Children.Add(new MenuItem { Label = $"{verb} together", Run = () => AssignWork(workers, targets, verb, true) });
+                    item.Children.Add(new MenuItem { Label = $"{verb} (tek tek)", Run = () => AssignWork(workers, targets, verb, false) });
+                    item.Children.Add(new MenuItem { Label = $"{verb} (birlikte)", Run = () => AssignWork(workers, targets, verb, true) });
                 }
                 menu.Add(item);
             }
             if (soldiersAll.Count > 0 && workersAll.Count == 0 && hittable.Count > 0 && menu.TrueForAll(m => !m.Enabled))
-                menu.Add(new MenuItem { Label = "Soldiers only cut bushes and attack buildings", Enabled = false });
+                menu.Add(new MenuItem { Label = "Askerler yalnızca çalı toplar ve binalara saldırır", Enabled = false });
 
             AddDesignationEntries(group);
+            AddWorldEntries(group);
 
-            // Holy Halo (Healing 10): priests make stumps grow back
+            // Sacrifice (Healing 10): the stumps a priest touches always sprout
             var stumps = group.FindAll(o => o is StumpObject st && !st.IsRegrowing);
             if (stumps.Count > 0)
             {
@@ -227,7 +230,7 @@ namespace KingOfNothing.Interaction
                 if (priests.Count > 0)
                     menu.Add(new MenuItem
                     {
-                        Label = stumps.Count == 1 ? "Make it grow back (priest)" : $"Make them grow back ({stumps.Count})",
+                        Label = stumps.Count == 1 ? "Yeniden büyüt (rahip)" : $"Yeniden büyüt ({stumps.Count})",
                         Run = () =>
                         {
                             for (int i = 0; i < stumps.Count; i++)
@@ -243,14 +246,14 @@ namespace KingOfNothing.Interaction
                 var carriers = new List<Unit>(menuUnits);
                 menu.Add(new MenuItem
                 {
-                    Label = loot.Count == 1 ? "Carry loot" : $"Carry loot ({loot.Count})",
+                    Label = loot.Count == 1 ? "Ganimeti taşı" : $"Ganimeti taşı ({loot.Count})",
                     Enabled = hasUnits,
                     Run = () => AssignCarryLoot(carriers, loot),
                 });
             }
             int collectable = group.FindAll(o => o is ResourceNode node && node.IsCollectable && !IsLoot(o)).Count;
             if (collectable > 0)
-                menu.Add(new MenuItem { Label = collectable == 1 ? "Collect (needs the inventory)" : $"Collect ({collectable}) (needs the inventory)", Enabled = false });
+                menu.Add(new MenuItem { Label = collectable == 1 ? "Topla (heybe gerekir)" : $"Topla ({collectable}) (heybe gerekir)", Enabled = false });
 
             var movable = group.FindAll(o => o.MovableByCharacters);
             if (movable.Count > 0)
@@ -258,16 +261,16 @@ namespace KingOfNothing.Interaction
                 var anchor = movable.Contains(target) ? target : movable[0];
                 menu.Add(new MenuItem
                 {
-                    Label = movable.Count == 1 ? "Move" : $"Move ({movable.Count})",
+                    Label = movable.Count == 1 ? "Taşı" : $"Taşı ({movable.Count})",
                     Enabled = hasUnits,
                     Run = () => BeginPlacement(movable, anchor, PlacementMode.Carry),
                 });
             }
-            else if (!developer) menu.Add(new MenuItem { Label = "Cannot be moved by characters", Enabled = false });
+            else if (!developer) menu.Add(new MenuItem { Label = "Köylüler bunu taşıyamaz", Enabled = false });
 
             AddDeveloperEntries(group, target);
-            menu.Add(new MenuItem { Label = "Cancel" });
-            BeginMenu(group.Count == 1 ? target.DisplayName : $"{group.Count} objects", screen);
+            menu.Add(new MenuItem { Label = "Vazgeç" });
+            BeginMenu(group.Count == 1 ? target.DisplayName : $"{group.Count} nesne", screen);
         }
 
         /// <summary>Piles of items that characters can take in their hands (wood, gold, coins, stones, bones...).</summary>
@@ -278,8 +281,130 @@ namespace KingOfNothing.Interaction
         {
             if (!GameModeManager.IsDeveloperMode) return;
             var all = new List<WorldObject>(group);
-            menu.Add(new MenuItem { Label = all.Count == 1 ? "Destroy (Developer Mode)" : $"Destroy (Developer Mode) ({all.Count})", Run = () => DeveloperDestroy(all) });
-            menu.Add(new MenuItem { Label = all.Count == 1 ? "Move (Developer Mode)" : $"Move (Developer Mode) ({all.Count})", Run = () => BeginPlacement(all, target, PlacementMode.Developer) });
+            menu.Add(new MenuItem { Label = all.Count == 1 ? "Yok et (Geliştirici)" : $"Yok et (Geliştirici) ({all.Count})", Run = () => DeveloperDestroy(all) });
+            menu.Add(new MenuItem { Label = all.Count == 1 ? "Taşı (Geliştirici)" : $"Taşı (Geliştirici) ({all.Count})", Run = () => BeginPlacement(all, target, PlacementMode.Developer) });
+        }
+
+        // ------------------------------------------------------------------ world actions (Zaman, Harita ve Dünya)
+
+        List<Unit> FreeVillagers() => menuUnits.FindAll(u => u.Villager != null && !u.Villager.IsCaptive && !u.Villager.IsBard);
+
+        void AddWorldEntries(List<WorldObject> group)
+        {
+            var villagers = FreeVillagers();
+            // A scroll on the ground: a villager picks it up
+            var scroll = group.Find(o => o is KingOfNothing.Lore.ScrollObject) as KingOfNothing.Lore.ScrollObject;
+            if (scroll != null)
+            {
+                menu.Add(new MenuItem
+                {
+                    Label = villagers.Count > 0 ? "Al (parşömen)" : "Al (köylü seç)",
+                    Enabled = villagers.Count > 0,
+                    Run = () => PickWorker(villagers, scroll.GroundPoint).Worker.Assign(new ReachJob(scroll.GroundPoint, "Parşömeni alıyor", v => scroll.PickUp(v))),
+                });
+            }
+            // Any small pile: into the slots of the selected villagers (two slots, ten of a kind in each)
+            var piles = group.FindAll(Pockets.CanTake);
+            if (piles.Count > 0)
+            {
+                menu.Add(new MenuItem
+                {
+                    Label = villagers.Count == 0 ? "Heybeye al (köylü seç)" : piles.Count == 1 ? "Heybeye al" : $"Heybeye al ({piles.Count})",
+                    Enabled = villagers.Count > 0,
+                    Run = () =>
+                    {
+                        var given = new HashSet<Unit>();
+                        for (int i = 0; i < piles.Count; i++)
+                        {
+                            var u = PickWorker(villagers, piles[i].GroundPoint);
+                            u.Worker.Assign(Pockets.TakeJob(piles[i]), !given.Add(u));
+                        }
+                    },
+                });
+            }
+            // Night Lantern: only its essence is picked (Soil Feeder, never 06:00-12:00)
+            var flower = group.Find(o => o is LanternFlower) as LanternFlower;
+            if (flower != null)
+            {
+                string why = !flower.EssenceReady ? " (öz henüz büyümedi)" : !LanternFlower.CanPickNow ? " (sabah toplanmaz)" : villagers.Count == 0 ? " (köylü seç)" : "";
+                menu.Add(new MenuItem
+                {
+                    Label = "Çiçek Topla" + why,
+                    Enabled = why.Length == 0,
+                    Run = () => PickWorker(villagers, flower.GroundPoint).Worker.Assign(new PickEssenceJob(flower)),
+                });
+            }
+            // Fire: buckets from the well
+            var burning = group.FindAll(o => FireSystem.IsOnFire(o));
+            if (burning.Count > 0) AddPourEntry(burning, villagers);
+        }
+
+        void AddPourEntry(List<WorldObject> burning, List<Unit> villagers)
+        {
+            bool well = TwoLegJob.NearestWell(burning[0].GroundPoint) != null;
+            menu.Add(new MenuItem
+            {
+                Label = !well ? "Söndür (kuyu gerekir)" : villagers.Count == 0 ? "Söndür (köylü seç)" : $"Söndür ({villagers.Count})",
+                Enabled = well && villagers.Count > 0,
+                Run = () =>
+                {
+                    for (int i = 0; i < villagers.Count; i++) villagers[i].Worker.Assign(new WaterJob(burning[i % burning.Count]));
+                },
+            });
+        }
+
+        void AddBuildingWorldEntries(Building b, List<Unit> workers)
+        {
+            var villagers = FreeVillagers();
+            if (FireSystem.IsOnFire(b)) AddPourEntry(new List<WorldObject> { b }, villagers);
+            if (!b.IsUsable) return;
+            // Field: the crop is chosen per field; the steps can be ordered by hand
+            var field = BuildingFeatures.Of<FieldPlot>(b);
+            if (field != null)
+            {
+                foreach (var crop in new[] { CropKind.Grain, CropKind.Vegetable })
+                {
+                    var kind = crop;
+                    bool current = field.Crop == crop;
+                    menu.Add(new MenuItem
+                    {
+                        Label = (current ? "✓ " : "") + "Ekin: " + (crop == CropKind.Grain ? "Tahıl" : "Sebze"),
+                        Enabled = !current && field.Stage != FieldStage.Growing && field.Stage != FieldStage.Ripe,
+                        Run = () => field.SetCrop(kind),
+                    });
+                }
+                var farmers = workers.FindAll(u => u.Villager != null && u.Villager.Stats.CanDo(StatType.Farming));
+                bool any = farmers.Count > 0;
+                if (field.NeedsTilling) menu.Add(new MenuItem { Label = any ? "Sür" : "Sür (çiftçi seç)", Enabled = any, Run = () => PickWorker(farmers, b.GroundPoint).Worker.Assign(new FieldWorkJob(b, FieldWorkJob.Mode.Till)) });
+                if (field.CanPlantNow) menu.Add(new MenuItem { Label = any ? "Tohum ek" : "Tohum ek (çiftçi seç)", Enabled = any, Run = () => PickWorker(farmers, b.GroundPoint).Worker.Assign(new SowJob(b)) });
+                if (field.Thirsty) menu.Add(new MenuItem { Label = villagers.Count > 0 ? "Sula" : "Sula (köylü seç)", Enabled = villagers.Count > 0, Run = () => PickWorker(villagers, b.GroundPoint).Worker.Assign(new WaterJob(b)) });
+                if (field.IsRipe) menu.Add(new MenuItem { Label = any ? "Hasat et" : "Hasat et (çiftçi seç)", Enabled = any, Run = () => { foreach (var f in farmers) f.Worker.Assign(new FieldWorkJob(b, FieldWorkJob.Mode.Harvest)); } });
+            }
+            // Hearths, campfires and torch poles: wood from the stores
+            var hearth = BuildingFeatures.Of<Hearth>(b);
+            var fire = BuildingFeatures.Of<FuelFire>(b);
+            if (hearth != null || fire != null)
+                menu.Add(new MenuItem
+                {
+                    Label = villagers.Count > 0 ? "Odun koy" : "Odun koy (köylü seç)",
+                    Enabled = villagers.Count > 0,
+                    Run = () => PickWorker(villagers, b.GroundPoint).Worker.Assign(new RefuelJob(b)),
+                });
+            // Kışla (Archery.png): put on or take off a soldier's gear
+            if (b.Type == BuildingType.ArmyHouse && villagers.Count > 0)
+            {
+                foreach (var role in new[] { VillagerRole.Warrior, VillagerRole.Lancer, VillagerRole.Archer, VillagerRole.Villager })
+                {
+                    var r = role;
+                    var who = villagers.FindAll(u => u.Villager.Role != r && u.Villager.Role != VillagerRole.Priest);
+                    if (who.Count == 0) continue;
+                    menu.Add(new MenuItem
+                    {
+                        Label = r == VillagerRole.Villager ? $"Teçhizatı çıkar ({who.Count})" : $"Kuşan: {VillagerRoles.Name(r)} ({who.Count})",
+                        Run = () => { foreach (var u in who) u.Worker.Assign(new EquipJob(b, r)); },
+                    });
+                }
+            }
         }
 
         // ------------------------------------------------------------------ building menu
@@ -288,6 +413,10 @@ namespace KingOfNothing.Interaction
         {
             var info = b.Info;
             bool hasUnits = menuUnits.Count > 0;
+            // The state of its features first (a field's crop, the fuel of a hearth or a campfire...)
+            var lines = new List<string>();
+            foreach (var f in b.GetComponents<BuildingFeature>()) f.Describe(lines);
+            foreach (var l in lines) menu.Add(new MenuItem { Label = l, Enabled = false });
             var workers = menuUnits.FindAll(IsWorker);
             var soldiers = menuUnits.FindAll(IsSoldier);
 
@@ -295,36 +424,36 @@ namespace KingOfNothing.Interaction
             if (b.RequiresMaterials)
             {
                 bool ready = b.MaterialsComplete;
-                menu.Add(new MenuItem { Label = (ready ? "Materials ready: " : "Materials: ") + b.MaterialsText(), Enabled = false });
+                menu.Add(new MenuItem { Label = (ready ? "Malzeme hazır: " : "Malzeme: ") + b.MaterialsText(), Enabled = false });
                 if (!ready)
                 {
                     var suppliers = new List<Unit>(workers);
                     menu.Add(new MenuItem
                     {
-                        Label = suppliers.Count == 0 && hasUnits ? "Supply materials - villagers only" : "Supply materials",
+                        Label = suppliers.Count == 0 && hasUnits ? "Malzeme taşı - yalnızca köylüler" : "Malzeme taşı",
                         Enabled = suppliers.Count > 0,
                         Run = () => AssignSupply(suppliers, b),
                     });
                     var carriers = menuUnits.FindAll(u => u.Carrier != null && u.Carrier.IsHolding &&
                                                           b.Missing(StockLootJob.StoredItemOf(u.Carrier.Held.Definition)) > 0);
                     if (carriers.Count > 0)
-                        menu.Add(new MenuItem { Label = $"Deliver carried loot ({carriers.Count})", Run = () => AssignStock(carriers, b) });
+                        menu.Add(new MenuItem { Label = $"Taşınan ganimeti teslim et ({carriers.Count})", Run = () => AssignStock(carriers, b) });
                 }
             }
 
             if (b.NeedsWork)
             {
-                string verb = b.IsComplete ? "Repair" : "Build";
+                string verb = b.IsComplete ? "Onar" : "İnşa et";
                 var builders = new List<Unit>(workers);
-                string label = b.LooksDestroyed ? $"Repair (destroyed {b.Health}/{b.MaxHealth})"
-                             : b.IsComplete ? $"Repair ({b.Health}/{b.MaxHealth})"
-                             : b.IsTemplate ? "Build (start construction)"
-                             : $"Build ({b.Health}/{b.MaxHealth})";
+                string label = b.LooksDestroyed ? $"Onar (yıkık {b.Health}/{b.MaxHealth})"
+                             : b.IsComplete ? $"Onar ({b.Health}/{b.MaxHealth})"
+                             : b.IsTemplate ? "İnşa et (inşaata başla)"
+                             : $"İnşa et ({b.Health}/{b.MaxHealth})";
                 bool materialsReady = b.MaterialsComplete;
-                if (!materialsReady) label = "Build (waits for its materials)";
+                if (!materialsReady) label = "İnşa et (malzemesini bekliyor)";
                 menu.Add(new MenuItem
                 {
-                    Label = builders.Count == 0 && hasUnits && materialsReady ? label + " - villagers only" : label,
+                    Label = builders.Count == 0 && hasUnits && materialsReady ? label + " - yalnızca köylüler" : label,
                     Enabled = builders.Count > 0 && materialsReady,
                     Run = () => AssignBuild(builders, b, verb),
                 });
@@ -334,7 +463,7 @@ namespace KingOfNothing.Interaction
             if (b.IsTemplate)
                 menu.Insert(0, new MenuItem
                 {
-                    Label = b.AnySupplied ? "Give up template (delivered materials back on the ground)" : "Give up template",
+                    Label = b.AnySupplied ? "Taslaktan vazgeç (getirilen malzeme yere bırakılır)" : "Taslaktan vazgeç",
                     Run = () => b.CancelConstruction(),
                 });
             bool site = !b.IsComplete && !b.IsTemplate;
@@ -345,11 +474,13 @@ namespace KingOfNothing.Interaction
                 int share = Mathf.RoundToInt(MapData.Instance != null ? MapData.Instance.Gameplay.constructionSalvageShare * 100f : 50f);
                 menu.Add(new MenuItem
                 {
-                    Label = $"Destroy (tear down, {share}% of the materials back as loot)",
+                    Label = $"Yık (malzemenin %{share}'i ganimet olarak kalır)",
                     Enabled = wreckers.Count > 0 && b.CanBeHit,
                     Run = () => AssignAttack(wreckers, new List<ResourceNode> { b }),
                 });
             }
+
+            AddBuildingWorldEntries(b, workers);
 
             // Gold mine: villagers go inside and bring gold out; villagers and soldiers can attack it
             if (info != null && b.Type == BuildingType.GoldMine)
@@ -358,9 +489,9 @@ namespace KingOfNothing.Interaction
                 string reason = null;
                 foreach (var u in workers)
                     if (b.Accepts(u, out reason)) miners.Add(u);
-                string mineLabel = b.MineReserve >= 0 ? $"Mine ({b.MineReserve} gold left)" : "Mine";
+                string mineLabel = b.MineReserve >= 0 ? $"Kaz ({b.MineReserve} cevher kaldı)" : "Kaz";
                 if (miners.Count == 0 && reason != null) mineLabel += $" ({reason})";
-                else if (miners.Count == 0 && hasUnits) mineLabel += " - villagers only";
+                else if (miners.Count == 0 && hasUnits) mineLabel += " - yalnızca köylüler";
                 menu.Add(new MenuItem { Label = mineLabel, Enabled = miners.Count > 0, Run = () => AssignEnter(miners, b) });
             }
 
@@ -371,7 +502,7 @@ namespace KingOfNothing.Interaction
                 if (diggers.Count > 0)
                     menu.Add(new MenuItem
                     {
-                        Label = $"Dig the ruins ({Mathf.RoundToInt(StatSettings.Current.ruinSalvageShare5 * 100f)}% of the cost as loot, cannot be repaired then)",
+                        Label = $"Enkazı hurdaya çevir (bedelin %{Mathf.RoundToInt(StatSettings.Current.scrapShare * 100f)}'i taş ve altın olarak)",
                         Run = () => { foreach (var u in diggers) u.Worker.Assign(new DigRuinsJob(b)); },
                     });
             }
@@ -382,7 +513,7 @@ namespace KingOfNothing.Interaction
                 var trainees = soldiers.FindAll(AttackJob.CanAttack);
                 menu.Add(new MenuItem
                 {
-                    Label = !b.IsUsable ? "Train here (finish it first)" : trainees.Count > 0 ? "Train here" : "Train here - soldiers only",
+                    Label = !b.IsUsable ? "Burada çalış (önce bitir)" : trainees.Count > 0 ? "Burada çalış" : "Burada çalış - yalnızca askerler",
                     Enabled = b.IsUsable && trainees.Count > 0,
                     Run = () => { foreach (var u in trainees) u.Worker.Assign(new AttackJob(new List<ICombatTarget> { b }, true)); },
                 });
@@ -394,7 +525,7 @@ namespace KingOfNothing.Interaction
                 var bakers = workers.FindAll(u => u.Villager == null || u.Villager.Stats.CanDo(StatType.Baking));
                 menu.Add(new MenuItem
                 {
-                    Label = !b.IsUsable ? "Work the furnace (not usable)" : bakers.Count > 0 ? "Work the furnace" : hasUnits ? "Work the furnace - bakers only" : "Work the furnace (select a baker)",
+                    Label = !b.IsUsable ? "Fırında çalış (kullanılamaz)" : bakers.Count > 0 ? "Fırında çalış" : hasUnits ? "Fırında çalış - yalnızca fırıncılar" : "Fırında çalış (bir fırıncı seç)",
                     Enabled = b.IsUsable && bakers.Count > 0,
                     Run = () => PickWorker(bakers, b.GroundPoint).Worker.Assign(new FurnaceJob(b)),
                 });
@@ -407,12 +538,12 @@ namespace KingOfNothing.Interaction
                 bool canClimb = climber != null && b.CanClimb(climber, out reason);
                 menu.Add(new MenuItem
                 {
-                    Label = canClimb || climber == null ? "Climb tower" : $"Climb tower ({reason})",
+                    Label = canClimb || climber == null ? "Kuleye çık" : $"Kuleye çık ({reason})",
                     Enabled = canClimb,
                     Run = () => climber.Worker.Assign(new EnterBuildingJob(b, true)),
                 });
                 if (b.Percher != null)
-                    menu.Add(new MenuItem { Label = "Come down from tower", Run = () => b.ComeDown() });
+                    menu.Add(new MenuItem { Label = "Kuleden in", Run = () => b.ComeDown() });
             }
             else if (info != null && b.Capacity != 0 && b.Type != BuildingType.Bridge && b.Type != BuildingType.Furnace && b.Type != BuildingType.GoldMine)
             {
@@ -420,8 +551,8 @@ namespace KingOfNothing.Interaction
                 string reason = null;
                 foreach (var u in menuUnits)
                     if (b.Accepts(u, out reason)) entering.Add(u);
-                string label = entering.Count > 1 ? $"Enter ({entering.Count})" : "Enter";
-                if (entering.Count == 0 && hasUnits && reason != null) label = $"Enter ({reason})";
+                string label = entering.Count > 1 ? $"Gir ({entering.Count})" : "Gir";
+                if (entering.Count == 0 && hasUnits && reason != null) label = $"Gir ({reason})";
                 menu.Add(new MenuItem
                 {
                     Label = label,
@@ -431,15 +562,15 @@ namespace KingOfNothing.Interaction
             }
 
             if (info != null && (b.Capacity != 0 || b.Type == BuildingType.Tower) && b.Type != BuildingType.Bridge && b.Type != BuildingType.Furnace)
-                menu.Add(new MenuItem { Label = $"Character list ({b.OccupantCount}{(b.Capacity > 0 ? "/" + b.Capacity : "")})", Run = () => Windows.ShowCharacters(b) });
+                menu.Add(new MenuItem { Label = $"Köylü listesi ({b.OccupantCount}{(b.Capacity > 0 ? "/" + b.Capacity : "")})", Run = () => Windows.ShowCharacters(b) });
 
             if (info != null && info.HasInventory)
             {
-                menu.Add(new MenuItem { Label = "Inventory", Run = () => Windows.ShowInventory(b) });
+                menu.Add(new MenuItem { Label = "Envanter", Run = () => Windows.ShowInventory(b) });
                 var holders = menuUnits.FindAll(u => u.Carrier != null && u.Carrier.IsHolding);
-                string stockLabel = holders.Count > 1 ? $"Stock loot ({holders.Count})" : "Stock loot";
-                if (!b.IsUsable) stockLabel += b.IsComplete ? " (destroyed)" : " (not finished)";
-                else if (holders.Count == 0) stockLabel += " (nobody carries loot)";
+                string stockLabel = holders.Count > 1 ? $"Ganimeti depola ({holders.Count})" : "Ganimeti depola";
+                if (!b.IsUsable) stockLabel += b.IsComplete ? " (yıkık)" : " (bitmedi)";
+                else if (holders.Count == 0) stockLabel += " (ganimet taşıyan yok)";
                 menu.Add(new MenuItem
                 {
                     Label = stockLabel,
@@ -451,7 +582,7 @@ namespace KingOfNothing.Interaction
                     var outputs = new List<SpawnableDefinition>();
                     var c = CharacterSettings.Current;
                     foreach (var r in info.Recipes)
-                        foreach (var o in new[] { r.output, r.cooking ? c.feastMeat : null, r.cooking ? c.masterMeat : null })
+                        foreach (var o in new[] { r.output, r.cooking ? c.masterMeat : null })
                             if (o != null && !outputs.Contains(o)) outputs.Add(o);
                     foreach (var output in outputs)
                     {
@@ -460,7 +591,7 @@ namespace KingOfNothing.Interaction
                         var item = output;
                         menu.Add(new MenuItem
                         {
-                            Label = $"Collect {output.DisplayName} ({count})",
+                            Label = $"{output.DisplayName} al ({count})",
                             Enabled = hasUnits && count > 0 && b.IsUsable,
                             Run = () => AssignWithdraw(new List<Unit>(menuUnits), b, item),
                         });
@@ -481,20 +612,20 @@ namespace KingOfNothing.Interaction
                 var breakers = new List<Unit>(attackers);
                 menu.Add(new MenuItem
                 {
-                    Label = breakers.Count > 0 ? "Destroy (break the bridge)" : "Destroy (select characters)",
+                    Label = breakers.Count > 0 ? "Yık (köprüyü kır)" : "Yık (köylü seç)",
                     Enabled = breakers.Count > 0,
                     Run = () => AssignAttack(breakers, new List<ResourceNode> { b }),
                 });
             }
             else if (attackers.Count > 0 && b.CanBeHit && !site)
             {
-                menu.Add(new MenuItem { Label = "Attack", Run = () => AssignAttack(attackers, new List<ResourceNode> { b }) });
+                menu.Add(new MenuItem { Label = "Saldır", Run = () => AssignAttack(attackers, new List<ResourceNode> { b }) });
             }
-            if (!hasUnits) menu.Add(new MenuItem { Label = "Select characters to give orders", Enabled = false });
+            if (!hasUnits) menu.Add(new MenuItem { Label = "Emir vermek için köylü seç", Enabled = false });
 
             AddDeveloperEntries(new List<WorldObject> { b }, b);
-            menu.Add(new MenuItem { Label = "Cancel" });
-            BeginMenu($"{b.DisplayName}  {b.Health}/{b.MaxHealth} HP", screen);
+            menu.Add(new MenuItem { Label = "Vazgeç" });
+            BeginMenu($"{b.DisplayName}  {b.Health}/{b.MaxHealth} can", screen);
         }
 
         BuildingWindows Windows
@@ -518,9 +649,9 @@ namespace KingOfNothing.Interaction
             var villager = unit.Villager;
             if (villager != null)
             {
-                menu.Add(new MenuItem { Label = "Bio", Run = () => CharacterWindows.Ensure().ShowBio(villager) });
+                menu.Add(new MenuItem { Label = "Kitabı aç", Run = () => CharacterWindows.Ensure().ShowBook(villager) });
                 if (villager.Memory.manualHold || (villager.Brain != null && villager.Brain.Activity == Activity.PlayerOrder))
-                    menu.Add(new MenuItem { Label = "Resume routine", Run = () => { unit.Worker.ClearJobs(); villager.Brain?.ResumeRoutine(); } });
+                    menu.Add(new MenuItem { Label = "Rutine dön", Run = () => { unit.Worker.ClearJobs(); villager.Brain?.ResumeRoutine(); } });
                 if (selected != null)
                 {
                     var others = new List<Unit>();
@@ -528,27 +659,35 @@ namespace KingOfNothing.Interaction
                     // Priests heal the character
                     var priests = others.FindAll(u => u.Villager != null && u.Villager.Role == VillagerRole.Priest && u.Villager.Stats.CanDo(StatType.Healing));
                     if (priests.Count > 0 && villager.Needs.Health.current < villager.Needs.Health.max)
-                        menu.Add(new MenuItem { Label = "Heal (priest)", Run = () => { foreach (var p in priests) p.Worker.Assign(new PriestHealJob(villager)); } });
+                        menu.Add(new MenuItem { Label = "İyileştir (rahip)", Run = () => { foreach (var p in priests) p.Worker.Assign(new PriestHealJob(villager)); } });
+                    // Fire Carrier: one of the selected stands next to him with a torch (1 wood) and warms him
+                    var carriers = others.FindAll(u => u.Villager != null && !u.Villager.IsCaptive && !u.Villager.IsBard);
+                    if (carriers.Count > 0 && GameCalendar.IsWinterLike)
+                        menu.Add(new MenuItem
+                        {
+                            Label = "Ateş Taşı",
+                            Run = () => PickWorker(carriers, villager.GroundPoint).Worker.Assign(new FireCarrierJob(villager)),
+                        });
                     // Developer mode: fights between characters, to try the combat stats
                     var fighters = others.FindAll(AttackJob.CanAttack);
                     if (GameModeManager.IsDeveloperMode && fighters.Count > 0)
                         menu.Add(new MenuItem
                         {
-                            Label = "Attack (Developer Mode)",
+                            Label = "Saldır (Geliştirici)",
                             Run = () => { foreach (var f in fighters) f.Worker.Assign(new AttackJob(new List<ICombatTarget> { villager })); },
                         });
                 }
             }
             if (unit.IsPerched && unit.Host is Building tower)
             {
-                menu.Add(new MenuItem { Label = "Come down from tower", Run = () => tower.ComeDown() });
-                menu.Add(new MenuItem { Label = "Face left", Run = () => unit.Face(Vector2.left) });
-                menu.Add(new MenuItem { Label = "Face right", Run = () => unit.Face(Vector2.right) });
+                menu.Add(new MenuItem { Label = "Kuleden in", Run = () => tower.ComeDown() });
+                menu.Add(new MenuItem { Label = "Sola dön", Run = () => unit.Face(Vector2.left) });
+                menu.Add(new MenuItem { Label = "Sağa dön", Run = () => unit.Face(Vector2.right) });
             }
             if (unit.Carrier != null && unit.Carrier.IsHolding)
-                menu.Add(new MenuItem { Label = $"Drop loot ({unit.Carrier.Held.DisplayName})", Run = () => unit.Carrier.DropHere() });
+                menu.Add(new MenuItem { Label = $"Ganimeti bırak ({unit.Carrier.Held.DisplayName})", Run = () => unit.Carrier.DropHere() });
             if (menu.Count == 0) return false;
-            menu.Add(new MenuItem { Label = "Cancel" });
+            menu.Add(new MenuItem { Label = "Vazgeç" });
             BeginMenu(unit.Villager != null ? unit.Villager.DisplayName : unit.name, screen);
             return true;
         }
@@ -564,25 +703,25 @@ namespace KingOfNothing.Interaction
             foreach (var u in units) if (u != null && !u.IsHidden) menuUnits.Add(u);
             var hunters = menuUnits.FindAll(u => IsWorker(u) && u.Villager != null && u.Villager.Stats.CanDo(StatType.Hunting));
             var fighters = menuUnits.FindAll(u => IsSoldier(u) && AttackJob.CanAttack(u));
-            string why = menuUnits.Count > 0 && hunters.Count == 0 ? " - hunters only (hunting 0)" : menuUnits.Count == 0 ? " (select characters)" : "";
+            string why = menuUnits.Count > 0 && hunters.Count == 0 ? " - yalnızca avcılar (Avcılık 0)" : menuUnits.Count == 0 ? " (köylü seç)" : "";
             menu.Add(new MenuItem
             {
-                Label = "Hunt" + why,
+                Label = "Avla" + why,
                 Enabled = hunters.Count > 0,
                 Run = () => { foreach (var h in hunters) h.Worker.Assign(new AttackJob(new List<ICombatTarget> { sheep })); },
             });
             if (fighters.Count > 0)
-                menu.Add(new MenuItem { Label = "Attack", Run = () => { foreach (var f in fighters) f.Worker.Assign(new AttackJob(new List<ICombatTarget> { sheep })); } });
+                menu.Add(new MenuItem { Label = "Saldır", Run = () => { foreach (var f in fighters) f.Worker.Assign(new AttackJob(new List<ICombatTarget> { sheep })); } });
             menu.Add(new MenuItem
             {
-                Label = sheep.MarkedForHunt ? "Unmark (no hunting)" : "Mark for hunting (hunters go on their own)",
+                Label = sheep.MarkedForHunt ? "İşareti kaldır (avlanmasın)" : "Av için işaretle (avcılar kendileri gider)",
                 Run = () => sheep.SetMarked(!sheep.MarkedForHunt),
             });
-            var shepherds = hunters.FindAll(u => u.Villager.Stats.Has(StatType.Hunting, 5));
+            var shepherds = hunters.FindAll(u => u.Villager.Stats.Has(StatType.Hunting, 10));
             if (shepherds.Count > 0)
                 menu.Add(new MenuItem
                 {
-                    Label = "Herd to... (click the spot)",
+                    Label = "Şuraya sür... (yeri tıkla)",
                     Run = () =>
                     {
                         herdSheep = sheep;
@@ -591,8 +730,8 @@ namespace KingOfNothing.Interaction
                     },
                 });
             else if (hunters.Count > 0)
-                menu.Add(new MenuItem { Label = "Herd (needs Shepherd, hunting 5)", Enabled = false });
-            menu.Add(new MenuItem { Label = "Cancel" });
+                menu.Add(new MenuItem { Label = "Sür (Çoban gerekir, Avcılık 10)", Enabled = false });
+            menu.Add(new MenuItem { Label = "Vazgeç" });
             BeginMenu(sheep.DisplayName, screen);
         }
 
@@ -619,13 +758,13 @@ namespace KingOfNothing.Interaction
             if (unmarked.Count > 0)
                 menu.Add(new MenuItem
                 {
-                    Label = unmarked.Count == 1 ? $"Mark for {Designations.Verb(Designations.For(unmarked[0]))}" : $"Mark for work ({unmarked.Count})",
+                    Label = unmarked.Count == 1 ? $"{Designations.Verb(Designations.For(unmarked[0]))} için işaretle" : $"İş için işaretle ({unmarked.Count})",
                     Run = () => { foreach (var o in unmarked) Designations.Mark(o); },
                 });
             if (marked.Count > 0)
                 menu.Add(new MenuItem
                 {
-                    Label = marked.Count == 1 ? "Unmark" : $"Unmark ({marked.Count})",
+                    Label = marked.Count == 1 ? "İşareti kaldır" : $"İşareti kaldır ({marked.Count})",
                     Run = () => { foreach (var o in marked) Designations.Unmark(o); },
                 });
         }
@@ -637,18 +776,22 @@ namespace KingOfNothing.Interaction
             {
                 case WorldObjectKind.Tree:
                 case WorldObjectKind.Stump:
-                    return "Chop";
+                    return "Kes";
                 case WorldObjectKind.Stone:
                 case WorldObjectKind.GoldStone:
                 case WorldObjectKind.GoldMine:
                 case WorldObjectKind.WaterRock:
-                    return "Mine";
+                    return "Kaz";
                 case WorldObjectKind.Bush:
                 case WorldObjectKind.Grass:
                 case WorldObjectKind.Mushroom:
-                    return "Cut";
+                case WorldObjectKind.Pumpkin:
+                    return "Topla";
+                case WorldObjectKind.Bone:
+                case WorldObjectKind.Skull:
+                    return "Kır";
                 default:
-                    return "Attack";
+                    return "Saldır";
             }
         }
 
@@ -657,7 +800,7 @@ namespace KingOfNothing.Interaction
             if (herding)
             {
                 var hint = new Rect(Screen.width * 0.5f - 200f, 50f, 400f, 26f);
-                GUI.Box(hint, "Click where the sheep should go (right click / Esc: cancel)");
+                GUI.Box(hint, "Koyunun gideceği yeri tıkla (sağ tık / Esc: vazgeç)");
             }
             if (!menuOpen) return;
             var e = Event.current;
@@ -834,7 +977,7 @@ namespace KingOfNothing.Interaction
             var targets = new List<Vector2Int>(preview.Targets);
             EndPlacement();
             var history = History;
-            history?.BeginAction(objects.Count == 1 && objects[0] != null ? $"Move {objects[0].DisplayName}" : $"Move {objects.Count} objects");
+            history?.BeginAction(objects.Count == 1 && objects[0] != null ? $"Taşı: {objects[0].DisplayName}" : $"{objects.Count} nesneyi taşı");
             for (int i = 0; i < objects.Count; i++)
                 if (objects[i] != null && !objects[i].IsCarried) objects[i].MoveTo(targets[i]);
             history?.EndAction();
@@ -848,7 +991,7 @@ namespace KingOfNothing.Interaction
             if (objects.Count == 0) return;
             foreach (var o in objects) ObjectSelection.Remove(o);
             var history = History;
-            history?.BeginAction(objects.Count == 1 ? $"Destroy {objects[0].DisplayName}" : $"Destroy {objects.Count} objects");
+            history?.BeginAction(objects.Count == 1 ? $"Yok et: {objects[0].DisplayName}" : $"{objects.Count} nesneyi yok et");
             foreach (var o in objects) if (o != null && !o.IsCarried) o.Remove();
             history?.EndAction();
             if (logActions) Debug.Log($"[Dev] Destroyed {objects.Count} objects");

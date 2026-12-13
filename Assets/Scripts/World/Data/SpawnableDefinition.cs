@@ -97,14 +97,47 @@ namespace KingOfNothing.World
         [Header("Food")]
         [Tooltip("Satiety one item gives when eaten (0 = not food).")]
         [Min(0)] [SerializeField] int foodValue;
-        [Tooltip("Raw food (raw meat): only characters with Iron Stomach (Hunger 10) eat it, at 25%.")]
+        [Tooltip("Raw food (raw meat, raw fish): eaten only at 0 satiety (mood loss) or with Iron Stomach (Hunger 10).")]
         [SerializeField] bool rawFood;
+        [Tooltip("Raw food: satiety of its cooked version (Iron Stomach eats it at 60% of that: raw meat 39, raw fish 27).")]
+        [Min(0)] [SerializeField] int cookedEquivalent;
+        [Tooltip("Fresh days before it rots (Zaman 3.8: raw fish 2, raw meat 3, cooked fish 4, cooked meat 5, harvest 6, bread 8). 0 = never.")]
+        [Min(0f)] [SerializeField] float freshDays;
+
+        [Header("Placeholder (missing asset)")]
+        [Tooltip("Id in the PlaceholderCatalog. Used while the frames above are empty: the coloured square with its name label.")]
+        [SerializeField] string placeholderId;
+        [Tooltip("Hit points rolled once when the object is created (Çekirdek Kurallar: tree 8d8+4...). Empty = Max Health.")]
+        [SerializeField] KingOfNothing.Core.DiceSpec healthDice;
+        [Tooltip("Can catch fire (dry bushes, trees, wooden buildings, fields).")]
+        [SerializeField] bool flammable;
 
         public string DisplayName => string.IsNullOrEmpty(displayName) ? name : displayName;
         public Color Tint => tint;
         public int FoodValue => foodValue;
         public bool IsFood => foodValue > 0;
         public bool IsRawFood => rawFood;
+        public int CookedEquivalentValue => cookedEquivalent;
+        public float FreshDays => freshDays;
+        public bool Spoils => freshDays > 0f;
+        public string PlaceholderId => placeholderId;
+        /// <summary>No sprite yet: drawn as its placeholder square.</summary>
+        public bool UsesPlaceholder => !string.IsNullOrEmpty(placeholderId) && (frames == null || frames.Length == 0);
+        public KingOfNothing.Core.DiceSpec HealthDice => healthDice;
+        public bool Flammable => flammable;
+
+        /// <summary>Hit points of a new object: its dice (rolled once) or the fixed value.</summary>
+        public int RollHealth() => healthDice.count > 0 ? Mathf.Max(1, healthDice.Roll()) : maxHealth;
+
+        /// <summary>For definitions made at run time (goblin structures without an asset): name, footprint, placeholder.</summary>
+        public void RuntimeSetup(string newName, Vector2Int newFootprint, string newPlaceholderId, WorldObjectKind newKind)
+        {
+            displayName = newName;
+            footprint = newFootprint;
+            placeholderId = newPlaceholderId;
+            kind = newKind;
+            walkThrough = false;
+        }
         public WorldObjectKind Kind => kind;
         public Sprite[] Frames => frames;
         public bool Animate => animate;
@@ -150,6 +183,18 @@ namespace KingOfNothing.World
         }
 
         public void EditorSetStump(SpawnableDefinition newStump) => stump = newStump;
+
+        public void EditorSetFreshness(float days, int cookedValue)
+        {
+            freshDays = days;
+            cookedEquivalent = cookedValue;
+        }
+
+        public void EditorSetPlaceholder(string id) => placeholderId = id;
+
+        public void EditorSetHealthDice(KingOfNothing.Core.DiceSpec dice) => healthDice = dice;
+
+        public void EditorSetFlammable(bool value) => flammable = value;
 
         public void EditorSetFood(int value, bool raw)
         {
@@ -198,6 +243,9 @@ namespace KingOfNothing.World
             displayName = newDisplayName;
             kind = newKind;
         }
+
+        /// <summary>Marks the version of the defaults written by the asset builder (kon15: 15).</summary>
+        public void EditorSetDataVersion(int version) => dataVersion = version;
 
         public void EditorSetFrames(Sprite[] newFrames, bool newAnimate)
         {

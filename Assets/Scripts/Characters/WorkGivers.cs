@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using KingOfNothing.Animals;
+using KingOfNothing.Core;
 using KingOfNothing.Units;
 using KingOfNothing.World;
 using KingOfNothing.World.Buildings;
@@ -27,11 +28,13 @@ namespace KingOfNothing.Characters
         public static bool Contains(Vector2 point) =>
             (point - Center).sqrMagnitude <= CharacterSettings.Current.settlementRadius * (float)CharacterSettings.Current.settlementRadius;
 
-        /// <summary>Where characters relax: the church if there is one, else the castle / start.</summary>
+        /// <summary>Where characters relax: around a visiting merchant, else the church if there is one, else the castle / start.</summary>
         public static Vector2 RecreationCenter
         {
             get
             {
+                var m = KingOfNothing.Economy.Merchant.Current;
+                if (m != null && m.Figure != null && Contains(m.Figure.GroundPoint)) return m.Figure.GroundPoint + new Vector2(0f, -1.5f);
                 foreach (var b in Building.All)
                     if (b != null && b.Type == BuildingType.Church && b.IsUsable) return b.DoorPoint;
                 return Center;
@@ -75,18 +78,97 @@ namespace KingOfNothing.Characters
         public static UnitJob Find(Villager v, StatType work)
         {
             if (v == null || !WorkTypes.CanDo(v, work)) return null;
+            // A fire in the village comes before every other work (buckets from the well)
+            var fire = FireFight(v);
+            if (fire != null) return fire;
             switch (work)
             {
                 case StatType.Building: return Build(v);
-                case StatType.Woodcutting: return Designated(v, DesignationType.Chop, "Chop");
-                case StatType.Mining: return Designated(v, DesignationType.Mine, "Mine") ?? GoldMine(v);
-                case StatType.Farming: return Designated(v, DesignationType.Harvest, "Harvest");
+                case StatType.Woodcutting: return Designated(v, DesignationType.Chop, "Kesiyor");
+                case StatType.Mining: return Designated(v, DesignationType.Mine, "Kırıyor") ?? GoldMine(v);
+                case StatType.Farming: return Fields(v) ?? Designated(v, DesignationType.Harvest, "Topluyor");
                 case StatType.Hunting: return Hunt(v);
+                case StatType.Fishing: return Fish(v);
                 case StatType.Baking: return Furnace(v);
                 case StatType.Efficiency: return Haul(v);
                 case StatType.Healing: return Heal(v);
                 default: return null;
             }
+        }
+
+        // ------------------------------------------------------------------ fire, fields, fishing, fuel
+
+        const int FireFightersPerFire = 3;
+
+        static UnitJob FireFight(Villager v)
+        {
+            if (KingOfNothing.World.Fire.FireSystem.Count == 0 || !VillagerRoles.IsWorker(v.Role)) return null;
+            if (TwoLegJob.NearestWell(v.transform.position) == null) return null;
+            var fire = KingOfNothing.World.Fire.FireSystem.Nearest(v.transform.position, C.settlementRadius * 1.5f);
+            if (fire == null || fire.Target == null || JobTargets.Count(fire.Target, v.Movement) >= FireFightersPerFire) return null;
+            return new WaterJob(fire.Target);
+        }
+
+        static UnitJob Fields(Villager v)
+        {
+            Building best = null;
+            int bestRank = int.MaxValue;
+            float bestDistance = float.MaxValue;
+            bool seeds = C.seed != null && Building.TreasuryCount(C.seed) >= Mathf.Max(1, WorldRules.Current.seedsPerField);
+            bool well = TwoLegJob.NearestWell(v.transform.position) != null;
+            foreach (var b in Building.All)
+            {
+                if (b == null || b.Type != BuildingType.Field || !b.IsUsable || JobTargets.Taken(b, v.Movement) || JobTargets.RecentlyFailed(b)) continue;
+                var plot = BuildingFeatures.Of<FieldPlot>(b);
+                if (plot == null) continue;
+                // ripe > thirsty > sowing > tilling
+                int rank = plot.IsRipe ? 0 : plot.Thirsty && well ? 1 : plot.CanPlantNow && seeds ? 2 : plot.NeedsTilling ? 3 : int.MaxValue;
+                if (rank == int.MaxValue) continue;
+                float d = Distance(v, b.GroundPoint);
+                if (rank < bestRank || (rank == bestRank && d < bestDistance))
+                {
+                    bestRank = rank;
+                    bestDistance = d;
+                    best = b;
+                }
+            }
+            if (best == null) return null;
+            switch (bestRank)
+            {
+                case 0: return new FieldWorkJob(best, FieldWorkJob.Mode.Harvest);
+                case 1: return new WaterJob(best);
+                case 2: return new SowJob(best);
+                default: return new FieldWorkJob(best, FieldWorkJob.Mode.Till);
+            }
+        }
+
+        static UnitJob Fish(Villager v)
+        {
+            if (JobTargets.RecentlyFailed(v.Movement)) return null;
+            return new FishJob();
+        }
+
+        /// <summary>A hearth, campfire or torch pole that wants wood (and wood in the stores).</summary>
+        static UnitJob Refuel(Villager v)
+        {
+            if (C.wood == null || Building.TreasuryCount(C.wood) <= 0) return null;
+            Building best = null;
+            float bestDistance = float.MaxValue;
+            foreach (var b in Building.All)
+            {
+                if (b == null || !b.IsUsable || JobTargets.Taken(b, v.Movement) || JobTargets.RecentlyFailed(b)) continue;
+                var hearth = BuildingFeatures.Of<Hearth>(b);
+                var fire = BuildingFeatures.Of<FuelFire>(b);
+                bool wants = (hearth != null && hearth.WantsWood) || (fire != null && fire.WantsWood);
+                if (!wants) continue;
+                float d = Distance(v, b.GroundPoint);
+                if (d < bestDistance)
+                {
+                    bestDistance = d;
+                    best = b;
+                }
+            }
+            return best != null ? new RefuelJob(best) : null;
         }
 
         static float Distance(Villager v, Vector2 p) => Vector2.Distance(v.transform.position, p);
@@ -190,7 +272,7 @@ namespace KingOfNothing.Characters
             foreach (var r in furnace.Info.Recipes)
                 if (r != null && r.output != null && furnace.Inventory.Count(r.output) > 0) return true;
             var c = C;
-            return (c.feastMeat != null && furnace.Inventory.Count(c.feastMeat) > 0) || (c.masterMeat != null && furnace.Inventory.Count(c.masterMeat) > 0);
+            return c.masterMeat != null && furnace.Inventory.Count(c.masterMeat) > 0;
         }
 
         static readonly List<WorldObject> Nearby = new List<WorldObject>();
@@ -216,6 +298,10 @@ namespace KingOfNothing.Characters
                 }
             }
             if (site != null) return new SupplyJob(site);
+
+            // 1b. Wood for the hearths and fires
+            var refuel = Refuel(v);
+            if (refuel != null) return refuel;
 
             // 2. Training storages that asked for materials
             foreach (var b in Building.All)
@@ -293,7 +379,7 @@ namespace KingOfNothing.Characters
         // ------------------------------------------------------------------ soldiers
 
         /// <summary>A free scarecrow (one soldier each).</summary>
-        public static Building FreeScarecrow(Villager v)
+        public static Building FreeDummy(Villager v)
         {
             Building best = null;
             float bestDistance = float.MaxValue;
@@ -318,6 +404,8 @@ namespace KingOfNothing.Characters
         {
             var map = MapData.Instance;
             if (map == null || v == null) return null;
+            // hired warriors need no house: they sleep on the ground
+            if (v.IsHired) return null;
             var memory = v.Memory;
             if (memory.homeUid > 0 && map.FindObject(memory.homeUid) is Building home && home.IsUsable && Fits(home, v)) return home;
             memory.homeUid = 0;
@@ -341,7 +429,7 @@ namespace KingOfNothing.Characters
             if (best != null && best.Type != BuildingType.Castle)
             {
                 memory.homeUid = best.Uid;
-                v.AddJournal($"Moved into {best.DisplayName}.");
+                v.AddJournal(JournalLines.NewHome);
             }
             return best;
         }
@@ -362,7 +450,7 @@ namespace KingOfNothing.Characters
                 if (other != null && other != v && other.Memory.homeUid == b.Uid) residents++;
             if (residents >= b.Capacity) return false;
             string reason;
-            return b.Accepts(v.Movement, out reason) || reason == null || reason.StartsWith("Full");
+            return b.Accepts(v.Movement, out reason) || reason == null || reason.StartsWith(Building.FullReason);
         }
     }
 }

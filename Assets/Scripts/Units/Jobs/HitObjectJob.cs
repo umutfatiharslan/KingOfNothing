@@ -74,7 +74,7 @@ namespace KingOfNothing.Units
             var stat = StatEffects.StatForTool(Tool);
             if (villager != null && !villager.Stats.CanDo(stat))
             {
-                Debug.Log($"[Work] {villager.DisplayName} cannot {verb.ToLowerInvariant()} ({StatInfo.Name(stat)} 0).", unit);
+                villager.Say(KingOfNothing.Visuals.PH.SymQuestion, 0.5f);
                 return JobState.Failed;
             }
 
@@ -89,8 +89,7 @@ namespace KingOfNothing.Units
             unit.SetWorkAnimation(Tool, true);
             unit.Face(box.center - (Vector2)unit.transform.position);
             var settings = MapData.Instance != null ? MapData.Instance.Interaction : InteractionSettings.Fallback;
-            float interval = settings.hitInterval;
-
+            float interval = StatEffects.WorkInterval(villager, stat);
             if (!swinging)
             {
                 swinging = true;
@@ -103,25 +102,27 @@ namespace KingOfNothing.Units
             {
                 impactDone = true;
                 if (settings.hitLunge > 0f) unit.PlayLunge(box.center - (Vector2)unit.transform.position, settings.hitLunge);
-                target.ApplyHit(StatEffects.WorkDamage(villager, stat), unit.gameObject);
-                if (villager != null) villager.GainXp(stat, XpFor(stat));
+                bool bone = IsBone(target);
+                int power = StatEffects.WorkPower(villager, stat);
+                // Pickaxe Blow (Mining 20) hits bones twice as hard (twice the Health XP)
+                if (bone && villager != null && stat == StatType.Mining && villager.Stats.Has(StatType.Mining, 20)) power *= 2;
+                int before = target.Health;
+                target.ApplyHit(power, unit.gameObject);
+                int dealt = Mathf.Max(0, before - (target != null ? target.Health : 0));
+                if (villager != null && dealt > 0)
+                {
+                    // Hit XP = the damage / work points dealt; bones give Health XP
+                    villager.GainXp(bone ? StatType.Health : stat, dealt);
+                    WorkCredit.Add(target, villager, dealt);
+                    if (bone) KingOfNothing.World.Nature.Bones.OnHit(target, villager);
+                }
             }
             if (swingTime >= interval) swinging = false;
             return target == null || !target.CanBeHit ? JobState.Done : JobState.Running;
         }
 
-        static float XpFor(StatType stat)
-        {
-            var s = StatSettings.Current;
-            switch (stat)
-            {
-                case StatType.Woodcutting: return s.chopHitXp;
-                case StatType.Mining: return s.mineHitXp;
-                case StatType.Farming: return s.harvestHitXp;
-                case StatType.Building: return s.buildHitXp;
-                default: return s.meleeHitXp;
-            }
-        }
+        static bool IsBone(ResourceNode node) =>
+            node != null && node.Definition != null && (node.Definition.Kind == WorldObjectKind.Bone || node.Definition.Kind == WorldObjectKind.Skull);
 
         /// <summary>Stops working but keeps the tool animations (the next order decides what comes next).</summary>
         public override void Cancel(Unit unit)
@@ -145,7 +146,7 @@ namespace KingOfNothing.Units
         public DigRuinsJob(Building target) => this.target = target;
         public override object TargetObject => target;
 
-        public override string Label => $"Dig the ruins of {(target != null ? target.Definition?.DisplayName : "?")}";
+        public override string Label => $"{(target != null ? target.Definition?.DisplayName : "?")} enkazını kazıyor";
 
         public override void Begin(Unit unit)
         {
@@ -169,7 +170,7 @@ namespace KingOfNothing.Units
             unit.SetWorkAnimation(InteractionTool.Pickaxe, true);
             unit.Face(box.center - (Vector2)unit.transform.position);
             var settings = MapData.Instance != null ? MapData.Instance.Interaction : InteractionSettings.Fallback;
-            float interval = settings.hitInterval;
+            float interval = StatEffects.WorkInterval(v, StatType.Mining);
             if (!swinging)
             {
                 swinging = true;
@@ -181,8 +182,9 @@ namespace KingOfNothing.Units
             if (!impactDone && swingTime >= interval * settings.hitImpactPoint)
             {
                 impactDone = true;
-                target.Dig(StatEffects.WorkDamage(v, StatType.Mining), unit.gameObject);
-                v.GainXp(StatType.Mining, StatSettings.Current.mineHitXp);
+                int power = StatEffects.WorkPower(v, StatType.Mining);
+                target.Dig(power, unit.gameObject);
+                v.GainXp(StatType.Mining, power);
             }
             if (swingTime >= interval) swinging = false;
             return JobState.Running;

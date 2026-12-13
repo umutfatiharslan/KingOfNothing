@@ -1,0 +1,250 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b62991665f724034eb76b26a02d040d5, type: 3}
+  m_Name: WorldRules
+  m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.Core.WorldRules
+  autumnDays: 20
+  winterDays: 15
+  springDays: 20
+  summerDays: 15
+  weekDays: 7
+  morningHour: 6
+  weatherHour: 5
+  autumnPhases:
+    dawnStart: 4
+    dayStart: 5
+    duskStart: 19
+    nightStart: 21
+  winterPhases:
+    dawnStart: 7
+    dayStart: 8
+    duskStart: 16
+    nightStart: 17
+  springPhases:
+    dawnStart: 5
+    dayStart: 6
+    duskStart: 18
+    nightStart: 19
+  summerPhases:
+    dawnStart: 4.5
+    dayStart: 5
+    duskStart: 20
+    nightStart: 20.5
+  whiteWinterPhases:
+    dawnStart: 8
+    dayStart: 9
+    duskStart: 15
+    nightStart: 16
+  lightRadius: 3
+  darkWorkMultiplier: 0.8
+  nightWeightBase: 0.1
+  nightWeightPeak: 0.4
+  nightWeightUnderLight: 0.5
+  autumnRainMax: 5
+  winterSnowMax: 6
+  springRainMax: 12
+  whiteWinterStormMax: 14
+  summerRainCount:
+    count: 1
+    sides: 3
+    bonus: -1
+  rainHours:
+    count: 1
+    sides: 6
+    bonus: 6
+  summerRainHours:
+    count: 1
+    sides: 4
+    bonus: 2
+  rainWalk: 0.85
+  rainWork: 0.9
+  rainMoodPassive: -2
+  snowWalk: 0.9
+  rainWearinessFromDay: 3
+  rainWearinessStep: -1
+  rainWearinessMax: -6
+  wetDryHours: 2
+  wetColdMultiplier: 1.5
+  winterCold:
+    openDawnDay: 6
+    openDusk: 8
+    openNight: 10
+    duskHealthLoss: 0
+    nightHealthLoss: 0
+    snowyDayExtra: 2
+    indoorsNoFire: -15
+    nextToHeat: -20
+    warmHouse: -30
+    freezingHealthLoss: 0.03
+  whiteWinterCold:
+    openDawnDay: 12
+    openDusk: 25
+    openNight: 60
+    duskHealthLoss: 0.05
+    nightHealthLoss: 0.75
+    snowyDayExtra: 0
+    indoorsNoFire: -10
+    nextToHeat: -15
+    warmHouse: -25
+    freezingHealthLoss: 0.06
+  offSeasonFall: -20
+  shiveringAt: 50
+  shiveringWork: 0.85
+  freezingAt: 85
+  iceColdAt: 100
+  iceColdHealthMultiplier: 2
+  iceColdSpeed: 0.5
+  defenseWeatherReduction: 0.015
+  lanternColdMultiplier: 0.5
+  heatPeakStart: 11
+  heatPeakEnd: 16
+  heatPeakOpen: 12
+  heatDayOpen: 5
+  heatShade: -15
+  heatWet: -15
+  heatInWater: -60
+  heatNight: -20
+  swelteringAt: 50
+  swelteringWork: 0.9
+  heatStrokeAt: 100
+  heatStrokeSpeed: 0.7
+  heatStrokeMoodPerHour: -2
+  hearthWoodWinter: 2
+  hearthWoodWhiteWinter: 4
+  campfireBuildWood: 3
+  campfireHoursPerWood: 4
+  campfireRadius: 3
+  wetFuelMultiplier: 2
+  torchPoleBuildWood: 1
+  torchPoleHoursPerWood: 8
+  torchPoleHeatRadius: 1
+  torchPoleLightRadius: 3
+  fireCarrierWood: 1
+  fireCarrierRadius: 2
+  fireCarrierHours: 6
+  hearthFuelCapacity: 8
+  campfireFuelCapacity: 4
+  torchPoleFuelCapacity: 2
+  hearthRefillBelow: 3
+  hearthOutsideRadius: 1
+  bakeryHeatRadius: 1
+  burningHeatRadius: 2
+  ignitionStartHour: 11
+  ignitionEndHour: 17
+  ignitionRadius: 30
+  ignitionTries: 3
+  ignitionThreshold: 23
+  ignitionMinimum: 17
+  smolderHours: 1
+  spreadIntervalMinutes: 10
+  spreadSummer: 8
+  spreadMild: 11
+  spreadWinter: 14
+  witherDrought: 5
+  burnDamageShare: 0.05
+  bucketsBush: 1
+  bucketsTree: 2
+  bucketsBuilding: 3
+  freshRawFish: 2
+  freshRawMeat: 3
+  freshCookedFish: 4
+  freshCookedMeat: 5
+  freshHarvest: 6
+  freshBread: 8
+  spoilMild: 1
+  spoilWinter: 0.5
+  spoilSummer: 1.25
+  spoilWhiteWinter: 0.25
+  rottenSatietyShare: 0.5
+  cropGrowthHours: 48
+  fieldTillPoints: 40
+  fieldProducts: 10
+  waterEveryHours: 48
+  waterEveryHoursSummer: 24
+  growthAutumn: 1
+  growthWinter: 0
+  growthSpring: 1.5
+  growthSummer: 1.1
+  growthWinterAbundant: 0.5
+  gatherRegrowDays: 3
+  regrowSpring: 1.33
+  regrowWinter: 0
+  wildSeedChance: 0.2
+  seedRecoveryChance: 0.1
+  gatherProducts:
+    count: 1
+    sides: 2
+    bonus: 1
+  seedsPerField: 1
+  fieldHarvestPoints: 30
+  fertileBonus: 0.2
+  soilFeederBonus: 0.25
+  wateredDays: 1
+  wearRainyDay: 0.01
+  wearSnowyDay: 0.005
+  wearWhiteWinterDay: 0.03
+  whiteWinterMax: 2
+  whiteWinterTreeMax: 2
+  winterSlowness: {x: 0.95, y: 1, z: 0.9, w: 0.85}
+  whiteWinterSlowness: {x: 0.8, y: 0.9, z: 0.7, w: 0.6}
+  smilingKnightFirst:
+    count: 3
+    sides: 10
+    bonus: 5
+  smilingKnightRepeat:
+    count: 2
+    sides: 6
+    bonus: 12
+  merchantFirst:
+    count: 2
+    sides: 4
+    bonus: 3
+  merchantRepeat:
+    count: 2
+    sides: 4
+    bonus: 3
+  redMerchantFirst:
+    count: 2
+    sides: 6
+    bonus: 8
+  redMerchantRepeat:
+    count: 2
+    sides: 6
+    bonus: 6
+  roadsideTrustFirst:
+    count: 6
+    sides: 8
+    bonus: 8
+  roadsideTrustRepeat:
+    count: 3
+    sides: 10
+    bonus: 11
+  oldestTaleFromDay: 21
+  lanternRegrow:
+    count: 2
+    sides: 6
+    bonus: 3
+  sheepPleasNight:
+    count: 1
+    sides: 10
+    bonus: 0
+  migrationEvery:
+    count: 2
+    sides: 6
+    bonus: 4
+  migrationMinMood: 0.5
+  migrants:
+    count: 1
+    sides: 2
+    bonus: 0
+  migrationNeedsPeace: 1
+  dataVersion: 0

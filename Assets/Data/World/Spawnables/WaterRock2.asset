@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10a4a630219e95a47ad23e0674ee93b3, type: 3}
   m_Name: WaterRock2
   m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.World.SpawnableDefinition
-  displayName: Water Rock 2
+  displayName: "Su Kayas\u0131 2"
   kind: 11
   frames:
   - {fileID: 5133423978288803193, guid: 618171edcc04144e494e247b59b1a3de, type: 3}
@@ -35,6 +35,7 @@ MonoBehaviour:
   animationFps: 10
   prefabOverride: {fileID: 0}
   visualScale: 1
+  tint: {r: 1, g: 1, b: 1, a: 1}
   footprint: {x: 1, y: 1}
   groundInset: 0.3
   blocksBuilding: 0
@@ -54,3 +55,13 @@ MonoBehaviour:
   interactionTool: 0
   dataVersion: 2
   stump: {fileID: 0}
+  foodValue: 0
+  rawFood: 0
+  cookedEquivalent: 0
+  freshDays: 0
+  placeholderId: 
+  healthDice:
+    count: 0
+    sides: 0
+    bonus: 0
+  flammable: 0

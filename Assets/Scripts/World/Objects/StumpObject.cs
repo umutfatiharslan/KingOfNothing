@@ -37,7 +37,7 @@ namespace KingOfNothing.World.Objects
 
         public override void SetLinkedDefinition(SpawnableDefinition linked) => originalTree = linked;
 
-        public override string DisplayName => IsRegrowing ? base.DisplayName + " (growing back)" : base.DisplayName;
+        public override string DisplayName => IsRegrowing ? base.DisplayName + " (yeniden büyüyor)" : base.DisplayName;
 
         /// <summary>Starts growing back: the tree is back after the given game hours (the new tree may give extra wood).</summary>
         public void BeginRegrow(float hours, float treeBonusWood)

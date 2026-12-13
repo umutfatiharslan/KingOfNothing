@@ -28,7 +28,7 @@ namespace KingOfNothing.Units
             this.destination = destination;
         }
 
-        public override string Label => $"Carry {(target != null ? target.DisplayName : "?")} to {destination}";
+        public override string Label => $"{(target != null ? target.DisplayName : "?")} taşıyor";
         public WorldObject Target => target;
 
         public override void Begin(Unit unit)

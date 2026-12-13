@@ -12,6 +12,18 @@ namespace KingOfNothing.World
     /// The values of each building (health, capacity, inventory, tower / church / furnace rules) are in its
     /// BuildingDefinition asset (Assets/Data/World/Buildings).
     /// </summary>
+    /// <summary>The animations of every class in one player colour.</summary>
+    [System.Serializable]
+    public class ColorAnimations
+    {
+        public KingOfNothing.Game.PlayerColor color;
+        public PawnAnimationSet villager;
+        public PawnAnimationSet warrior;
+        public PawnAnimationSet lancer;
+        public PawnAnimationSet archer;
+        public PawnAnimationSet priest;
+    }
+
     [CreateAssetMenu(fileName = "GameplaySettings", menuName = "King of Nothing/World/Gameplay Settings")]
     public class GameplaySettings : ScriptableObject
     {
@@ -34,8 +46,6 @@ namespace KingOfNothing.World
         [Range(0.05f, 1f)] public float templateAlpha = 0.75f;
         [Tooltip("A construction site torn down with Destroy leaves this share of its building cost on the ground as loot (0.5 = 50%).")]
         [Range(0f, 1f)] public float constructionSalvageShare = 0.5f;
-        [Tooltip("Health every building loses per game day (it needs repairs).")]
-        [Min(0)] public int decayPerDay = 1;
         [Tooltip("Buildings offered by the build menu, in this order.")]
         public List<BuildingDefinition> buildMenu = new List<BuildingDefinition>();
         [Tooltip("Tint of a valid building preview.")]
@@ -57,6 +67,9 @@ namespace KingOfNothing.World
         public PawnAnimationSet lancerAnimations;
         public PawnAnimationSet archerAnimations;
         public PawnAnimationSet priestAnimations;
+
+        [Tooltip("The same animations in the five player colours (Blue, Red, Purple, Yellow, Black).")]
+        public List<ColorAnimations> colorAnimations = new List<ColorAnimations>();
 
         [Header("Combat (until stats exist)")]
         [Tooltip("Damage of one sword hit.")]
@@ -102,6 +115,20 @@ namespace KingOfNothing.World
         [Tooltip("Avatars, starting stats, needs, day plan, routine, sheep (Assets/Data/Characters/CharacterSettings).")]
         public KingOfNothing.Characters.CharacterSettings characters;
 
+        [Header("Rules (every number of the design documents, tunable)")]
+        [Tooltip("Calendar, seasons, weather, cold, heat, fire, spoilage, crops, wear, event calendar, migration.")]
+        public KingOfNothing.Core.WorldRules worldRules;
+
+        [Header("Visuals")]
+        [Tooltip("Placeholder squares of the missing assets: Turkish name label, colour, size, and the slot for the real asset.")]
+        public KingOfNothing.Visuals.PlaceholderCatalog placeholders;
+        [Tooltip("Existing effect sheets (dust, explosion, fire, water splash, heal).")]
+        public KingOfNothing.Visuals.EffectLibrary effects;
+        [Tooltip("Goblins: stat blocks, groups, camps, bosses (Assets/Data/Goblins/GoblinSettings).")]
+        public KingOfNothing.Goblins.GoblinSettings goblins;
+        [Tooltip("Smiling Knight, Mercy of the God, Stray Warriors, special sheep, zones, world feature counts (Assets/Data/Special/SpecialSettings).")]
+        public KingOfNothing.Special.SpecialSettings special;
+
         [Header("Game over")]
         [Tooltip("Stop the game (time scale 0) when the castle falls.")]
         public bool pauseOnGameOver = true;
@@ -126,6 +153,23 @@ namespace KingOfNothing.World
         }
 
         /// <summary>Seconds of one game day.</summary>
+        /// <summary>Animations of a class in the player's colour (falls back to the single sets above).</summary>
+        public PawnAnimationSet AnimationsFor(KingOfNothing.Characters.VillagerRole role, KingOfNothing.Game.PlayerColor color)
+        {
+            ColorAnimations entry = null;
+            foreach (var c in colorAnimations) if (c != null && c.color == color) { entry = c; break; }
+            PawnAnimationSet set = null;
+            switch (role)
+            {
+                case KingOfNothing.Characters.VillagerRole.Warrior: set = entry?.warrior ?? warriorAnimations; break;
+                case KingOfNothing.Characters.VillagerRole.Lancer: set = entry?.lancer ?? lancerAnimations; break;
+                case KingOfNothing.Characters.VillagerRole.Archer: set = entry?.archer ?? archerAnimations; break;
+                case KingOfNothing.Characters.VillagerRole.Priest: set = entry?.priest ?? priestAnimations; break;
+                default: set = entry?.villager ?? villagerAnimations; break;
+            }
+            return set != null ? set : villagerAnimations;
+        }
+
         public float DaySeconds => Mathf.Max(3f, dayLengthMinutes * 60f);
 
         /// <summary>Seconds of one game hour.</summary>

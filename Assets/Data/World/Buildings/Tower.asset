@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cc00b9b52253603449d73501ff072d07, type: 3}
   m_Name: Tower
   m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.World.BuildingDefinition
-  displayName: Archer Tower
+  displayName: "Ok\xE7u Kulesi"
   kind: 16
   frames:
   - {fileID: 21300000, guid: 9150ff9a3f88646ddaf1ed327afa1315, type: 3}
@@ -42,10 +42,23 @@ MonoBehaviour:
   stump: {fileID: 0}
   foodValue: 0
   rawFood: 0
+  cookedEquivalent: 0
+  freshDays: 0
+  placeholderId: 
+  healthDice:
+    count: 0
+    sides: 0
+    bonus: 0
+  flammable: 0
   buildingType: 5
-  description: 'One archer on top: +100 health, range x2, archery +1 per minute (max
-    +5).'
+  description: "Tepede bir ok\xE7u: menzil x2, Ok\xE7uluk zamanla +5'e kadar."
   menuIcon: {fileID: 0}
+  colorSprites:
+  - {fileID: 21300000, guid: 9150ff9a3f88646ddaf1ed327afa1315, type: 3}
+  - {fileID: 21300000, guid: da5bd5128607d42b58a0100672bc61d3, type: 3}
+  - {fileID: 21300000, guid: c84d25441265a4e42b000f20f8fb20d8, type: 3}
+  - {fileID: 21300000, guid: defebd30b7d2e4bff960711bed04e54f, type: 3}
+  - {fileID: 21300000, guid: 3cbd575d4968745d3a7f79a654fae04a, type: 3}
   finishedScale: 1
   centerOnFootprint: 0
   drawUnderCharacters: 0
@@ -114,4 +127,4 @@ MonoBehaviour:
   mineOutput: {fileID: 0}
   mineInterval: 5
   mineReserve: 500
-  buildingDataVersion: 4
+  buildingDataVersion: 15

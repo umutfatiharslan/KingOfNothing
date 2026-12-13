@@ -54,8 +54,12 @@ namespace KingOfNothing.World.Objects
                 HitShake.Play(this);
                 return 0;
             }
+            // Objects and buildings: no hit roll; % bonuses and the building multiplier apply
+            float damage = hit.Damage * hit.TotalMultiplier;
+            if (TargetKind == KingOfNothing.Units.TargetKind.Building && hit.BuildingMultiplier > 0f) damage *= hit.BuildingMultiplier;
             int before = health;
-            ApplyHit(hit.Damage, hit.Attacker != null ? hit.Attacker.gameObject : null);
+            var instigator = hit.Attacker != null ? hit.Attacker.gameObject : hit.Source != null ? hit.Source.gameObject : null;
+            ApplyHit(Mathf.Max(hit.Damage > 0 ? 1 : 0, Mathf.RoundToInt(damage)), instigator);
             return before - health;
         }
 
@@ -65,7 +69,8 @@ namespace KingOfNothing.World.Objects
             if (source == null) return;
             resourceType = source.ResourceType;
             collectable = source.IsCollectable;
-            maxHealth = Mathf.Max(1, source.MaxHealth);
+            // Hit points rolled once when the object is created (tree 8d8+4...)
+            maxHealth = Mathf.Max(1, source.RollHealth());
             health = maxHealth;
             yieldAmount = source.YieldAmount;
         }

@@ -128,16 +128,6 @@ namespace KingOfNothing.EditorTools
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(DefaultMapAssetsBuilder.VillagerPrefabPath);
             partySo.FindProperty("villagerPrefab").objectReferenceValue = prefab != null ? prefab.GetComponent<Villager>() : null;
             partySo.FindProperty("namePool").objectReferenceValue = AssetDatabase.LoadAssetAtPath<NamePool>(DefaultMapAssetsBuilder.NamePoolPath);
-            var traits = partySo.FindProperty("traitPool");
-            var traitAssets = DefaultMapAssetsBuilder.BuildTraits();
-            traits.arraySize = 0;
-            foreach (var trait in traitAssets)
-            {
-                // Only traits that change walking speed, so the difference is visible from the start
-                if (trait == null || Mathf.Approximately(trait.MoveSpeedMultiplier, 1f) || trait.Trigger != TraitTrigger.GameStart) continue;
-                traits.arraySize++;
-                traits.GetArrayElementAtIndex(traits.arraySize - 1).objectReferenceValue = trait;
-            }
             partySo.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.MarkSceneDirty(scene);

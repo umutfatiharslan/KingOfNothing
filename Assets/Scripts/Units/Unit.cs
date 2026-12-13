@@ -22,8 +22,6 @@ namespace KingOfNothing.Units
         [Min(0f)] [SerializeField] float moveSpeed = 3f;
         [Tooltip("Use the movement multiplier of the terrain under the unit (swamp, shallow water...).")]
         [SerializeField] bool useTerrainSpeed = true;
-        [Tooltip("Use the map pathfinder (off = walk in a straight line).")]
-        [SerializeField] bool usePathfinding = true;
         [Tooltip("Collide with the hitboxes of solid objects (trees, stones...).")]
         [SerializeField] bool collideWithObjects = true;
         [Tooltip("How far the body sinks while wading in water (units), so it looks like walking in water.")]
@@ -62,13 +60,12 @@ namespace KingOfNothing.Units
         Vector2 finalDestination;
         float bestWaypointDistance;
         float lastProgressTime;
-        int repathAttempts;
 
         /// <summary>Remaining waypoints (world positions); the last one is the destination.</summary>
         public IReadOnlyList<Vector2> Path => path;
         public int PathIndex => pathIndex;
         public Vector2 Destination => path.Count > 0 ? path[path.Count - 1] : target;
-        /// <summary>Speed multipliers from traits etc. (1 = normal).</summary>
+        /// <summary>Speed multiplier from stats, milestones, weather and effects (1 = normal).</summary>
         public float SpeedModifier { get; set; } = 1f;
         /// <summary>Speed multiplier of the current work (carrying something = 0.85...).</summary>
         public float WorkSpeedModifier { get; set; } = 1f;
@@ -173,15 +170,22 @@ namespace KingOfNothing.Units
         public void PlaySwing(float duration, Vector2 direction = default)
         {
             swingStart = Time.time;
-            swingDuration = Mathf.Max(0.05f, duration);
             var tool = animations != null ? animations.ForTool(workTool) : null;
             swingFrames = tool != null ? tool.InteractFor(direction, alternateSwing) : null;
+            // the animation always plays at its own natural speed (never stretched by slow work)
+            var frames = swingFrames != null && swingFrames.Length > 0 ? swingFrames : tool != null ? tool.interact : null;
+            float fpsNow = animations != null ? animations.framesPerSecond : fps;
+            float natural = frames != null && frames.Length > 0 && fpsNow > 0f ? frames.Length / fpsNow : duration;
+            swingDuration = Mathf.Max(0.05f, Mathf.Min(duration, natural));
             alternateSwing = !alternateSwing;
             if (direction.sqrMagnitude > 0.0001f) Face(direction);
         }
 
         /// <summary>What the unit carries (wood / gold / meat have their own pawn sprites; None = nothing or another object).</summary>
         public void SetCarrying(ResourceType resource) => carrying = resource;
+
+        /// <summary>What the inventory slots hold, shown when no work load is carried (Villager.RefreshInventoryCarry).</summary>
+        public ResourceType InventoryCarry { get; set; }
 
         /// <summary>True if the pawn sprite itself shows this carried resource (the object is hidden then).</summary>
         public bool ShowsCarried(ResourceType resource) => animations != null && animations.Carrying(resource, false) != null;
@@ -253,10 +257,10 @@ namespace KingOfNothing.Units
         public void MoveTo(Vector2 destination)
         {
             LeaveHostForMove();
-            repathAttempts = 0;
             PlanPath(destination);
         }
 
+        /// <summary>Straight on towards the destination; obstacles are slid along (no path search).</summary>
         void PlanPath(Vector2 destination)
         {
             finalDestination = destination;
@@ -264,16 +268,7 @@ namespace KingOfNothing.Units
             ResetProgress();
             path.Clear();
             pathIndex = 0;
-            var map = MapData.Instance;
-            if (usePathfinding && map != null && map.IsReady && map.Pathfinder != null)
-            {
-                if (!map.Pathfinder.FindPath(transform.position, destination, path) || path.Count == 0)
-                {
-                    Stop();
-                    return;
-                }
-            }
-            else path.Add(destination);
+            path.Add(destination);
             IsMoving = true;
         }
 
@@ -281,7 +276,6 @@ namespace KingOfNothing.Units
         public void MoveStraight(Vector2 destination)
         {
             LeaveHostForMove();
-            repathAttempts = 0;
             finalDestination = destination;
             target = destination;
             ResetProgress();
@@ -351,8 +345,7 @@ namespace KingOfNothing.Units
                 }
                 transform.position = waypoint;
                 pathIndex++;
-                repathAttempts = 0;
-                ResetProgress();
+                    ResetProgress();
                 if (pathIndex >= path.Count)
                 {
                     target = waypoint;
@@ -431,7 +424,7 @@ namespace KingOfNothing.Units
             lastProgressTime = Time.time;
         }
 
-        /// <summary>No progress towards the waypoint for a while (an object appeared on the way): plan again.</summary>
+        /// <summary>No progress towards the destination for a while (an obstacle the slide cannot pass): stop there.</summary>
         void CheckStuck(float waypointDistance)
         {
             if (waypointDistance < bestWaypointDistance - 0.02f)
@@ -443,12 +436,7 @@ namespace KingOfNothing.Units
             var map = MapData.Instance;
             float limit = map != null ? map.Movement.stuckRepathTime : 0.75f;
             if (Time.time - lastProgressTime < limit) return;
-            if (++repathAttempts > 3)
-            {
-                Stop();
-                return;
-            }
-            PlanPath(finalDestination);
+            Stop();
         }
 
         /// <summary>Sinks the body a little while the unit stands in water, and plays the hit lunge.</summary>
@@ -537,7 +525,7 @@ namespace KingOfNothing.Units
             if (animations == null)
                 return IsMoving && runFrames != null && runFrames.Length > 0 ? runFrames : idleFrames;
 
-            var carried = animations.Carrying(carrying, IsMoving);
+            var carried = animations.Carrying(carrying != ResourceType.None ? carrying : InventoryCarry, IsMoving);
             if (carried != null) return carried;
             var tool = animations.ForTool(workTool);
             if (tool != null)

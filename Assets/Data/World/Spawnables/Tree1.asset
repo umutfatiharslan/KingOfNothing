@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10a4a630219e95a47ad23e0674ee93b3, type: 3}
   m_Name: Tree1
   m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.World.SpawnableDefinition
-  displayName: Tree 1
+  displayName: "A\u011Fa\xE7 1"
   kind: 1
   frames:
   - {fileID: 6215267202064938543, guid: c5a6a054a96fc4546851fdd38f73c8bb, type: 3}
@@ -27,6 +27,7 @@ MonoBehaviour:
   animationFps: 10
   prefabOverride: {fileID: 0}
   visualScale: 1
+  tint: {r: 1, g: 1, b: 1, a: 1}
   footprint: {x: 1, y: 1}
   groundInset: 0.55
   blocksBuilding: 1
@@ -47,5 +48,15 @@ MonoBehaviour:
   damagedFrames: []
   movableByCharacters: 0
   interactionTool: 0
-  dataVersion: 2
+  dataVersion: 15
   stump: {fileID: 11400000, guid: 82adb8db20dbfe24eb0b9f452c2a9a13, type: 2}
+  foodValue: 0
+  rawFood: 0
+  cookedEquivalent: 0
+  freshDays: 0
+  placeholderId: 
+  healthDice:
+    count: 8
+    sides: 8
+    bonus: 4
+  flammable: 1

@@ -51,6 +51,14 @@ namespace KingOfNothing.World.Objects
                 foreach (var r in go.GetComponentsInChildren<SpriteRenderer>())
                     r.sortingOrder = MapSorting.Order(baseX, baseY);
             }
+            else if (definition.UsesPlaceholder)
+            {
+                // No art yet: the coloured square with its name (PlaceholderCatalog)
+                go = new GameObject(definition.DisplayName);
+                go.transform.SetParent(parent, false);
+                go.transform.position = new Vector3(baseX, baseY, 0f);
+                KingOfNothing.Visuals.PlaceholderVisual.Attach(go, definition.PlaceholderId, definition.VisualScale);
+            }
             else
             {
                 var frames = definition.Frames;
@@ -98,6 +106,13 @@ namespace KingOfNothing.World.Objects
                 case WorldObjectKind.Stone:
                 case WorldObjectKind.GoldStone: return go.AddComponent<ResourceNode>();
                 case WorldObjectKind.Building: return go.AddComponent<KingOfNothing.World.Buildings.Building>();
+                case WorldObjectKind.Bush:
+                case WorldObjectKind.Mushroom:
+                case WorldObjectKind.Pumpkin: return go.AddComponent<KingOfNothing.World.Nature.Gatherable>();
+                case WorldObjectKind.NightLantern: return go.AddComponent<KingOfNothing.World.Nature.LanternFlower>();
+                case WorldObjectKind.Scroll: return go.AddComponent<KingOfNothing.Lore.ScrollObject>();
+                case WorldObjectKind.Bone:
+                case WorldObjectKind.Skull: return go.AddComponent<KingOfNothing.World.Nature.BoneObject>();
                 default: return go.AddComponent<DecorationObject>();
             }
         }

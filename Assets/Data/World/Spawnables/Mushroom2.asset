@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10a4a630219e95a47ad23e0674ee93b3, type: 3}
   m_Name: Mushroom2
   m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.World.SpawnableDefinition
-  displayName: Mushroom 2
+  displayName: "K\u0131rm\u0131z\u0131 Mantar 2"
   kind: 7
   frames:
   - {fileID: 21300000, guid: 97714e79bee73c3458412840523f13c2, type: 3}
@@ -20,6 +20,7 @@ MonoBehaviour:
   animationFps: 10
   prefabOverride: {fileID: 0}
   visualScale: 1
+  tint: {r: 1, g: 1, b: 1, a: 1}
   footprint: {x: 1, y: 1}
   groundInset: 0.3
   blocksBuilding: 0
@@ -36,9 +37,22 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: 6d5e5d4d194de1743b911a06ca6e3b60, type: 2}
     amount: 2
     chance: 1
+  - item: {fileID: 11400000, guid: fdb2d775bdc4cee4a8aa13954534b75b, type: 2}
+    amount: 1
+    chance: 1
   stackSize: 10
   damagedFrames: []
   movableByCharacters: 0
   interactionTool: 0
-  dataVersion: 2
+  dataVersion: 15
   stump: {fileID: 0}
+  foodValue: 0
+  rawFood: 0
+  cookedEquivalent: 0
+  freshDays: 0
+  placeholderId: 
+  healthDice:
+    count: 0
+    sides: 0
+    bonus: 0
+  flammable: 0

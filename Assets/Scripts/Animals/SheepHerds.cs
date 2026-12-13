@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using KingOfNothing.Characters;
+using KingOfNothing.Core;
 using KingOfNothing.World;
 using KingOfNothing.World.Buildings;
 using UnityEngine;
@@ -6,8 +8,8 @@ using UnityEngine;
 namespace KingOfNothing.Animals
 {
     /// <summary>
-    /// The sheep of the map: herds placed around the start when a new game begins (CharacterSettings: herd count,
-    /// size, distance), a lamb per herd now and then (up to a maximum). Saved and loaded by CharacterSave.
+    /// The sheep of the world: herds placed at the start of a new game (colours rolled), new lambs every day (twice as
+    /// likely in spring, a lamb inherits a parent's colour), Copper sheep that sometimes lamb by themselves.
     /// </summary>
     public class SheepHerds : MonoBehaviour
     {
@@ -42,7 +44,7 @@ namespace KingOfNothing.Animals
             if (instance == this) instance = null;
         }
 
-        Transform Root
+        public Transform Root
         {
             get
             {
@@ -55,16 +57,23 @@ namespace KingOfNothing.Animals
             }
         }
 
-        public Sheep Add(Vector2 position, int herd, Vector2 home, string id = null, float health = -1f) =>
-            Sheep.Create(position, herd, home, Root, id, health);
+        public Sheep Add(Vector2 position, int herd, Vector2 home, SheepColor color, bool lamb = false) =>
+            Sheep.Create(position, herd, home, Root, color, lamb);
+
+        public Sheep Restore(CharacterSave.SheepSave s)
+        {
+            if (s == null) return null;
+            var sheep = Sheep.Create(new Vector2(s.x, s.y), s.herd, new Vector2(s.homeX, s.homeY), Root, (SheepColor)(s.color % 100));
+            sheep.Restore(s);
+            return sheep;
+        }
 
         public void Clear()
         {
             foreach (var s in Sheep.All.ToArray())
-                if (s != null) Destroy(s.gameObject);
+                if (s != null && s.SavedWithHerds) Destroy(s.gameObject);
         }
 
-        /// <summary>Places the herds of a new game around a point.</summary>
         public void SpawnInitial(Vector2 center)
         {
             var map = MapData.Instance;
@@ -79,7 +88,7 @@ namespace KingOfNothing.Animals
                 {
                     var p = home + Random.insideUnitCircle * 1.5f;
                     if (!map.IsWalkable(MapData.WorldToCell(p))) p = home;
-                    Add(p, h, home);
+                    Add(p, h, home, Sheep.RollColor());
                     placed++;
                 }
             }
@@ -105,22 +114,36 @@ namespace KingOfNothing.Animals
         void OnDayPassed(int day)
         {
             var c = CharacterSettings.Current;
-            if (Sheep.All.Count >= c.maxSheep) return;
-            // A lamb for some herds (a herd needs at least two sheep)
-            var herds = new System.Collections.Generic.Dictionary<int, Sheep>();
-            var counts = new System.Collections.Generic.Dictionary<int, int>();
+            int count = 0;
+            foreach (var s in Sheep.All) if (s != null && s.SavedWithHerds) count++;
+            if (count >= c.maxSheep) return;
+            float chance = c.lambChancePerDay * (GameCalendar.Season == Season.Spring ? 2f : 1f);
+            if (GameCalendar.Season == Season.WhiteWinter) chance = 0f;
+            var herds = new Dictionary<int, List<Sheep>>();
             foreach (var s in Sheep.All)
             {
-                if (s == null) continue;
-                herds[s.Herd] = s;
-                counts.TryGetValue(s.Herd, out int n);
-                counts[s.Herd] = n + 1;
+                if (s == null || !s.SavedWithHerds || s.IsLamb) continue;
+                if (!herds.TryGetValue(s.Herd, out var list)) herds[s.Herd] = list = new List<Sheep>();
+                list.Add(s);
             }
             foreach (var pair in herds)
             {
-                if (Sheep.All.Count >= c.maxSheep) break;
-                if (counts[pair.Key] < 2 || Random.value > c.lambChancePerDay) continue;
-                Add((Vector2)pair.Value.transform.position + Random.insideUnitCircle * 0.5f, pair.Key, pair.Value.Home);
+                if (count >= c.maxSheep) break;
+                var list = pair.Value;
+                if (list.Count >= 2 && Dice.Chance(chance))
+                {
+                    var a = list[Random.Range(0, list.Count)];
+                    var b = list[Random.Range(0, list.Count)];
+                    Add((Vector2)a.transform.position + Random.insideUnitCircle * 0.5f, pair.Key, a.Home, Sheep.InheritColor(a.Color, b.Color), true);
+                    count++;
+                }
+                // Copper: each day 3% to lamb by itself
+                foreach (var s in list)
+                {
+                    if (count >= c.maxSheep || s.Color != SheepColor.Copper || !Dice.Chance(c.copperLambChance)) continue;
+                    Add((Vector2)s.transform.position + Random.insideUnitCircle * 0.5f, pair.Key, s.Home, Sheep.InheritColor(s.Color, s.Color), true);
+                    count++;
+                }
             }
         }
     }

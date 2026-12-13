@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using KingOfNothing.Core;
+using KingOfNothing.Visuals;
 using KingOfNothing.World;
 using KingOfNothing.World.Buildings;
 using KingOfNothing.World.Objects;
@@ -7,14 +9,66 @@ using UnityEngine;
 namespace KingOfNothing.Characters
 {
     /// <summary>
-    /// What a character gets when an object breaks under its hands: experience bonuses, the mining extra resource,
-    /// the harvest bonus, and the woodcutting milestones (Wood Pile, Regrowth, Fallen Giant, Forest Keeper).
+    /// Who worked how much on what: the finish bonus of a job (tree felled, stone broken, enemy down, building
+    /// done) goes to the SINGLE villager who did the most (Stat Tablosu 3.2).
+    /// </summary>
+    public static class WorkCredit
+    {
+        sealed class Entry
+        {
+            public readonly Dictionary<Villager, float> Points = new Dictionary<Villager, float>();
+        }
+
+        static readonly Dictionary<object, Entry> entries = new Dictionary<object, Entry>();
+
+        public static void Add(object target, Villager v, float points)
+        {
+            if (target == null || v == null || points <= 0f) return;
+            if (!entries.TryGetValue(target, out var e)) entries[target] = e = new Entry();
+            e.Points.TryGetValue(v, out float p);
+            e.Points[v] = p + points;
+        }
+
+        /// <summary>The villager who did the most (null when nobody worked on it); the record is cleared.</summary>
+        public static Villager Take(object target)
+        {
+            if (target == null || !entries.TryGetValue(target, out var e)) return null;
+            entries.Remove(target);
+            Villager best = null;
+            float most = 0f;
+            foreach (var pair in e.Points)
+                if (pair.Key != null && !pair.Key.IsDead && pair.Value > most)
+                {
+                    most = pair.Value;
+                    best = pair.Key;
+                }
+            return best;
+        }
+
+        public static IEnumerable<Villager> Contributors(object target)
+        {
+            if (target == null || !entries.TryGetValue(target, out var e)) yield break;
+            foreach (var v in e.Points.Keys) if (v != null) yield return v;
+        }
+
+        public static void Forget(object target)
+        {
+            if (target != null) entries.Remove(target);
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => entries.Clear();
+    }
+
+    /// <summary>
+    /// Rewards when work finishes (Stat Tablosu milestones): felled trees (finish bonus, Wood Pile, Sprouting,
+    /// Falling Giant, Forest Guardian, scroll in a tree hollow), broken stones (finish bonus, extra resource, veins,
+    /// hidden compartments), gathered wild vegetables and fruit (harvest XP, seeds).
     /// </summary>
     public static class WoodcuttingRewards
     {
         static bool subscribed;
         static readonly List<WorldObject> Nearby = new List<WorldObject>();
-
         static StatSettings S => StatSettings.Current;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -32,148 +86,132 @@ namespace KingOfNothing.Characters
 
         static void OnFelled(TreeResource tree, StumpObject stump, GameObject instigator)
         {
-            var v = VillagerOf(instigator);
-            if (v == null || tree == null) return;
+            if (tree == null) return;
+            var top = WorkCredit.Take(tree) ?? VillagerOf(instigator);
+            var v = VillagerOf(instigator) ?? top;
+            if (top != null)
+            {
+                top.GainXp(StatType.Woodcutting, tree.MaxHealth);
+                top.CountTitle(TitleCounter.TreesCut);
+            }
+            if (v == null) return;
             var s = S;
             var map = MapData.Instance;
             var definition = tree.Definition;
             var area = tree.Area;
-            int level = v.Stats.Base(StatType.Woodcutting);
-
-            v.GainXp(StatType.Woodcutting, s.treeFelledXp);
-            var memory = v.Memory;
-            int today = GameClock.Today;
-            if (memory.felledDay != today)
-            {
-                memory.felledDay = today;
-                memory.felledToday = 0;
-            }
-            memory.felledToday++;
-            if (definition != null) memory.lastFelledTree = definition.name;
-
-            // Wood of the tree (first drop)
-            SpawnableDefinition wood = null;
-            int woodAmount = 0;
-            if (definition != null && definition.Drops != null)
-                foreach (var d in definition.Drops)
-                    if (d != null && d.item != null)
-                    {
-                        wood = d.item;
-                        woodAmount = d.amount;
-                        break;
-                    }
-
-            var extra = 0;
-            // A regrown tree of a Forest Keeper gives more wood the first time
+            v.Memory.felledDay = GameCalendar.Day;
+            var wood = FirstDrop(definition, out int woodAmount);
+            int extra = 0;
+            // A sprout of a Forest Guardian gives more wood the first time
             if (tree.BonusWood > 0f) extra += Mathf.RoundToInt(woodAmount * tree.BonusWood);
             // Wood Pile (5)
-            if (level >= 5 && Random.value < s.extraWoodChance5) extra++;
+            if (v.Stats.Has(StatType.Woodcutting, 5) && Dice.Chance(s.woodPileChance)) extra++;
             if (extra > 0 && wood != null && map != null)
                 ItemDropper.Drop(new List<DropEntry> { new DropEntry(wood, extra) }, area, tree.transform.parent, map);
-
-            // Regrowth (10 / 15 / 20)
-            float chance = level >= 20 ? s.regrowChance20 : level >= 15 ? s.regrowChance15 : level >= 10 ? s.regrowChance10 : 0f;
-            if (stump != null && chance > 0f && Random.value < chance)
+            // Sprouting (10 / 15 / 20)
+            float chance = v.Stats.Has(StatType.Woodcutting, 20) ? s.sprout20 : v.Stats.Has(StatType.Woodcutting, 15) ? s.sprout15
+                         : v.Stats.Has(StatType.Woodcutting, 10) ? s.sprout10 : 0f;
+            if (stump != null && chance > 0f && Dice.Chance(chance))
             {
-                bool keeper = level >= 20;
-                stump.BeginRegrow(s.regrowHours / (keeper ? Mathf.Max(0.1f, s.regrowSpeed20) : 1f), keeper ? s.firstChopBonus20 : 0f);
-                FloatingText.Show(v.transform, "Regrowth!", new Color(0.5f, 1f, 0.55f));
+                bool guardian = v.Stats.Has(StatType.Woodcutting, 20);
+                stump.BeginRegrow(s.sproutDays * 24f / (guardian ? 2f : 1f), guardian ? s.guardianFirstCutBonus : 0f);
+                // The priest's healing light around the stump
+                HealSparkles.Burst(new Rect(stump.GroundPoint.x - 0.5f, stump.GroundPoint.y - 0.1f, 1f, 0.8f), new Color(0.45f, 1f, 0.5f));
             }
-
-            // Fallen Giant (15): the falling tree hits one tree close by
-            if (level >= 15 && map != null)
+            // Falling Giant (15): the falling tree hits the trees within 2 cells
+            if (v.Stats.Has(StatType.Woodcutting, 15) && map != null)
             {
-                int r = Mathf.CeilToInt(s.fallRadius15);
+                int r = Mathf.CeilToInt(s.fallingGiantRadius);
                 Nearby.Clear();
                 map.CollectObjects(new RectInt(area.xMin - r, area.yMin - r, area.width + 2 * r, area.height + 2 * r), Nearby);
-                TreeResource best = null;
-                float bestDistance = s.fallRadius15 + 0.01f;
                 foreach (var o in Nearby)
                 {
                     if (!(o is TreeResource other) || other == tree || !other.CanBeHit) continue;
-                    float d = Vector2.Distance(other.GroundPoint, tree.GroundPoint);
-                    if (d < bestDistance)
-                    {
-                        bestDistance = d;
-                        best = other;
-                    }
+                    if (Vector2.Distance(other.GroundPoint, tree.GroundPoint) > s.fallingGiantRadius) continue;
+                    other.ApplyHit(Mathf.Max(1, v.Stats.Get(StatType.Woodcutting)), instigator);
                 }
-                if (best != null) best.ApplyHit(Mathf.Max(1, v.Stats.Get(StatType.Woodcutting)), instigator);
             }
+            // A scroll in the hollow of the tree
+            KingOfNothing.Lore.ScrollDrops.Roll(KingOfNothing.Lore.ScrollSpot.TreeHollow, tree.GroundPoint, 1f, v);
         }
 
         static void OnDepleted(ResourceNode node, GameObject instigator)
         {
             if (node == null || node is TreeResource || node is Building) return;
-            var v = VillagerOf(instigator);
             var definition = node.Definition;
             var map = MapData.Instance;
-            if (v == null || definition == null || map == null) return;
+            if (definition == null || map == null) return;
+            var top = WorkCredit.Take(node);
+            var v = VillagerOf(instigator) ?? top;
             var s = S;
             switch (definition.Kind)
             {
                 case WorldObjectKind.Stone:
                 case WorldObjectKind.GoldStone:
                 {
-                    // Mining: chance of one more resource
-                    float chance = s.miningExtraChancePerLevel * v.Stats.Get(StatType.Mining);
-                    var item = FirstDrop(definition);
-                    if (item != null && Random.value < chance)
-                        ItemDropper.Drop(new List<DropEntry> { new DropEntry(item, 1) }, node.Area, node.transform.parent, map);
+                    if (top != null)
+                    {
+                        top.GainXp(StatType.Mining, node.MaxHealth);
+                        top.CountTitle(TitleCounter.StonesBroken);
+                    }
+                    if (v == null) break;
+                    var item = FirstDrop(definition, out int amount);
+                    int extra = 0;
+                    if (item != null && Dice.Chance(StatEffects.ExtraResourceChance(v))) extra++;
+                    // Vein Eye (5): sometimes a vein: the stone gives twice its resources
+                    if (item != null && v.Stats.Has(StatType.Mining, 5) && Dice.Chance(s.veinChance))
+                    {
+                        extra += amount;
+                        Effects.Play(FxKind.Dust, node.GroundPoint, 0.8f, new Color(1f, 0.85f, 0.4f, 0.9f));
+                    }
+                    if (extra > 0) ItemDropper.Drop(new List<DropEntry> { new DropEntry(item, extra) }, node.Area, node.transform.parent, map);
+                    // A hidden compartment under the stone (Mine Chief: twice as often)
+                    float mult = v.Stats.Has(StatType.Mining, 10) ? 2f : 1f;
+                    KingOfNothing.Lore.ScrollDrops.Roll(KingOfNothing.Lore.ScrollSpot.UnderStone, node.GroundPoint, mult, v);
                     break;
                 }
                 case WorldObjectKind.Mushroom:
                 case WorldObjectKind.Pumpkin:
                 case WorldObjectKind.Bush:
                 {
-                    v.GainXp(StatType.Farming, s.harvestDoneXp);
-                    float bonus = s.farmingBonusPerLevel * v.Stats.Get(StatType.Farming);
+                    if (v == null) break;
+                    int products = 0;
                     var extras = new List<DropEntry>();
+                    float bonus = StatEffects.HarvestBonus(v);
                     if (definition.Drops != null)
                         foreach (var d in definition.Drops)
                         {
                             if (d == null || d.item == null || d.amount <= 0) continue;
-                            float more = d.amount * bonus;
-                            int whole = Mathf.FloorToInt(more);
-                            if (Random.value < more - whole) whole++;
-                            if (whole > 0) extras.Add(new DropEntry(d.item, whole));
+                            products += d.amount;
+                            int whole = Dice.RoundByChance(d.amount * bonus);
+                            if (whole > 0)
+                            {
+                                extras.Add(new DropEntry(d.item, whole));
+                                products += whole;
+                            }
                         }
+                    // Wild vegetables sometimes give a seed
+                    var seed = CharacterSettings.Current.seed;
+                    if (seed != null && definition.Kind != WorldObjectKind.Bush && Dice.Chance(WorldRules.Current.wildSeedChance)) extras.Add(new DropEntry(seed, 1));
                     if (extras.Count > 0) ItemDropper.Drop(extras, node.Area, node.transform.parent, map);
+                    v.GainXp(StatType.Farming, s.harvestXpPerProduct * Mathf.Max(1, products));
+                    v.CountTitle(TitleCounter.Harvests);
                     break;
                 }
             }
         }
 
-        static SpawnableDefinition FirstDrop(SpawnableDefinition definition)
+        static SpawnableDefinition FirstDrop(SpawnableDefinition definition, out int amount)
         {
-            if (definition.Drops == null) return null;
-            foreach (var d in definition.Drops) if (d != null && d.item != null) return d.item;
+            amount = 0;
+            if (definition == null || definition.Drops == null) return null;
+            foreach (var d in definition.Drops)
+                if (d != null && d.item != null)
+                {
+                    amount = d.amount;
+                    return d.item;
+                }
             return null;
-        }
-
-        /// <summary>Forest Keeper (Woodcutting 20): after a day of 5+ trees, a sapling grows on free grass near the woodcutter.</summary>
-        public static void PlantSapling(Villager v)
-        {
-            var map = MapData.Instance;
-            if (v == null || map == null || !map.IsReady || BuildingInventory.Resolver == null) return;
-            var tree = string.IsNullOrEmpty(v.Memory.lastFelledTree) ? null : BuildingInventory.Resolver(v.Memory.lastFelledTree);
-            if (tree == null || tree.Stump == null) return;
-            var around = MapData.WorldToCell(v.transform.position);
-            for (int attempt = 0; attempt < 30; attempt++)
-            {
-                var cell = around + new Vector2Int(Random.Range(-6, 7), Random.Range(-6, 7));
-                var rect = new RectInt(cell, tree.Footprint);
-                if (!map.IsLand(cell) || map.IsAreaBlocked(rect)) continue;
-                var generator = StartingPartySpawner.Instance != null ? StartingPartySpawner.Instance.Generator : null;
-                var parent = generator != null ? generator.EditsRoot : v.transform.parent;
-                var stump = WorldObjectFactory.Create(tree.Stump, cell, Vector2.zero, parent, map,
-                    configure: o => o.SetLinkedDefinition(tree)) as StumpObject;
-                if (stump == null) return;
-                var s = S;
-                stump.BeginRegrow(s.regrowHours / Mathf.Max(0.1f, s.regrowSpeed20), s.firstChopBonus20);
-                v.AddJournal($"Planted a sapling ({tree.DisplayName}) after felling {v.Memory.felledToday} trees.");
-                return;
-            }
         }
     }
 }

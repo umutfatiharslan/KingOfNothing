@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using KingOfNothing.World.Generation;
-using KingOfNothing.World.Navigation;
 using KingOfNothing.World.Objects;
 using UnityEngine;
 
@@ -46,7 +45,6 @@ namespace KingOfNothing.World
         [NonSerialized] bool movementChecked;
         /// <summary>Distance (cells) of every water cell to the nearest land; 0 on land.</summary>
         [NonSerialized] byte[] waterDepth;
-        [NonSerialized] GridPathfinder pathfinder;
 
         /// <summary>Raised after Initialize (a new map is ready).</summary>
         public event Action<MapData> Initialized;
@@ -105,16 +103,6 @@ namespace KingOfNothing.World
             }
         }
 
-        /// <summary>A* pathfinder on this map (created on first use).</summary>
-        public GridPathfinder Pathfinder
-        {
-            get
-            {
-                if (pathfinder == null && IsReady) pathfinder = new GridPathfinder(this);
-                return pathfinder;
-            }
-        }
-
         void Awake()
         {
             Instance = this;
@@ -146,7 +134,6 @@ namespace KingOfNothing.World
             buried.Clear();
             nextUid = 1;
             snowBlocked = null;
-            pathfinder = null;
             BuildWaterDepth();
             MapSorting.Configure(height);
             Instance = this;
@@ -175,7 +162,6 @@ namespace KingOfNothing.World
             nextUid = 1;
             snowBlocked = null;
             waterDepth = null;
-            pathfinder = null;
             savedTerrain = null;
             savedBiomes = null;
         }
@@ -286,15 +272,6 @@ namespace KingOfNothing.World
             return o != null && o.MakesGroundWalkable;
         }
 
-        /// <summary>Walkability of these cells changed (a bridge was finished or destroyed): update the pathfinder.</summary>
-        public void RefreshCells(RectInt area)
-        {
-            if (pathfinder == null) return;
-            for (int y = area.yMin; y < area.yMax; y++)
-            for (int x = area.xMin; x < area.xMax; x++)
-                if (InBounds(new Vector2Int(x, y))) pathfinder.RefreshCell(x, y);
-        }
-
         /// <summary>
         /// Movement speed multiplier of a cell: biome speed on land (swamp 0.25), shallow water speed in water,
         /// multiplied by the speed inside a walk-through object (bush 0.7).
@@ -389,7 +366,6 @@ namespace KingOfNothing.World
         public void ClearObjects()
         {
             if (objects != null) objects = new WorldObject[width * height];
-            pathfinder = null;
             objectsByUid.Clear();
             buried.Clear();
             nextUid = 1;
@@ -433,7 +409,6 @@ namespace KingOfNothing.World
                     if (!list.Contains(previous)) list.Add(previous);
                 }
                 objects[i] = worldObject;
-                pathfinder?.RefreshCell(x, y);
             }
             return uid;
         }
@@ -460,7 +435,6 @@ namespace KingOfNothing.World
                         if (next == null || objectsByUid.ContainsKey(next.Uid) == false) next = null;
                     }
                     objects[i] = next;
-                    pathfinder?.RefreshCell(x, y);
                 }
                 else list?.Remove(worldObject);
                 if (list != null && list.Count == 0) buried.Remove(i);

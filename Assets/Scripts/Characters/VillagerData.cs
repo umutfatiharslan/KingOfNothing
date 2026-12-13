@@ -4,26 +4,24 @@ using UnityEngine;
 
 namespace KingOfNothing.Characters
 {
-    /// <summary>Roles a villager can switch between (GDD 6.3; a smoke effect plays on change).</summary>
+    /// <summary>Class of a villager (numbers fixed for the save files).</summary>
     public enum VillagerRole
     {
-        Villager,
-        Archer,
-        Warrior,
-        Priest,
-        King,
-        Lancer,
+        Villager = 0,
+        Archer = 1,
+        Warrior = 2,
+        Priest = 3,
+        Lancer = 5,
+        /// <summary>Ozan: plays the small harp, does no other work.</summary>
+        Bard = 6,
     }
 
     public static class VillagerRoles
     {
-        /// <summary>Warrior, lancer and archer: they attack, they do not work.</summary>
         public static bool IsSoldier(VillagerRole role) => role == VillagerRole.Warrior || role == VillagerRole.Lancer || role == VillagerRole.Archer;
 
-        /// <summary>Villagers (and the king) chop, mine, build and repair.</summary>
-        public static bool IsWorker(VillagerRole role) => role == VillagerRole.Villager || role == VillagerRole.King;
+        public static bool IsWorker(VillagerRole role) => role == VillagerRole.Villager;
 
-        /// <summary>Weapon (attack animation) of a soldier class; Auto for the others.</summary>
         public static KingOfNothing.World.Objects.InteractionTool WeaponFor(VillagerRole role)
         {
             switch (role)
@@ -35,29 +33,59 @@ namespace KingOfNothing.Characters
                 default: return KingOfNothing.World.Objects.InteractionTool.Auto;
             }
         }
+
+        public static StatType? WeaponStat(VillagerRole role)
+        {
+            switch (role)
+            {
+                case VillagerRole.Warrior: return StatType.Sword;
+                case VillagerRole.Lancer: return StatType.Spear;
+                case VillagerRole.Archer: return StatType.Archery;
+                default: return null;
+            }
+        }
+
+        public static string Name(VillagerRole role)
+        {
+            switch (role)
+            {
+                case VillagerRole.Archer: return "Okçu";
+                case VillagerRole.Warrior: return "Kılıç Askeri";
+                case VillagerRole.Lancer: return "Mızrak Askeri";
+                case VillagerRole.Priest: return "Rahip";
+                case VillagerRole.Bard: return "Ozan";
+                default: return "Köylü";
+            }
+        }
     }
 
-    /// <summary>Who the character is: what the character book shows.</summary>
+    /// <summary>Who the character belongs to and what kind of member of the kingdom it is.</summary>
+    public enum VillagerOrigin
+    {
+        /// <summary>A free villager of the kingdom.</summary>
+        Free,
+        /// <summary>Bought from the Red Merchant (Bondage until freed).</summary>
+        Slave,
+        /// <summary>A member of a stray warrior community that joined (shared loyalty).</summary>
+        StrayWarrior,
+        /// <summary>A hired mercenary (fights and patrols only, contract days).</summary>
+        Mercenary,
+    }
+
     [Serializable]
     public class VillagerIdentity
     {
-        public string displayName = "Villager";
+        public string displayName = "Köylü";
         [Min(0)] public int age = 20;
-        [Tooltip("Characters can die of old age around this age.")]
-        [Min(1)] public int lifeExpectancy = 70;
-        [TextArea(1, 3)] public string appearance;
-        [TextArea(1, 3)] public string hobbies;
-        [TextArea(2, 6)] public string story;
+        [Tooltip("Body height (everyone 1).")]
+        public float height = 1f;
     }
 
-    /// <summary>A bar from 0 to max (health, satiety, morale).</summary>
     [Serializable]
     public class NeedValue
     {
         [Min(1f)] public float max = 100f;
         public float current = 100f;
-        [Tooltip("Change per second (negative = decays).")]
-        public float changePerSecond;
 
         public float Normalized => max > 0f ? current / max : 0f;
         public bool IsEmpty => current <= 0f;
@@ -66,11 +94,10 @@ namespace KingOfNothing.Characters
 
         public NeedValue() { }
 
-        public NeedValue(float max, float changePerSecond)
+        public NeedValue(float max)
         {
             this.max = max;
             current = max;
-            this.changePerSecond = changePerSecond;
         }
 
         public void Change(float amount)
@@ -80,57 +107,48 @@ namespace KingOfNothing.Characters
             if (!Mathf.Approximately(old, current)) ValueChanged?.Invoke(this);
         }
 
-        public void Tick(float deltaTime)
-        {
-            if (changePerSecond != 0f) Change(changePerSecond * deltaTime);
-        }
+        public void Set(float value) => Change(value - current);
     }
 
-    /// <summary>GDD 6.4: hunger (meat), morale (house, church, trait events) and health (priest, church).</summary>
+    /// <summary>Health (no natural regeneration) and satiety (0 - 100).</summary>
     [Serializable]
     public class VillagerNeeds
     {
-        public NeedValue Health = new NeedValue(100f, 0f);
+        public NeedValue Health = new NeedValue(50f);
         [Tooltip("Satiety: 100 = full, 0 = starving.")]
-        public NeedValue Satiety = new NeedValue(100f, -0.05f);
-        public NeedValue Morale = new NeedValue(100f, 0f);
-
-        public void Tick(float deltaTime)
-        {
-            Health.Tick(deltaTime);
-            Satiety.Tick(deltaTime);
-            Morale.Tick(deltaTime);
-        }
+        public NeedValue Satiety = new NeedValue(100f);
     }
 
-    /// <summary>A trait owned by a character and whether the player already knows it.</summary>
+    /// <summary>One small item in the two-slot inventory (seed, gold, scroll, bone, skull, inscription, nectar...).</summary>
     [Serializable]
-    public class TraitInstance
+    public class InventoryItem
     {
-        public TraitDefinition definition;
-        public bool revealed;
+        [Tooltip("Asset name of the item (SpawnableDefinition) or a special id: scroll, inscription, nectar, water.")]
+        public string id;
+        [Tooltip("Scroll number (scrolls and Ancient Inscriptions).")]
+        public int scroll;
+        [Tooltip("Nectar kind (Night Lantern essence) or other small detail.")]
+        public int kind;
+        [Tooltip("Game hour it was taken (Night Lantern essence wilts in 12 hours).")]
+        public float takenAt;
+        [Tooltip("How many of it lie in this slot (a stack of the same item, at most Villager.StackMax).")]
+        public int count = 1;
 
-        public TraitInstance() { }
+        public int Count => Mathf.Max(1, count);
+        /// <summary>A plain item definition (wood, bread, coin, bone...) that can be stacked.</summary>
+        public bool Stackable => !string.IsNullOrEmpty(id) && id != ItemIds.Scroll && id != ItemIds.Inscription && id != ItemIds.Nectar && id != ItemIds.WaterBucket;
 
-        public TraitInstance(TraitDefinition definition, bool revealed)
-        {
-            this.definition = definition;
-            this.revealed = revealed;
-        }
+        public InventoryItem Clone() => (InventoryItem)MemberwiseClone();
     }
-}
 
-namespace KingOfNothing.Characters
-{
-    /// <summary>A work type with its priority (1 = first ... 5 = last, 0 = never), like RimWorld's work tab.</summary>
-    [System.Serializable]
+    [Serializable]
     public class WorkPriority
     {
         public StatType stat;
-        [UnityEngine.Range(0, 5)] public int priority = 3;
+        [Range(0, 5)] public int priority = 3;
     }
 
-    /// <summary>The work types of the Work panel (work stats + healing for priests).</summary>
+    /// <summary>Work types of the work window (priority 1 = first, 0 = never).</summary>
     public static class WorkTypes
     {
         public static readonly StatType[] All =
@@ -139,37 +157,36 @@ namespace KingOfNothing.Characters
             StatType.Fishing, StatType.Baking, StatType.Efficiency, StatType.Healing,
         };
 
-        /// <summary>What a work type does on its own.</summary>
         public static string Describe(StatType stat)
         {
             switch (stat)
             {
-                case StatType.Building: return "Builds templates whose materials arrived, repairs damaged settlement buildings.";
-                case StatType.Woodcutting: return "Chops trees and stumps marked for chopping.";
-                case StatType.Mining: return "Mines marked stones and gold stones, works in gold mines.";
-                case StatType.Farming: return "Harvests marked pumpkins, mushrooms and bushes.";
-                case StatType.Hunting: return "Hunts sheep marked for hunting.";
-                case StatType.Fishing: return "Fishing comes later.";
-                case StatType.Baking: return "Runs the furnace: melts gold into coins, cooks meat.";
-                case StatType.Efficiency: return "Hauls: supplies templates, carries loot to the stores, delivers training materials.";
-                case StatType.Healing: return "Priests heal injured characters.";
+                case StatType.Building: return "Malzemesi gelen şablonları inşa eder, hasarlı binaları ve enkazları onarır.";
+                case StatType.Woodcutting: return "İşaretli ağaçları ve kütükleri keser.";
+                case StatType.Mining: return "İşaretli taşları kırar, altın madeninde cevher çıkarır, kemik kırar.";
+                case StatType.Farming: return "Tarla eker, sular, hasat eder; yabani sebze ve meyve toplar.";
+                case StatType.Hunting: return "Avlanmak için işaretlenen koyunları avlar.";
+                case StatType.Fishing: return "Kıyıdan ya da köprüden balık tutar.";
+                case StatType.Baking: return "Fırında ekmek yapar, et ve balık pişirir, altın cevherini paraya çevirir.";
+                case StatType.Efficiency: return "Taşır: şablonlara malzeme, yerdeki yığınları depoya, evlere yakacak.";
+                case StatType.Healing: return "Rahipler yaralıları iyileştirir.";
                 default: return "";
             }
         }
 
-        /// <summary>Can this character ever do the work type (role and stat)?</summary>
         public static bool CanDo(Villager v, StatType stat)
         {
-            if (v == null) return false;
-            if (stat == StatType.Fishing) return false;
+            if (v == null || v.IsCaptive) return false;
             if (stat == StatType.Healing) return v.Role == VillagerRole.Priest && v.Stats.CanDo(StatType.Healing);
             if (!VillagerRoles.IsWorker(v.Role)) return false;
+            // Stray warriors only fight and hunt; mercenaries never produce
+            if (v.Origin == VillagerOrigin.Mercenary) return false;
+            if (v.Origin == VillagerOrigin.StrayWarrior && stat != StatType.Hunting) return false;
             return v.Stats.CanDo(stat);
         }
     }
 
-    /// <summary>A line of the character's journal.</summary>
-    [System.Serializable]
+    [Serializable]
     public class JournalEntry
     {
         public int day;
@@ -177,17 +194,18 @@ namespace KingOfNothing.Characters
         public string text;
     }
 
-    /// <summary>Training a character does in a school / army house / church (progress is kept in the stat).</summary>
-    [System.Serializable]
+    /// <summary>The school training a villager goes to (Barracks.png = Okul).</summary>
+    [Serializable]
     public class TrainingAssignment
     {
-        [UnityEngine.Tooltip("Uid of the building (map object id).")]
+        [Tooltip("Uid of the school (map object id).")]
         public int buildingUid;
         public StatType stat;
-        [UnityEngine.Tooltip("The character goes to this training during work hours (and back after meals).")]
         public bool active;
-        [UnityEngine.Tooltip("Interrupted by a meal: goes straight back afterwards (unless it is sleeping time).")]
+        [Tooltip("Interrupted by a meal: goes straight back afterwards.")]
         public bool resumeAfterMeal;
+        [Tooltip("The first work hour after coming back the villager works slowly and carefully.")]
+        public float carefulUntil = -1f;
 
         public void Start(int uid, StatType trainedStat)
         {
@@ -204,30 +222,105 @@ namespace KingOfNothing.Characters
         }
     }
 
-    /// <summary>Counters and timers of a character (milestones, buffs, daily limits). Saved with the character.</summary>
-    [System.Serializable]
+    /// <summary>Counters and once-per-day / per-week rights of one villager (saved).</summary>
+    [Serializable]
     public class VillagerMemory
     {
-        public int bonusMaxHealth;
-        public int healedDay = -99;
-        public bool secondWindUsed;
-        public int lastStandDay = -99;
+        [Tooltip("Scrolls this villager has read (the scroll page of his own book).")]
+        public List<int> readScrolls = new List<int>();
+        [Tooltip("Stats of the Ancient Inscriptions he has read (each a permanent XP multiplier bonus).")]
+        public List<int> inscriptionStats = new List<int>();
+        [Tooltip("Read the First Silence (XP multiplier on every improvable stat, mood cap -20).")]
+        public bool firstSilence;
+        [Tooltip("Hired warriors: the gold they were paid (dropped where they fall).")]
+        public int carriedGold;
+        [Tooltip("Stray warriors: the camp they came from.")]
+        public int strayCamp = -1;
+        public int homeUid;
+        public bool manualHold;
+        public float commandBoostUntil;
+        // Health milestones and rights
+        public int secondWindDay = -99;
+        public int lastWordDay = -99;
         public int immortalDay = -99;
-        public int firstHitDay = -99;
-        public int shieldDay = -99;
+        public float invulnerableUntil;
         public float shieldAmount;
         public float shieldUntil;
+        public bool inFight;
+        public float lastCombatTime = -999f;
+        public bool firstHitTaken;
+        public bool firstStrikeDone;
+        public int fullBellyDefense;
+        // Meals
         public int masterMealDay = -99;
         public int masterMealsToday;
-        public int masterStat = -1;
-        public float masterUntil;
-        public float feastUntil;
+        public List<int> boostedStats = new List<int>();
+        public float boostedUntil;
+        public float essenceUntil;
+        public int essenceKind = -1;
+        public float drunkUntil;
+        public float prayedUntil;
+        public float purifiedUntil;
+        public float hillBonusUntil;
+        // Sleep
+        public float sleptHours;
+        public int sleepDay = -1;
+        public bool sleptUnderLantern;
+        public bool sleptOnHill;
+        public bool sleptInPlain;
+        public float deepSleepUntil;
+        // Work
         public int felledDay = -99;
-        public int felledToday;
-        public string lastFelledTree;
         public int suppliedTemplates;
-        public int homeUid;
-        public float commandBoostUntil;
-        public bool manualHold;
+        public int buildingsSupplied;
+        public float lastWorkStatHour = -1f;
+        public int fertileAreasMade;
+        public int motherEarthDay = -99;
+        public int ripenDay = -99;
+        // Giant bones joined (+0.20 Health XP multiplier each, max 3)
+        public int giantBones;
+        public List<int> giantBoneUids = new List<int>();
+        // Places
+        public float screamHours;
+        public bool screamCapPenalty;
+        public int springRestDay = -99;
+        public float springRestHours;
+        public float pipedImmuneUntil;
+        public bool pipeImmune;
+        public float captiveSince = -1f;
+        public int captiveKind;
+        // Combat state
+        public float stunnedUntil;
+        public float stunCooldownUntil;
+        public float lungeReadyAt;
+        public float whirlwindReadyAt;
+        public float arrowRainReadyAt;
+        public float harvestBowReadyAt;
+        public float rodHookReadyAt;
+        public int comboTarget;
+        public int comboCount;
+        public bool afterBlock;
+        public float equipUntil;
+        [Tooltip("A bucket of water in hand (watering, putting out a fire).")]
+        public bool carryingWater;
+        [Tooltip("Day of a slave revolt he takes part in (no work that day).")]
+        public int revoltDay = -1;
+        [Tooltip("Mercenary: the contract runs until this day; the fee of a renewal.")]
+        public int contractUntilDay = -1;
+        public int contractFee;
+        public bool renewalOffered;
+        public int hungryDays;
+        [Tooltip("Scroll No.21 read: 10% less cold in the White Winter.")]
+        public bool yetiRead;
+        [Tooltip("Scroll No.23 read: the Forest Piper's melody never captures him.")]
+        public bool fluteImmune;
+        [Tooltip("Scroll No.24 read: +1 in the next bargaining.")]
+        public int bargainBonus;
+        [NonSerialized] public float patientRodUntil;
+        public int equipRole = -1;
+        public int fleeCount;
+        public int miracleDay = -99;
+        // Slaves and loyalty
+        public float bondageSince = -1f;
     }
 }

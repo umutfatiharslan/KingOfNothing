@@ -4,29 +4,43 @@ using UnityEngine;
 
 namespace KingOfNothing.World
 {
-    /// <summary>What a building is for (decides its menu entries and special rules).</summary>
+    /// <summary>What a building is for (decides its menu entries and special rules). Numbers are saved: only append.</summary>
     public enum BuildingType
     {
-        /// <summary>Main keep (Castle.png): only one; the game is over when it falls. Stores 9 items x 100.</summary>
+        /// <summary>Kale (Castle.png): only one; the game is over when it falls. Stores 9 items x 100.</summary>
         Castle,
-        /// <summary>School (Barracks.png): only villagers train here.</summary>
+        /// <summary>Okul (Barracks.png): villagers train their stats here.</summary>
         School,
-        /// <summary>Army house (Archery.png): soldier training and class changes (warrior / lancer / archer).</summary>
+        /// <summary>Kışla (Archery.png): villagers put on or take off a soldier's gear here (8 seconds inside).</summary>
         ArmyHouse,
-        /// <summary>Church (Monastery.png): healing for gold coins, unlocks the priest.</summary>
+        /// <summary>Kilise (Monastery.png): resting heals +3 HP per hour; villagers become priests here.</summary>
         Church,
-        /// <summary>Villager house (House1-3.png): home of two villagers, stores 4 items.</summary>
+        /// <summary>Ev (House1-3.png): home of two villagers, stores 4 items, warmed by its hearth.</summary>
         House,
-        /// <summary>Archer tower (Tower.png): one character on top.</summary>
+        /// <summary>Kule (Tower.png): one archer on top.</summary>
         Tower,
-        /// <summary>Bridge over water (Bridge_All.png).</summary>
+        /// <summary>Köprü (Bridge_All.png).</summary>
         Bridge,
-        /// <summary>Furnace: melts gold with wood into gold coins.</summary>
+        /// <summary>Fırın: bread from grain, cooked meat and fish, gold ore melted into gold coins; warm inside while it runs.</summary>
         Furnace,
-        /// <summary>Gold mine: villagers go inside and bring gold out (piles at the entrance).</summary>
+        /// <summary>Altın Madeni: villagers go inside and bring gold ore out.</summary>
         GoldMine,
-        /// <summary>Scarecrow: soldiers train on it during their work hours.</summary>
+        /// <summary>Kukla: soldiers hit it in their free time (learning without danger); rebuilt an hour after it falls.</summary>
         Scarecrow,
+        /// <summary>Kuyu: water buckets for watering fields and putting out fires.</summary>
+        Well,
+        /// <summary>Tarla: grain or vegetables (chosen per field); tilled, sown with a seed, watered, harvested.</summary>
+        Field,
+        /// <summary>Depo: a store for food and materials.</summary>
+        Storage,
+        /// <summary>Çit: stops everybody (sheep pens).</summary>
+        Fence,
+        /// <summary>Kapı: villagers pass, animals never; goblins break it like a fence.</summary>
+        Gate,
+        /// <summary>Kamp Ateşi: light and heat 3 cells around; burns wood.</summary>
+        Campfire,
+        /// <summary>Meşale Direği: light 3 cells, heat 1 cell; burns wood slowly.</summary>
+        TorchPole,
     }
 
     /// <summary>One thing the furnace makes (melting gold into coins, cooking meat...).</summary>
@@ -94,6 +108,8 @@ namespace KingOfNothing.World
         [TextArea(1, 3)] public string description;
         [Tooltip("Icon of the build menu (empty = the finished sprite).")]
         public Sprite menuIcon;
+        [Tooltip("Finished sprite in the five player colours (Blue, Red, Purple, Yellow, Black). Empty = the map sprite.")]
+        public Sprite[] colorSprites = new Sprite[5];
         [Tooltip("Size of the finished sprite.")]
         [Min(0.05f)] public float finishedScale = 1f;
         [Tooltip("Centre the sprites on the footprint instead of standing them on its front edge (bridges).")]
@@ -230,7 +246,18 @@ namespace KingOfNothing.World
                 return list;
             }
         }
-        public Sprite MenuIcon => menuIcon != null ? menuIcon : PreviewSprite;
+        public Sprite MenuIcon => menuIcon != null ? menuIcon : FinishedSprite;
+
+        /// <summary>The finished look in the player's colour (falls back to the map sprite).</summary>
+        public Sprite FinishedSprite
+        {
+            get
+            {
+                int c = (int)KingOfNothing.Game.GameSession.PlayerColor;
+                if (colorSprites != null && c >= 0 && c < colorSprites.Length && colorSprites[c] != null) return colorSprites[c];
+                return PreviewSprite;
+            }
+        }
 
         /// <summary>Health from which the finished sprite is shown while building (the highest construction stage).</summary>
         public int ConstructionLookHealth

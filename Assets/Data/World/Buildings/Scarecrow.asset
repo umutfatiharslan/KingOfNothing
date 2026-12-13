@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cc00b9b52253603449d73501ff072d07, type: 3}
   m_Name: Scarecrow
   m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.World.BuildingDefinition
-  displayName: Scarecrow
+  displayName: Kukla
   kind: 16
   frames:
   - {fileID: 21300000, guid: 8c796e20382430241bf30879e4f96c89, type: 3}
@@ -42,16 +42,30 @@ MonoBehaviour:
   stump: {fileID: 0}
   foodValue: 0
   rawFood: 0
+  cookedEquivalent: 0
+  freshDays: 0
+  placeholderId: 
+  healthDice:
+    count: 10
+    sides: 10
+    bonus: 45
+  flammable: 1
   buildingType: 9
-  description: 'Training dummy: warriors, lancers and archers train on it in their
-    work hours.'
+  description: "Askerler bo\u015F vakitlerinde ona vurur: tehlikesiz \xF6\u011Frenme.
+    Devrilirse bir saat sonra yeniden dikilir."
   menuIcon: {fileID: 0}
+  colorSprites:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
   finishedScale: 1
   centerOnFootprint: 0
   drawUnderCharacters: 0
   constructionStages: []
   destroyedStages: []
-  destroyedHealth: 0
+  destroyedHealth: 1
   spawnDestroyed: 0
   activeSprite: {fileID: 0}
   tileStart: {fileID: 0}
@@ -77,7 +91,7 @@ MonoBehaviour:
   inventorySlots: 0
   slotCapacity: 100
   perchOffset: {x: 0, y: 2.3}
-  mannedHealthBonus: 100
+  mannedHealthBonus: 20
   archerRangeMultiplier: 2
   archeryBonusPerStep: 1
   archeryBonusMax: 5
@@ -107,4 +121,4 @@ MonoBehaviour:
   mineOutput: {fileID: 0}
   mineInterval: 5
   mineReserve: 500
-  buildingDataVersion: 4
+  buildingDataVersion: 15

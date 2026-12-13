@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10a4a630219e95a47ad23e0674ee93b3, type: 3}
   m_Name: BushBranch
   m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.World.SpawnableDefinition
-  displayName: Bush Branch
+  displayName: Dal
   kind: 13
   frames:
   - {fileID: 21300000, guid: 8d948c93441bd1e439740b30c77b6b23, type: 3}
@@ -45,3 +45,11 @@ MonoBehaviour:
   stump: {fileID: 0}
   foodValue: 0
   rawFood: 0
+  cookedEquivalent: 0
+  freshDays: 0
+  placeholderId: 
+  healthDice:
+    count: 0
+    sides: 0
+    bonus: 0
+  flammable: 0

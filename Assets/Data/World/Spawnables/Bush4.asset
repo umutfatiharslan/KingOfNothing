@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10a4a630219e95a47ad23e0674ee93b3, type: 3}
   m_Name: Bush4
   m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.World.SpawnableDefinition
-  displayName: Bush 4
+  displayName: "\xC7al\u0131 4"
   kind: 3
   frames:
   - {fileID: -1604862082099773515, guid: 35328aa4331c645f39768db2fd54501e, type: 3}
@@ -48,7 +48,15 @@ MonoBehaviour:
   damagedFrames: []
   movableByCharacters: 0
   interactionTool: 0
-  dataVersion: 2
+  dataVersion: 15
   stump: {fileID: 0}
   foodValue: 0
   rawFood: 0
+  cookedEquivalent: 0
+  freshDays: 0
+  placeholderId: 
+  healthDice:
+    count: 0
+    sides: 0
+    bonus: 0
+  flammable: 1

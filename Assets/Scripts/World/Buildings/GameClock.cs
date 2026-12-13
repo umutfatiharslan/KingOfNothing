@@ -107,11 +107,7 @@ namespace KingOfNothing.World.Buildings
 
         void OnNewDay()
         {
-            int decay = Settings.decayPerDay;
-            if (decay > 0)
-                foreach (var b in Building.All.ToArray())
-                    if (b != null && b.IsComplete) b.DailyDecay(decay); // construction sites wait for their builders
-            Debug.Log($"[GameClock] Day {Day} begins." + (decay > 0 ? " Buildings decayed." : ""));
+            // Building wear now follows the weather of the day (WeatherSystem)
             DayPassed?.Invoke(Day);
         }
     }

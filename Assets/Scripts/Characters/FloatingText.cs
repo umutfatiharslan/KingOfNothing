@@ -23,9 +23,10 @@ namespace KingOfNothing.Characters
         float baseHeight;
         int slot;
 
-        public static void Show(Transform owner, string message, Color color, Sprite iconSprite = null)
+        public static void Show(Transform owner, string message, Color color, Sprite iconSprite = null, float scale = 1f)
         {
-            if (owner == null || string.IsNullOrEmpty(message)) return;
+            // Numbers and texts over heads exist only in developer mode (feedback language rule)
+            if (owner == null || string.IsNullOrEmpty(message) || !KingOfNothing.Core.GameModeManager.IsDeveloperMode) return;
             var settings = CharacterSettings.Current;
             if (!Active.TryGetValue(owner, out var list))
             {
@@ -46,6 +47,7 @@ namespace KingOfNothing.Characters
             popup.rise = settings.popupRiseSpeed;
             popup.baseHeight = settings.popupHeight;
             popup.Build(message, iconSprite, settings);
+            popup.transform.localScale = Vector3.one * Mathf.Clamp(scale, 0.2f, 2f);
             list.Add(popup);
             popup.Place();
         }
@@ -93,7 +95,7 @@ namespace KingOfNothing.Characters
         void Place()
         {
             if (owner == null) return;
-            transform.position = owner.position + new Vector3(0f, baseHeight + slot * LineHeight + age * rise, 0f);
+            transform.position = owner.position + new Vector3(0f, baseHeight + slot * LineHeight * transform.localScale.y + age * rise, 0f);
         }
 
         void LateUpdate()

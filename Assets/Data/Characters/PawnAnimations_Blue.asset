@@ -141,6 +141,7 @@ MonoBehaviour:
     interactUpSide: []
     interactDown: []
     interactDownSide: []
+  guard: []
   idleWood:
   - {fileID: -5085043012632821289, guid: cc848744b510a43769ea7c75daeff95c, type: 3}
   - {fileID: -5994379859638548071, guid: cc848744b510a43769ea7c75daeff95c, type: 3}

@@ -4,26 +4,39 @@ using KingOfNothing.Characters;
 using KingOfNothing.World;
 using KingOfNothing.World.Buildings;
 using KingOfNothing.World.Objects;
+using KingOfNothing.Visuals;
 using UnityEngine;
 
 namespace KingOfNothing.Units
 {
-    /// <summary>Where food can be taken from.</summary>
+    /// <summary>
+    /// Where food can be taken from. Cooked, fresh food first; raw meat and fish only when nothing cooked is left (they
+    /// cost health); rotten food is the very last resort (it costs even more health).
+    /// </summary>
     public static class FoodSources
     {
         static readonly List<WorldObject> Nearby = new List<WorldObject>();
 
-        /// <summary>Can this character eat the item (raw meat needs Iron Stomach, Hunger 10)?</summary>
-        public static bool CanEat(Villager v, SpawnableDefinition item) =>
-            item != null && item.IsFood && (!item.IsRawFood || (v != null && v.Stats.Has(StatType.Hunger, 10)));
+        /// <summary>Anything that is food can be eaten (raw and rotten food hurt).</summary>
+        public static bool CanEat(Villager v, SpawnableDefinition item) => item != null && item.IsFood;
 
-        /// <summary>The nearest store with food, or the nearest food pile on the ground (stores first, as agreed).</summary>
+        static bool IsRottenPile(WorldObject o)
+        {
+            var f = o != null ? o.GetComponent<KingOfNothing.World.Nature.ItemFreshness>() : null;
+            return f != null && f.Rotten;
+        }
+
+        /// <summary>0 cooked and fresh, 1 raw, 2 rotten.</summary>
+        static int Tier(SpawnableDefinition item, bool rotten) => rotten ? 2 : item.IsRawFood ? 1 : 0;
+
+        /// <summary>The best food within reach: the lowest tier first (stores before piles), then the nearest.</summary>
         public static bool Find(Villager v, out Building store, out SpawnableDefinition storeItem, out WorldObject pile)
         {
             store = null;
             storeItem = null;
             pile = null;
             Vector2 from = v.transform.position;
+            int bestTier = int.MaxValue;
             float best = float.MaxValue;
             foreach (var b in Building.All)
             {
@@ -31,18 +44,20 @@ namespace KingOfNothing.Units
                 foreach (var slot in b.Inventory.Slots)
                 {
                     if (slot == null || slot.count <= 0 || !CanEat(v, slot.item)) continue;
+                    bool onlyRotten = slot.item.Spoils && b.Inventory.FreshCount(slot.item) <= 0;
+                    int tier = Tier(slot.item, onlyRotten);
                     float d = Vector2.Distance(from, b.GroundPoint);
-                    if (d < best)
+                    if (tier < bestTier || (tier == bestTier && d < best))
                     {
+                        bestTier = tier;
                         best = d;
                         store = b;
                         storeItem = slot.item;
                     }
                 }
             }
-            if (store != null) return true;
             var map = MapData.Instance;
-            if (map == null) return false;
+            if (map == null) return store != null;
             int r = CharacterSettings.Current.foodSearchRadius;
             var cell = MapData.WorldToCell(from);
             Nearby.Clear();
@@ -52,14 +67,64 @@ namespace KingOfNothing.Units
                 if (o == null || o.IsCarried || !(o is ResourceNode node) || !node.IsCollectable) continue;
                 var item = StockLootJob.StoredItemOf(o.Definition);
                 if (!CanEat(v, item)) continue;
+                int tier = Tier(item, IsRottenPile(o));
                 float d = Vector2.Distance(from, o.GroundPoint);
-                if (d < best)
+                // a store of the same tier stays first
+                if (tier < bestTier || (tier == bestTier && store == null && d < best))
                 {
+                    bestTier = tier;
                     best = d;
                     pile = o;
+                    store = null;
+                    storeItem = null;
                 }
             }
-            return pile != null;
+            return store != null || pile != null;
+        }
+
+        public static bool PileIsRotten(WorldObject o) => IsRottenPile(o);
+
+        /// <summary>The best food in the villager's own slots (cooked before raw), or null.</summary>
+        public static InventoryItem Pocket(Villager v, out SpawnableDefinition food, out int tier)
+        {
+            food = null;
+            tier = int.MaxValue;
+            InventoryItem best = null;
+            if (v == null) return null;
+            foreach (var it in v.Inventory)
+            {
+                if (it == null || !it.Stackable) continue;
+                var def = StockLootJob.StoredItemOf(ItemNames.Definition(it.id));
+                if (!CanEat(v, def)) continue;
+                int t = Tier(def, false);
+                if (t >= tier) continue;
+                tier = t;
+                best = it;
+                food = def;
+            }
+            return best;
+        }
+
+        /// <summary>The best food: the villager's own slots when they are as good as the nearest store or pile.</summary>
+        public static bool Find(Villager v, out Building store, out SpawnableDefinition storeItem, out WorldObject pile, out InventoryItem pocket)
+        {
+            bool found = Find(v, out store, out storeItem, out pile);
+            pocket = Pocket(v, out var food, out int pocketTier);
+            if (pocket == null) return found;
+            int other = int.MaxValue;
+            if (store != null && storeItem != null)
+                other = Tier(storeItem, storeItem.Spoils && store.Inventory.FreshCount(storeItem) <= 0);
+            else if (pile != null)
+                other = Tier(StockLootJob.StoredItemOf(pile.Definition), IsRottenPile(pile));
+            if (pocketTier <= other)
+            {
+                store = null;
+                storeItem = null;
+                pile = null;
+                return true;
+            }
+            pocket = null;
+            return found;
         }
     }
 
@@ -70,11 +135,15 @@ namespace KingOfNothing.Units
         Building store;
         SpawnableDefinition storeItem;
         WorldObject pile;
+        InventoryItem pocket;
         SpawnableDefinition eating;
+        bool eatingRotten;
+        int portions;
+        const int MaxPortions = 4;
         float eatTime = -1f;
         bool extraMeal;
 
-        public override string Label => eating != null ? $"Eating {eating.DisplayName}" : "Going to eat";
+        public override string Label => eating != null ? $"{eating.DisplayName} yiyor" : "Yemeğe gidiyor";
         public override object TargetObject => pile;
 
         public override void Begin(Unit unit)
@@ -82,7 +151,7 @@ namespace KingOfNothing.Units
             approach.Reset();
             unit.ClearWorkAnimation();
             var v = unit.Villager;
-            if (v != null) FoodSources.Find(v, out store, out storeItem, out pile);
+            if (v != null) FoodSources.Find(v, out store, out storeItem, out pile, out pocket);
         }
 
         public override JobState Tick(Unit unit, float deltaTime)
@@ -93,8 +162,22 @@ namespace KingOfNothing.Units
             {
                 eatTime -= deltaTime;
                 if (eatTime > 0f) return JobState.Running;
-                v.Eat(eating);
+                v.Eat(eating, eatingRotten);
                 eating = null;
+                eatingRotten = false;
+                portions++;
+                // portions are small: he eats on until he is comfortably fed (at most a few portions)
+                if (portions < MaxPortions && v.Needs.Satiety.current < CharacterSettings.Current.eatThreshold + 25f
+                    && FoodSources.Find(v, out store, out storeItem, out pile, out pocket))
+                {
+                    if (pocket != null) return TakeFood(v) ? JobState.Running : JobState.Done;
+                    // topping up never with rotten food
+                    bool rottenOnly = (pile != null && FoodSources.PileIsRotten(pile))
+                        || (store != null && storeItem != null && storeItem.Spoils && store.Inventory.FreshCount(storeItem) <= 0);
+                    if (rottenOnly) return JobState.Done;
+                    approach.Reset();
+                    return JobState.Running;
+                }
                 // Fine Dine: one more meal when the belly is full
                 if (!extraMeal && v.Stats.Has(StatType.Hunger, 20) && v.Needs.Satiety.current >= v.Needs.Satiety.max - 0.5f)
                 {
@@ -103,6 +186,7 @@ namespace KingOfNothing.Units
                 }
                 return JobState.Done;
             }
+            if (pocket != null) return TakeFood(v) ? JobState.Running : JobState.Failed;
             if (store == null && pile == null) return JobState.Failed;
             if (store != null)
             {
@@ -121,15 +205,30 @@ namespace KingOfNothing.Units
 
         bool TakeFood(Villager v)
         {
-            if (store != null)
+            if (pocket != null)
             {
-                if (storeItem == null || store.Withdraw(storeItem, 1) <= 0) return false;
+                // from his own slots, where he stands
+                var food = StockLootJob.StoredItemOf(ItemNames.Definition(pocket.id));
+                if (food == null || v.TakeFrom(pocket, 1) == 0)
+                {
+                    pocket = null;
+                    return false;
+                }
+                if (pocket.Count <= 0 || !ContainsPocket(v, pocket)) pocket = null;
+                eating = food;
+                eatingRotten = false;
+            }
+            else if (store != null)
+            {
+                if (storeItem == null || !store.Inventory.TakePortion(storeItem, true, out var portion)) return false;
                 eating = storeItem;
+                eatingRotten = portion != null && portion.rotten;
             }
             else
             {
                 if (pile == null || pile.IsCarried) return false;
                 eating = StockLootJob.StoredItemOf(pile.Definition);
+                eatingRotten = FoodSources.PileIsRotten(pile);
                 if (pile.Amount > 1) pile.AddAmount(-1);
                 else
                 {
@@ -139,6 +238,12 @@ namespace KingOfNothing.Units
             }
             eatTime = CharacterSettings.Current.mealSeconds;
             return eating != null;
+        }
+
+        static bool ContainsPocket(Villager v, InventoryItem item)
+        {
+            foreach (var it in v.Inventory) if (it == item) return true;
+            return false;
         }
 
         public override void Cancel(Unit unit) => Approach.Release(unit);
@@ -158,7 +263,7 @@ namespace KingOfNothing.Units
             spot = groundSpot;
         }
 
-        public override string Label => asleep ? "Sleeping on the ground" : bed != null ? $"Going to sleep in {bed.DisplayName}" : "Going to sleep";
+        public override string Label => asleep ? "Yerde uyuyor" : bed != null ? $"{bed.DisplayName} içinde uyumaya gidiyor" : "Uyumaya gidiyor";
         public override object TargetObject => bed;
         public bool AsleepOnGround => asleep;
 
@@ -211,7 +316,7 @@ namespace KingOfNothing.Units
             this.idle = idle;
         }
 
-        public override string Label => idle ? "Idle" : chatPartner != null && Time.time < chatUntil ? "Chatting" : "Relaxing";
+        public override string Label => idle ? "Boşta" : chatPartner != null && Time.time < chatUntil ? "Sohbet ediyor" : "Dinleniyor";
         public bool Chatting => chatPartner != null && Time.time < chatUntil;
 
         public override void Begin(Unit unit) => unit.ClearWorkAnimation();
@@ -248,6 +353,9 @@ namespace KingOfNothing.Units
 
         void TryChat(Unit unit)
         {
+            // Rain weariness: silence instead of chat
+            var weather = KingOfNothing.World.Weather.WeatherSystem.Instance;
+            if (weather != null && weather.RainWeariness < 0f) return;
             foreach (var other in Unit.All)
             {
                 if (other == null || other == unit || other.IsHidden || other.Worker == null) continue;
@@ -260,9 +368,11 @@ namespace KingOfNothing.Units
                 job.chatUntil = chatUntil;
                 job.walking = false;
                 other.Stop();
-                var icon = CharacterSettings.Current.recreationIcon;
-                FloatingText.Show(unit.transform, "...", Color.white, icon);
-                FloatingText.Show(other.transform, "...", Color.white, icon);
+                // Chatting: they turn to each other; a joke now and then lifts the mood a little
+                unit.Face(other.transform.position - unit.transform.position);
+                other.Face(unit.transform.position - other.transform.position);
+                if (unit.Villager != null && Random.value < 0.2f) unit.Villager.AddMood(CharacterSettings.Current.eventSmall);
+                if (other.Villager != null && Random.value < 0.2f) other.Villager.AddMood(CharacterSettings.Current.eventSmall);
                 return;
             }
         }
@@ -284,7 +394,7 @@ namespace KingOfNothing.Units
 
         public PatrolJob(Vector2 center) => this.center = center;
 
-        public override string Label => fight != null ? fight.Label : "Patrolling";
+        public override string Label => fight != null ? fight.Label : "Devriye geziyor";
 
         public override void Begin(Unit unit) => unit.ClearWorkAnimation();
 
@@ -344,40 +454,10 @@ namespace KingOfNothing.Units
         public override void Cancel(Unit unit) => fight?.Cancel(unit);
     }
 
-    /// <summary>Walks to the church (the hospital after an army training) and pays for healing: 40 coins, +20 health, once a day.</summary>
-    public sealed class HospitalJob : UnitJob
-    {
-        readonly Building church;
-        readonly Approach approach = new Approach();
-
-        public HospitalJob(Building church) => this.church = church;
-
-        public override string Label => "Going to the church to be healed";
-        public override object TargetObject => church;
-
-        public override void Begin(Unit unit)
-        {
-            approach.Reset();
-            unit.ClearWorkAnimation();
-        }
-
-        public override JobState Tick(Unit unit, float deltaTime)
-        {
-            var v = unit.Villager;
-            if (church == null || !church.IsUsable || v == null) return JobState.Failed;
-            var door = church.DoorPoint;
-            if (!approach.Tick(unit, new Rect(door.x - 0.3f, door.y - 0.3f, 0.6f, 0.6f), 0.5f, out bool failed))
-                return failed ? JobState.Failed : JobState.Running;
-            if (church.TryChurchHeal(v, out string reason)) return JobState.Done;
-            Debug.Log($"[Church] {v.DisplayName} could not be healed: {reason}.", unit);
-            return JobState.Failed;
-        }
-    }
-
     /// <summary>
-    /// A priest heals an injured character: every couple of seconds a wave of healing = the healing level; Prayer
-    /// (5) heals the same again over 5 s, Holy Halo (10) heals everybody in the radius, Purification (15) removes
-    /// status effects.
+    /// A priest heals a wounded villager (Stat Tablosu: Healing): a wave every 3 seconds of 1d4 + Healing (rolled once
+    /// per level). Prayer (5) adds a long prayer, Sacrifice (10) heals everyone around and costs the priest his own HP
+    /// (he can no longer heal himself), Purification (15) washes away every status effect.
     /// </summary>
     public sealed class PriestHealJob : UnitJob
     {
@@ -388,7 +468,7 @@ namespace KingOfNothing.Units
 
         public PriestHealJob(Villager patient) => this.patient = patient;
 
-        public override string Label => $"Healing {(patient != null ? patient.DisplayName : "?")}";
+        public override string Label => $"{(patient != null ? patient.DisplayName : "?")} iyileştiriyor";
         public override object TargetObject => patient;
 
         public override void Begin(Unit unit)
@@ -418,21 +498,42 @@ namespace KingOfNothing.Units
             unit.Face(patient.transform.position - unit.transform.position);
             if (Time.time < nextWave) return JobState.Running;
             var s = StatSettings.Current;
-            nextWave = Time.time + s.healingInterval;
-            unit.PlaySwing(Mathf.Min(1f, s.healingInterval * 0.8f));
-            float amount = Mathf.Max(1, priest.Stats.Get(StatType.Healing));
+            nextWave = Time.time + s.healWaveSeconds;
+            unit.PlaySwing(Mathf.Min(1f, s.healWaveSeconds * 0.8f));
+            float amount = StatEffects.HealWave(priest);
+            if (priest.Titles.Wears(TitleType.KeeperOfLife)) amount *= 1f + priest.Config.keeperHealBonus;
             var healed = new List<Villager> { patient };
-            if (priest.Stats.Has(StatType.Healing, 10))
+            // Sacrifice (Healing 10): the healing becomes an area; every wave costs the priest his own HP
+            bool sacrifice = priest.Stats.Has(StatType.Healing, 10);
+            if (sacrifice)
+            {
+                int cost = StatEffects.SacrificeCost(priest);
+                if (priest.Needs.Health.current <= cost) return Finish(unit);
+                float radius = StatEffects.HealingRadius(priest);
                 foreach (var other in Villager.All)
-                    if (other != null && other != patient && !other.Movement.IsHidden &&
-                        Vector2.Distance(other.transform.position, unit.transform.position) <= StatEffects.HealingRadius(priest))
+                    if (other != null && other != patient && other != priest && !other.Movement.IsHidden &&
+                        Vector2.Distance(other.transform.position, patient.transform.position) <= radius)
                         healed.Add(other);
+                priest.LoseHealth(cost, "feda");
+            }
+            healed.Remove(priest);
             foreach (var h in healed)
             {
                 h.Heal(amount, priest);
-                if (priest.Stats.Has(StatType.Healing, 5)) h.AddHealOverTime(amount, s.prayerSeconds);
-                if (priest.Stats.Has(StatType.Healing, 15)) h.Status.ClearAll();
-                HealSparkles.Burst(new Rect(h.transform.position.x - 0.4f, h.transform.position.y, 0.8f, 0.9f), new Color(0.5f, 1f, 0.6f));
+                // Prayer (Healing 5): the prayed one's heart is lighter for an hour
+                if (priest.Stats.Has(StatType.Healing, 5) && h == patient)
+                {
+                    h.AddHealOverTime(priest.Stats.Get(StatType.Healing) * 2f * s.healWaveSeconds / s.prayerSeconds, s.healWaveSeconds);
+                    h.Memory.prayedUntil = GameClock.Now + 1f;
+                    BodyLanguage.Play(priest, BodyCue.Kneel, s.healWaveSeconds, true);
+                }
+                // Purification (Healing 15): every status effect is washed away; saves are easier for an hour
+                if (priest.Stats.Has(StatType.Healing, 15))
+                {
+                    h.Status.ClearAll();
+                    h.Memory.purifiedUntil = GameClock.Now + s.purificationAdvantageHours;
+                }
+                KingOfNothing.Visuals.Effects.Play(KingOfNothing.Visuals.FxKind.Heal, h.transform.position, 0.8f, null, 12f, h.transform);
             }
             return JobState.Running;
         }
@@ -440,6 +541,8 @@ namespace KingOfNothing.Units
         JobState Finish(Unit unit)
         {
             unit.SetWorkAnimation(InteractionTool.Heal, false);
+            // Keeper of Life: counts the villagers brought back to health
+            if (patient != null && unit.Villager != null && patient.Needs.Health.Normalized >= 0.99f) unit.Villager.CountTitle(TitleCounter.Heals);
             return JobState.Done;
         }
     }
@@ -452,7 +555,7 @@ namespace KingOfNothing.Units
 
         public RegrowStumpJob(StumpObject stump) => this.stump = stump;
 
-        public override string Label => "Making a stump grow back";
+        public override string Label => "Kütüğü filizlendiriyor";
         public override object TargetObject => stump;
 
         public override void Begin(Unit unit)
@@ -467,8 +570,9 @@ namespace KingOfNothing.Units
             if (!approach.Tick(unit, stump.Hitbox, 1.2f, out bool failed, stump)) return failed ? JobState.Failed : JobState.Running;
             unit.SetWorkAnimation(InteractionTool.Heal, true);
             unit.PlaySwing(1f);
-            stump.BeginRegrow(StatSettings.Current.regrowHours, 0f);
-            unit.Villager?.GainXp(StatType.Healing, 5f);
+            // Sacrifice (Healing 10): a touched stump sprouts for sure within a day
+            stump.BeginRegrow(24f, 0f);
+            HealSparkles.Burst(new Rect(stump.GroundPoint.x - 0.5f, stump.GroundPoint.y - 0.1f, 1f, 0.8f), new Color(0.45f, 1f, 0.5f));
             return JobState.Done;
         }
     }
@@ -490,7 +594,7 @@ namespace KingOfNothing.Units
         public FurnaceJob(Building furnace) => this.furnace = furnace;
 
         public override string Label => recipe >= 0 && furnace != null && furnace.Info != null && recipe < furnace.Info.Recipes.Count
-            ? $"Furnace: {furnace.Info.Recipes[recipe].name}" : "Working the furnace";
+            ? $"Fırın: {furnace.Info.Recipes[recipe].name}" : "Fırında çalışıyor";
         public override object TargetObject => furnace;
         public override bool KeepsLoot => true;
 
@@ -596,7 +700,7 @@ namespace KingOfNothing.Units
             {
                 if (r == null) continue;
                 var c = CharacterSettings.Current;
-                foreach (var item in new[] { r.output, r.cooking ? c.feastMeat : null, r.cooking ? c.masterMeat : null })
+                foreach (var item in new[] { r.output, r.cooking ? c.masterMeat : null })
                     if (item != null && furnace.Inventory.Count(item) > 0) return item;
             }
             return null;
@@ -653,7 +757,7 @@ namespace KingOfNothing.Units
             this.amount = amount;
         }
 
-        public override string Label => $"Carrying {(item != null ? item.DisplayName : "?")} to {(to != null ? to.DisplayName : "?")}";
+        public override string Label => $"{(item != null ? item.DisplayName : "?")} → {(to != null ? to.DisplayName : "?")} taşıyor";
         public override object TargetObject => to;
         public override bool KeepsLoot => true;
 
@@ -696,7 +800,7 @@ namespace KingOfNothing.Units
 
         public HaulJob(WorldObject pile) => this.pile = pile;
 
-        public override string Label => $"Hauling {(pile != null ? pile.DisplayName : "?")}";
+        public override string Label => $"{(pile != null ? pile.DisplayName : "?")} taşıyor";
         public override object TargetObject => pile;
         public override bool KeepsLoot => true;
 
@@ -754,7 +858,7 @@ namespace KingOfNothing.Units
         }
     }
 
-    /// <summary>Shepherd (Hunting 5): walks to a herd, then to a spot; the sheep around follow and stay there.</summary>
+    /// <summary>Shepherd (Hunting 10): walks to a herd, then to a spot; up to six sheep around follow and stay there.</summary>
     public sealed class HerdJob : UnitJob
     {
         readonly Sheep sheep;
@@ -767,7 +871,7 @@ namespace KingOfNothing.Units
             this.destination = destination;
         }
 
-        public override string Label => "Herding sheep";
+        public override string Label => "Koyun güdüyor";
 
         public override void Begin(Unit unit) => unit.ClearWorkAnimation();
 
@@ -782,9 +886,15 @@ namespace KingOfNothing.Units
                     return JobState.Running;
                 }
                 leading = true;
+                // Shepherd (Hunting 10): the clicked sheep and the nearest of its herd, at most six
+                int max = Mathf.Max(1, StatSettings.Current.shepherdMax);
+                var flock = new List<Sheep>();
                 foreach (var s in Sheep.All)
                     if (s != null && s.Herd == sheep.Herd && Vector2.Distance(s.transform.position, sheep.transform.position) < 5f)
-                        s.Follow(unit, destination);
+                        flock.Add(s);
+                flock.Sort((a, b) => (a == sheep ? -1f : Vector2.Distance(a.transform.position, sheep.transform.position))
+                    .CompareTo(b == sheep ? -1f : Vector2.Distance(b.transform.position, sheep.transform.position)));
+                for (int i = 0; i < flock.Count && i < max; i++) flock[i].Follow(unit, destination);
                 unit.MoveTo(destination);
                 return JobState.Running;
             }

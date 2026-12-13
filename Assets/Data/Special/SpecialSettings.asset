@@ -1,0 +1,312 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 494a5f6bb3c4f5e48a1af965dec015aa, type: 3}
+  m_Name: SpecialSettings
+  m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.Special.SpecialSettings
+  knightHealth:
+    count: 10
+    sides: 10
+    bonus: 45
+  knightWeaponStart: 8
+  knightDefense: 5
+  knightWaitDays: 2
+  knightSulkDays: 10
+  knightVillageChance: 0.5
+  knightBreakDuels: 0100000002000000050000000a00000014000000
+  knightGrowthStat: 2
+  knightGrowthHealth:
+    count: 1
+    sides: 10
+    bonus: 5
+  knightBreadMax: 8
+  knightGoldMax: 14
+  knightNothingMax: 19
+  knightBread:
+    count: 1
+    sides: 6
+    bonus: 2
+  knightGold:
+    count: 3
+    sides: 10
+    bonus: 18
+  knightLossGold:
+    count: 4
+    sides: 10
+    bonus: 28
+  knightLossMood: 10
+  knightDuelHealthCost: 0.1
+  knightMeleeInterval: 1.1
+  knightArrowInterval: 1.5
+  knightArrowRange: 7
+  knightWalkSpeed: 1.6
+  knightWatchRadius: 14
+  knightGiveUpDistance: 18
+  mercyChance: 0.1
+  mercyFightRadius: 10
+  mercyGoblinAvoid: 10
+  silenceHealth: 1500
+  silenceArmor: 15
+  silenceDieSeconds: 6
+  silenceDamage:
+    count: 6
+    sides: 10
+    bonus: 20
+  silenceOrderSeconds: 8
+  silenceFallSeconds: 20
+  silenceSlowSeconds: 30
+  silenceSlow: 0.5
+  silenceBurnCount:
+    count: 1
+    sides: 4
+    bonus: 2
+  silenceHealBelow: 0.2
+  silenceRuleHeals: 3
+  silenceRewardScroll: 41
+  silenceShake: 0.12
+  blindnessHealth: 100
+  blindnessArmor: 12
+  blindnessRegen: 20
+  blindnessPanicStep: 0.1
+  blindnessPanicBase: 1
+  blindnessPanicPerHealth: 8
+  blindnessReach: 2
+  blindnessInterval: 2
+  blindnessDamage:
+    count: 4
+    sides: 10
+    bonus: 20
+  blindnessRadius: 12
+  blindnessDrainBelow: 0.5
+  blindnessDrain: 2
+  deafnessHealth: 600
+  deafnessArea: 16
+  deafnessMinEcho: 12
+  deafnessMaxEcho: 40
+  deafnessEchoMultiplier: 2
+  deafnessPulse: 3
+  deafnessPulseDamage:
+    count: 2
+    sides: 10
+    bonus: 5
+  deafnessHitsPerOrder: 3
+  strayCamps:
+    count: 1
+    sides: 3
+    bonus: 0
+  strayWarriors:
+    count: 2
+    sides: 4
+    bonus: 2
+  strayInviteFood:
+    count: 4
+    sides: 20
+    bonus: 20
+  strayLoyaltyStart: 6
+  strayLoyaltyMax: 10
+  strayFedDay: 1
+  strayHungryDay: -2
+  strayMemberDied: -2
+  strayBigRaid: 2
+  strayLowLoyalty: 4
+  strayRefuseChance: 0.2
+  strayLeaveFood:
+    count: 2
+    sides: 10
+    bonus: 0
+  strayWeapon:
+    count: 1
+    sides: 6
+    bonus: 6
+  strayDefense:
+    count: 1
+    sides: 6
+    bonus: 4
+  strayHunting:
+    count: 1
+    sides: 6
+    bonus: 2
+  strayHungerEarlier: 1
+  strayInviteRadius: 6
+  giantHealth:
+    count: 60
+    sides: 100
+    bonus: 0
+  giantArmor: 12
+  giantScale: 6
+  giantHoofSeconds: 4
+  giantHoofRadius: 2
+  giantHoof:
+    count: 3
+    sides: 12
+    bonus: 10
+  giantHoofDC: 14
+  giantKnockback: 2
+  giantResist: 0.4
+  giantSedimentDays: 10
+  giantSedimentHealth: 0.05
+  giantSedimentDamage: 0.03
+  giantSedimentSize: 0.02
+  giantMaxGrowth: 2
+  giantMeat:
+    count: 4
+    sides: 6
+    bonus: 16
+  giantScroll: 65
+  giantWalkSpeed: 0.35
+  giantFlockRadius: 12
+  pleasCount:
+    count: 1
+    sides: 3
+    bonus: 2
+  pleasScale: 1.3
+  pleasTint: {r: 0.604, g: 0.604, b: 0.588, a: 1}
+  pleasHearing: 6
+  pleasMood: 5
+  pleasLureSeconds: 5
+  pleasWillDC: 12
+  pleasHealth:
+    count: 4
+    sides: 100
+    bonus: 0
+  pleasArmor: 13
+  pleasHit: 6
+  pleasBite:
+    count: 2
+    sides: 8
+    bonus: 3
+  pleasSpeed: 1.3
+  pleasBiteInterval: 1
+  pleasMeat:
+    count: 1
+    sides: 6
+    bonus: 5
+  pleasScrollMin: 16
+  zoneMinDistance: 60
+  zoneRadius: 8
+  plainRadius: 20
+  springRestHours: 1
+  springMood: 5
+  emberRadius: 6
+  emberGazeChance: 0.1
+  emberGazeMood: 3
+  plainVision: 4
+  jarCount:
+    count: 2
+    sides: 4
+    bonus: 4
+  jarHealth:
+    count: 4
+    sides: 10
+    bonus: 20
+  jarScrollMin: 16
+  jarNightGoblins: 2
+  hillStunSeconds: 5
+  screamMinDistance: 150
+  screamRadius: 8
+  screamWalk: 0.5
+  screamMoodPerHour: 15
+  screamCapHours: 3
+  screamCapLoss: 10
+  screamLostHours: 12
+  screamPriestHealing: 15
+  screamPriestCut: 0.25
+  screamEdge: 3
+  piperZones:
+    count: 1
+    sides: 3
+    bonus: 2
+  piperZoneSize: 20
+  piperHearing: 10
+  piperStatSum: 40
+  piperDeathHours: 6
+  piperImmuneDays: 1
+  piperMoodPerHour: 5
+  piperOzanRadius: 7
+  giantSkulls:
+    count: 1
+    sides: 4
+    bonus: 4
+  giantBonePiles:
+    count: 2
+    sides: 4
+    bonus: 0
+  ruins:
+    count: 2
+    sides: 4
+    bonus: 6
+  ruinLevel1:
+    count: 1
+    sides: 3
+    bonus: 2
+  ruinLevel2:
+    count: 1
+    sides: 5
+    bonus: 5
+  ruinLevel3:
+    count: 2
+    sides: 4
+    bonus: 9
+  ruinResources:
+    count: 4
+    sides: 6
+    bonus: 6
+  ruinGoldMin: 15
+  ruinGold:
+    count: 3
+    sides: 6
+    bonus: 2
+  ruinScrollMin: 17
+  ruinCampMin: 17
+  ruinDestroyedShare: 0.5
+  ruinMinDistance: 30
+  lanternBeds:
+    count: 2
+    sides: 4
+    bonus: 4
+  lanternFlowers:
+    count: 1
+    sides: 4
+    bonus: 2
+  lanternMinDistance: 15
+  grukDistance:
+    count: 1
+    sides: 8
+    bonus: 7
+  grukScroll: 10
+  campsSmall:
+    count: 2
+    sides: 4
+    bonus: 4
+  campsSmallDistance: 40
+  campsOba:
+    count: 1
+    sides: 4
+    bonus: 2
+  campsObaDistance: 70
+  campsGreat:
+    count: 1
+    sides: 2
+    bonus: 0
+  campsGreatDistance: 100
+  lastJudgementDistance: 90
+  redLakeDistance: 80
+  giantSheepDistance: 70
+  strayCampDistance: 50
+  giantSkullDefinition: {fileID: 11400000, guid: e7702172b1ead254b9d069a785135ac2, type: 2}
+  giantBonePileDefinition: {fileID: 11400000, guid: 5b84e3858cca93846bc388216b3aa3ea, type: 2}
+  lanternDefinitions:
+  - {fileID: 11400000, guid: 94930b9ba677ba241992802a2ffdb409, type: 2}
+  - {fileID: 11400000, guid: 8b401b10d4146de43bb41bab5d353649, type: 2}
+  - {fileID: 11400000, guid: 909c6e91280a5a34ea7941b24504345f, type: 2}
+  - {fileID: 11400000, guid: 3bc8b2caa523a894ab754e034eb5e27d, type: 2}
+  - {fileID: 11400000, guid: 554148ce171d0974ea12ea1071b31a20, type: 2}
+  dataVersion: 0

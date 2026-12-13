@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cc00b9b52253603449d73501ff072d07, type: 3}
   m_Name: GoldMineActive
   m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.World.SpawnableDefinition
-  displayName: Gold Mine (active)
+  displayName: "Alt\u0131n Madeni"
   kind: 6
   frames:
   - {fileID: 21300000, guid: 1fbda4aa397309e43b846e1091221bc4, type: 3}
@@ -42,10 +42,23 @@ MonoBehaviour:
   stump: {fileID: 0}
   foodValue: 0
   rawFood: 0
+  cookedEquivalent: 0
+  freshDays: 0
+  placeholderId: 
+  healthDice:
+    count: 0
+    sides: 0
+    bonus: 0
+  flammable: 0
   buildingType: 8
-  description: Villagers mine gold inside (it piles up at the entrance). Destroy
-    breaks it; it can be repaired.
+  description: "K\xF6yl\xFCler i\xE7eride alt\u0131n cevheri \xE7\u0131kar\u0131r."
   menuIcon: {fileID: 0}
+  colorSprites:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
   finishedScale: 1
   centerOnFootprint: 0
   drawUnderCharacters: 0
@@ -84,7 +97,7 @@ MonoBehaviour:
   inventorySlots: 0
   slotCapacity: 100
   perchOffset: {x: 0, y: 2.3}
-  mannedHealthBonus: 100
+  mannedHealthBonus: 20
   archerRangeMultiplier: 2
   archeryBonusPerStep: 1
   archeryBonusMax: 5
@@ -114,4 +127,4 @@ MonoBehaviour:
   mineOutput: {fileID: 11400000, guid: 2c1ee34b62ec06a4b8af6848d378f072, type: 2}
   mineInterval: 5
   mineReserve: 500
-  buildingDataVersion: 4
+  buildingDataVersion: 15

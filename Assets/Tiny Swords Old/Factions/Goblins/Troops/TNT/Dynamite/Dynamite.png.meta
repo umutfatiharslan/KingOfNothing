@@ -39,7 +39,7 @@ TextureImporter:
     heightScale: 0.25
     normalMapFilter: 0
     flipGreenChannel: 0
-  isReadable: 0
+  isReadable: 1
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
@@ -61,7 +61,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -128,133 +128,133 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Dynamite_0
+      name: Dynamite_0_0
       rect:
         serializedVersion: 2
-        x: 19
-        y: 10
-        width: 29
-        height: 53
+        x: 0
+        y: 0
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 93817a0d85ffe68c0800000000000000
-      internalID: -4003982261762975687
+      spriteID: b5e9bc0c876c3d14aad10ff919d940bf
+      internalID: -1267155252
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Dynamite_1
+      name: Dynamite_0_1
       rect:
         serializedVersion: 2
-        x: 83
-        y: 10
-        width: 29
-        height: 54
+        x: 64
+        y: 0
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 0d63b727bb258f880800000000000000
-      internalID: -8577014525294070064
+      spriteID: 2ba16e72236d3b148a6ebdfe97999583
+      internalID: -880323383
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Dynamite_2
+      name: Dynamite_0_2
       rect:
         serializedVersion: 2
-        x: 147
-        y: 10
-        width: 28
-        height: 53
+        x: 128
+        y: 0
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 7c56e5255df463660800000000000000
-      internalID: 7365162018239571399
+      spriteID: 07a1dcc5ba7043845919a7d8bfad5a99
+      internalID: -1937876935
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Dynamite_3
+      name: Dynamite_0_3
       rect:
         serializedVersion: 2
-        x: 211
-        y: 10
-        width: 27
-        height: 52
+        x: 192
+        y: 0
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 5594bb0901ce2a2f0800000000000000
-      internalID: -962947814412039851
+      spriteID: c91c2e44f9e1722489e92befe3df61cb
+      internalID: 1190158397
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Dynamite_4
+      name: Dynamite_0_4
       rect:
         serializedVersion: 2
-        x: 275
-        y: 10
-        width: 29
-        height: 53
+        x: 256
+        y: 0
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 59b76866c99a07e60800000000000000
-      internalID: 7958047030763748245
+      spriteID: 895fdc090e48f7144904588138da9932
+      internalID: 1135804543
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Dynamite_5
+      name: Dynamite_0_5
       rect:
         serializedVersion: 2
-        x: 339
-        y: 10
-        width: 30
-        height: 53
+        x: 320
+        y: 0
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 31e71527264254760800000000000000
-      internalID: 7441393964542950931
+      spriteID: 596b790d08ff05a46b90de58e6d8379a
+      internalID: 2089642369
       vertices: []
       indices: 
       edges: []
@@ -272,7 +272,13 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Dynamite_0_0: -1267155252
+      Dynamite_0_1: -880323383
+      Dynamite_0_2: -1937876935
+      Dynamite_0_3: 1190158397
+      Dynamite_0_4: 1135804543
+      Dynamite_0_5: 2089642369
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

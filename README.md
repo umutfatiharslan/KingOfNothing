@@ -1,6 +1,68 @@
 # King of Nothing (BitirmeProjesi)
 
-Tiny Swords asset'leriyle yapılan 2D krallık kurma + hafif RTS oyunu (bitirme projesi). Oyun detayları GDD'de.
+Tiny Swords asset'leriyle yapılan 2D krallık kurma + hafif RTS oyunu (bitirme projesi). Kurallar 14 tasarım belgesinde:
+Çekirdek Kurallar, Zaman, Köylüler, Stat Tablosu, Hayvanlar ve Bitkiler, Harita ve Dünya, Goblinler, Gifts of the Gods,
+Parşömenler, Tüccarlar ve Ekonomi, Özel Karakterler, Authority, Asset Listesi, Evren Bilgisi. Oyundaki bütün yazılar
+Türkçe; kod ve yorumlar İngilizce.
+
+## kon16 güncellemesinden sonra (bir kez yapılacaklar)
+
+1. Şu dosyaları **.meta dosyalarıyla birlikte** silin: `Assets/Scripts/World/Navigation/GridPathfinder.cs` (ve boş kalan
+   `World/Navigation` klasörü), `Assets/Scripts/Visuals/Footprints.cs`. (kon15'ten kalan `TraitDefinition.cs` ve
+   `Assets/Data/Characters/Traits` hâlâ duruyorsa onları da silin.)
+2. Karakter kitabının resimleri `Assets/Paper UI/` klasöründe (Humble Gift - Paper UI System'den kopyalandı: dört masa,
+   sayfa, isim kurdelesi, iki sayfa işareti, iki yuvarlak çerçeve, tik).
+3. Üst menü: **King of Nothing → Setup → Create Default Map Assets**. Bir kez: yemek değerleri, bataklık hızı (x0.5),
+   koyun boyu (x2), dev kafatası / dev kemik (normal kemiğin büyütülmüşü), sis bulutları, keşif yerlerinin resimleri,
+   stat sayıları ve kitap resimleri (`CharacterSettings → Character book`) ayarlanır.
+
+### kon16'da değişenler (Düzeltilecekler.txt)
+
+- **Okunan şeyler oyunu durdurmaz** (kitap, parşömen, mektup, goblin kartı, dükkân). Duraklatma yalnız Space ve ayarlar.
+- **Karakter kitabı** (Paper UI): kitap her karakterin kendi masasında açılır ve her karakter kaldığı sayfayı hatırlar.
+  Sol sayfa: isim kurdelesi, portre, çubuklar, heybe, emirler. Sağ sayfanın üç işareti: **Özellikler** (statlar tek sıralı
+  liste, yatkınlık "+"), **Parşömenler** (okuduğu her parşömen burada kalır, "Yeniden oku" ile etkisiz tekrar okunur),
+  **Günlük** (şimdilik boş; günlükler ikinci dönemde yazılacak).
+- **Heybe**: 2 yuva, yuva başına aynı eşyadan en çok 10. Yerdeki her küçük yığın "Heybeye al" ile alınır; kitapta
+  "Yere bırak", "Depoya koy", "Ver". Acıkan köylü önce heybesindeki iyi yemeği yer. Heybede odun / altın / et varken
+  piyon o yükü taşır gibi görünür, yoksa son işinin aletini tutar.
+- **Konuşma balonları** kısa yüzlerle (kaomoji): `(⊙_⊙) (¬_¬) (._.) Zzz (>_<) (ง'̀-'́)ง (^_^)`... Ne zaman hangisi:
+  `Characters/Faces.cs` başındaki tablo; yüzler `CharacterSettings → Faces` listesinden değiştirilebilir.
+- **Yol bulma kaldırıldı**: herkes hedefe düz yürür, engele çarpınca kenarından kayar. Ayak izleri ve boy farkı kalktı.
+- **Savaş sisi** siyah değil bulut; geliştirici modunda "Savaş sisini aç/kapat".
+- Geliştirici aracı **Canlılar**: köylüler ve goblin türleri. Goblinler, koyunlar ve yoldaki figürler tıklanınca kitapçığı açılır.
+- **İş hızı** herkes için aynı; statlar yalnız vuruşun gücünü değiştirir.
+- **Başıboş savaşçılar** altınla 1-7 gün kiralanır (fiyat gün, güç ve şansa göre). Eve ihtiyaçları yok, depodan yerler
+  (bir gün aç kalırlarsa giderler), süre bitince kamplarına dönerler; ölümleri krallık ölümü sayılmaz. "Anlaşmayı zorla
+  boz" ya da kampa saldırmak: taşıdıkları altın cesetlerinden alınabilir ama itibar 10 düşer. Paralı askerler ve başıboş
+  savaşçılar köylü gibi zarlanır ve gelişir; canları 145'i, vuruşları 20'yi geçmez; paralı askerler 2 saat daha erken acıkır.
+- **İlk Sessizlik** (eski Kadim Kitap): İlk Ölümün Çığlığı'nın ortasında boş görünen parşömen. Okuyan her gelişen statta
+  +0.15 deneyim çarpanı alır, ruh hali tavanı kalıcı −20 olur; parşömen yerinde kalır, herkes okuyabilir.
+- **Kadim Yazıtlar** okuyan herkese ilgili statta kalıcı +0.15 deneyim çarpanı verir. Okul eğitimi bir sonraki seviyenin
+  %20'si kadar deneyim verir; bitmiş şablona malzeme taşıyanlar Verimlilik deneyimi alır.
+- Kor Mantarı bölgesi kaldırıldı; parşömenlerdeki mantarlar yalnız hikâyede. Keşif yerleri paketin kendi resimlerini kullanır.
+- Ölen oyuncu karakteri kafatası ve iki kemik bırakır; dev kemik kırana çok daha fazla deneyim verir, kemik tozu yok.
+- Yemekler: ekmek 15, pişmiş et 25, pişmiş balık 20, sebze 10, çiğ et 10 / çiğ balık 8 (can yakar), çürük 5 (daha çok can
+  yakar, son çare), Ocak Ustası'nın eti 35 ve 5 can.
+- Unvanlar yalnız oyuncuya görünür; kimse onlardan söz etmez. Deneyim yazıları daha küçük ve seyrek. Sonbahar tonu daha soluk.
+  Goblin köyleri bir merkezin etrafına rastgele dağılır. Goblinler de bataklıkta yavaşlar (insanlardan biraz az).
+
+## kon15 güncellemesinden sonra (bir kez yapılacaklar)
+
+1. Unity derlemeyi bitirince üst menü: **King of Nothing → Setup → Create Default Map Assets**. Bu çalıştırmada:
+   - Yeni ayar asset'leri oluşur: `Assets/Data/World/WorldRules`, `Assets/Data/Visuals/PlaceholderCatalog`,
+     `Assets/Data/Visuals/EffectLibrary`, `Assets/Data/Goblins/GoblinSettings`, `Assets/Data/Special/SpecialSettings`.
+   - `StatSettings` ve `CharacterSettings` **bir kez** yeni varsayılanlara döner (XP eğrisi, okul ve kilometre taşları
+     belgelere göre değişti). Sonraki çalıştırmalarda Inspector'da değiştirdiğiniz değerler yine korunur.
+   - Yeni eşyalar (Ekmek, Çiğ / Pişmiş Balık, Sebze, Meyve, Tahıl, Tohum, Yün, Parşömen, Kafatası), yeni binalar
+     (Kuyu, Tarla, Depo, Çit, Kapı, Kamp Ateşi, Meşale Direği), Dev Kafatası, Dev Kemik Yığını ve beş Gece Kandili eklenir.
+   - Obje ve bina adları Türkçeleşir; binalar beş oyuncu renginin sprite'larını, köylüler ve askerler beş rengin animasyon
+     setlerini alır; Fırın tarifleri ve **Kukla** (eski korkuluk) belgelere göre kurulur; goblin sprite sheet'leri dilimlenir.
+2. **Kayıtlar**: oyun kaydının sürümü değişti. Eski karakter kaydı yüklenmez, ilk Play'de **yeni oyun akışı** açılır.
+   Düzenlenmiş harita dosyası (konulan binalar, kesilen ağaçlar) yerinde kalır. Tamamen temiz bir dünya için Play'de
+   **F1** (Geliştirici modu) → **F2** → **Haritayı orijinale döndür**, ardından **Yeni oyun başlat**.
+3. Projede olmayan bütün görseller **isim etiketli renkli karedir** (aşağıda "Placeholder kareleri"). Sesler sonraya
+   bırakıldı: oyunda ses ve altyazı yok.
 
 ## Kurulum
 
@@ -8,11 +70,13 @@ Tiny Swords asset'leriyle yapılan 2D krallık kurma + hafif RTS oyunu (bitirme 
 2. Repoyu klonla ve Unity Hub → **Add** ile klasörü aç (ilk açılış birkaç dakika sürer).
 3. Üst menü: **King of Nothing → Setup → Create Default Map Assets**
    `Assets/Data/World` altında zemin tile set'leri, haritadaki objeler, 7 biyom, harita ayarları, referans harita
-   (`ReferenceMap`), orijinal harita (`OriginalMap`); `Assets/Data/Characters` altında isim havuzu ve trait'ler,
-   `Assets/Prefabs/Characters/Villager.prefab` oluşur; ayrıca binalar (`Assets/Data/World/Buildings`), `GameplaySettings`,
-   asker / rahip animasyon setleri, Gold Coin, yiyecekler (çiğ / pişmiş et, özel yemekler, çalı dalı), Scarecrow binası ve
-   karakter ayarları (`Assets/Data/Characters/StatSettings`, `CharacterSettings`). **Kod güncellemesinden sonra bu menüyü
-   tekrar çalıştırın** (eksik asset'ler eklenir, Inspector'da değiştirdiğiniz değerler korunur). Bridge_All.png ve Arrow.png otomatik dilimlenir. (Bu asset'ler küçük; commit'leyin, herkes aynı ayarlarla çalışır.)
+   (`ReferenceMap`), orijinal harita (`OriginalMap`), binalar (`Buildings`), `GameplaySettings` ve `WorldRules`;
+   `Assets/Data/Characters` altında isim havuzu, `StatSettings`, `CharacterSettings` ve beş renk için köylü / asker / rahip
+   animasyon setleri; `Assets/Data/Visuals` (`PlaceholderCatalog`, `EffectLibrary`), `Assets/Data/Goblins/GoblinSettings`,
+   `Assets/Data/Special/SpecialSettings` ve `Assets/Prefabs/Characters/Villager.prefab` oluşur. Eşyalar (odun, taş, altın
+   cevheri, Altın, yiyecekler, tohum, parşömen...) `Spawnables` altındadır. **Kod güncellemesinden sonra bu menüyü tekrar
+   çalıştırın** (eksik asset'ler eklenir, Inspector'da değiştirdiğiniz değerler korunur). Bridge_All.png, Arrow.png ve goblin
+   sheet'leri otomatik dilimlenir. (Bu asset'ler küçük; commit'leyin, herkes aynı ayarlarla çalışır.)
    Asset'ler zaten varsa ve varsayılanlara dönmek istiyorsanız: **Reset Default Map Assets (overwrite)**.
 4. Üst menü: **King of Nothing → Setup → Create World Scene** → `Assets/Scenes/World.unity` oluşur ve açılır.
 5. **Play**'e bas. İlk Play'de orijinal harita ayarlardan bir kez üretilip `Assets/Data/World/OriginalMap` dosyasına
@@ -21,6 +85,26 @@ Tiny Swords asset'leriyle yapılan 2D krallık kurma + hafif RTS oyunu (bitirme 
 > Harita sahneye kaydedilmiyor, bu yüzden `World.unity` küçük ve repoda tutulabilir.
 > Harita, `Assets/Map Source/World Map.map` (Azgaar) referans haritasından üretilir — **bu dosyayı silmeyin**.
 > Eski `Assets/Scenes/RTSMap.unity` (~750 MB) ve `Assets/Scripts/Editor/AzgaarMapReader.cs` artık kullanılmıyor, silebilirsiniz.
+
+## Yeni oyun ve ekran
+
+- **Yeni oyun**: önce krallığın rengi seçilir (Mavi, Kırmızı, Mor, Sarı, Siyah; köylüler ve binalar bu renkte, rakip
+  krallıklar sonra gelecek). Sonra 6 aday köylüden 3'ü seçilir (statları ve yatkın oldukları statlar görünür). Son olarak
+  **Başlangıç Mektubu** (Parşömen 1) açılır. Oyun Sonbahar'ın 1. günü 06:00'da başlar. Dünyanın yerleri (keşif bölgeleri,
+  harabeler, goblin kampları, özel varlıklar, dev kemikler...) her yeni oyunda yeni bir seed'le atılır ve oyun kaydıyla
+  saklanır; orijinal harita değişmez. Yeni oyun, önceki dünyanın koyduğu harabeleri, kemikleri ve çiçekleri kaldırır.
+- **Üstte ortada (HUD)**: tarih ("Sonbahar, Gün 4" gibi), saat, günün evresi ve hava; **x1 / x2 / x10** (tuş **1 / 2 / 3**;
+  hız yalnızca gerçek süreyi değiştirir) ve **Duraklat** (**Boşluk**). **Sağ üstte**: **Arşiv** ve **Ayarlar** (parlaklık;
+  geliştirici modunda "Savaş sisini gizle"). **Sol üstte** kaynak çubuğu, **sol altta** **Köylüler**, **Gün Planı**,
+  **İşler** ve **İnşa (B)**.
+- **1 oyun saati = 1 gerçek dakika** (x1). Okuma ekranları oyunu durdurur: köylü kitabı, parşömen, Arşiv, Goblin Kartı,
+  dükkân, özel varlıkların kitapları, Ayarlar. Duraklatılmış dünya biraz soluk çizilir.
+- **Geri bildirim dili**: Default modda ekranda sayı yok; beden dili, konuşma balonları, renk tonları, efektler ve
+  köylünün günlüğü anlatır. Hasar / XP / zar sayıları yalnızca **Geliştirici modunda** kafaların üstünde çıkar.
+- **Savaş sisi**: keşfedilmemiş yerler kapalı; köylüler yürüdükçe açar (görüş 9 hücre, kuledeki okçu 14). Mor Taçlı
+  Ova'da sis arkadan yeniden kapanır. Default modda açık, geliştirici modunda Ayarlar'dan gizlenebilir.
+- **Gece**: her mevsimin kendi şafak / gündüz / alacakaranlık / gece saatleri var; ışık kaynakları (kamp ateşi, meşale
+  direği, yanan ocak, fırın, Gece Kandili, meşaleli goblin) karanlıkta yumuşak bir delik açar.
 
 ## Harita nasıl üretiliyor
 
@@ -36,14 +120,15 @@ Tiny Swords asset'leriyle yapılan 2D krallık kurma + hafif RTS oyunu (bitirme 
 | Dosya | Nerede | Ne |
 |---|---|---|
 | **Orijinal harita** | `Assets/Data/World/OriginalMap` (projede, git'te) | Arazi, biyomlar ve tüm objeler donmuş halde. Oynamak, developer araçları, kod veya ayar değişiklikleri onu **hiç değiştirmez**. |
-| **Düzenlenmiş harita** | Her kişinin kendi bilgisayarında: `<persistentDataPath>/Saves/OriginalMap_edited.json` (git'e girmez) | Orijinalden sonra yapılan **her değişiklik** (Developer ve Default mod): silinen / eklenen / taşınan objeler, kesilen ağaç + kalan kütük, vurulan objelerin kalan canı. Geri al / ileri al geçmişi de bu dosyada. |
+| **Düzenlenmiş harita** | Her kişinin kendi bilgisayarında: `<persistentDataPath>/Saves/OriginalMap_edited.json` (git'e girmez) | Orijinalden sonra yapılan **her değişiklik** (Developer ve Default mod): silinen / eklenen / taşınan objeler, kesilen ağaç + kalan kütük, vurulan objelerin kalan canı. Geri al / yinele geçmişi de bu dosyada. |
+| **Oyun kaydı** | Aynı klasörde: `OriginalMap_edited_characters.json` | Köylüler, koyunlar, işaretler, saat ve takvim, hava, savaş sisi, goblinler ve kamplar, dünyanın yerleri, Arşiv, tüccarlar, özel karakterler. 30 sn'de bir ve çıkışta kaydedilir. |
 
 - Harita her açılışta: orijinal yüklenir, üstüne düzenlenmiş harita dosyası uygulanır. Değişiklikler birkaç saniyede bir ve
   oyun kapanırken otomatik kaydedilir.
-- **F2 paneli**: **Undo** / **Redo** (son işlemi geri al / yeniden yap; bir objeye art arda vurulan darbeler, devrilip kütük
-  kalması dahil, tek adımdır), **Reset map to original** (iki kez onay ister; düzenlenmiş harita dosyasını siler, harita
-  orijinale döner — karakterler ve arazi yerinde kalır). Reset'ten sonraki değişiklikler yeni bir düzenlenmiş dosyaya yazılır.
-  **Open saves folder** dosyanın olduğu klasörü açar.
+- **F2 paneli**: **Geri al** / **Yinele** (son işlemi geri al / yeniden yap; bir objeye art arda vurulan darbeler, devrilip
+  kütük kalması dahil, tek adımdır), **Haritayı orijinale döndür** (iki kez onay ister; düzenlenmiş harita dosyasını siler,
+  harita orijinale döner — karakterler ve arazi yerinde kalır), **Kayıt klasörünü aç**, **Yeni oyun başlat** (onaylı; oyun
+  kaydını siler ve yeni oyun akışını açar).
 - **World → MapGenerator** Inspector'ında: orijinal haritanın bilgisi, **Bake Original Map** (mevcut ayarlar + seed ile yeni
   orijinal üretir; eski düzenlenmiş dosyalar uyumsuz kalır ve uygulanmaz, `_outdated_...` adıyla saklanır),
   **Delete Edited Map**, **Open Saves Folder**. `Use Original Map` kapatılırsa harita her seferinde ayarlardan yeniden
@@ -52,8 +137,9 @@ Tiny Swords asset'leriyle yapılan 2D krallık kurma + hafif RTS oyunu (bitirme 
 
 ## Hareket, çarpışma ve saydamlık
 
-- **Geçilebilen objeler**: çalılar (hız **x0.7**), otlar, kemikler, en küçük mantar (`Deco/01.png`) ve en küçük taş
-  (`Deco/04.png`). **Diğer tüm objeler katıdır**: karakterler içinden geçemez, yol bulma etraflarından dolaşır.
+- **Geçilebilen objeler**: çalılar (hız **x0.7**), otlar, kemikler, en küçük mantar (`Deco/01.png`), en küçük taş
+  (`Deco/04.png`), Tarla ve Kapı (Kapı'dan hayvanlar geçemez). **Diğer tüm objeler katıdır**: karakterler içinden geçemez,
+  düz yürürken kenarlarından kayarak geçer (yol bulma yok).
 - Her objenin kuralı kendi asset'inde (`Assets/Data/World/Spawnables/*` → **Movement & collision**): `Walk Through`,
   `Walk Through Speed`, `Hitbox Size / Offset` (katı kısım, ör. ağacın sadece gövdesi), `Fade When Hiding Character`.
   Yeni asset eklediğimizde bu alanlar ayarlanır.
@@ -61,246 +147,391 @@ Tiny Swords asset'leriyle yapılan 2D krallık kurma + hafif RTS oyunu (bitirme 
   binlerce obje hiç hesaplanmaz).
 - Bir karakter bir objenin içinden geçerken veya tam arkasındayken obje **%50 saydam** olur, sonra yavaşça geri gelir.
 - Tüm bu sayılar `Assets/Data/World/MovementSettings` asset'inde: etkileşim yarıçapı, saydamlık, solma hızı, karakter
-  ayak yarıçapı ve gövde boyutu, takılınca yeniden yol arama süresi, su kuralları (ilk 5 su hücresi x0.5), hitbox'ları
+  ayak yarıçapı ve gövde boyutu, takılınca vazgeçme süresi, su kuralları (ilk 5 su hücresi x0.5), hitbox'ları
   gösterme (debug). Asset olduğu için **Play modunda yapılan değişiklikler de kalıcıdır**.
 
 ## Seçim, emirler ve etkileşim
 
-- **Sol tık**: karakter veya obje seç (objeler görselinin kendisinden seçilir, boş çimen değil). Boş yere tık: seçimi temizler.
+- **Sol tık**: karakter veya obje seç (objeler görselinin kendisinden seçilir, boş çimen değil). Boş yere tık: seçimi
+  temizler. Bir goblin, tüccar veya özel varlık / yer üzerine sol tık kendi penceresini açar (Goblin Kartı, dükkân, kitap);
+  seçim korunur.
 - **Shift + sol tık**: karakter / obje ekle veya çıkar (tek tek çoklu seçim).
 - **Sol sürükle**: mavi kutu = karakter seç. Sürüklerken (önce ya da sonra) **Shift** basılırsa kutu turuncu olur = obje seç.
 - Seçili objeler turuncu renk tonuyla gösterilir (`InteractionSettings → Selected Tint`), seçili kaldıkça can barları görünür.
 - **Sağ tık (yere)**: seçili karakterler yürür. **Sağ tık basılı sürükle**: RimWorld gibi çizgi üzerinde dizilim
-  (işaretler yerleri gösterir).
-- **Bir objeye sağ tık**: eylem menüsü. Seçili obje grubunda her tür için ayrı satır çıkar (ağaçlar **Chop**,
-  taş / altın **Mine**, çalı / mantar / ot **Cut**) ve her satır sadece kendi objelerine uygulanır. Bu işleri sadece
-  köylüler yapar; seçimde asker varsa **Attack** satırı da çıkar (aşağıda).
-  Birden fazla karakter seçiliyken satırın üzerine gelince açılır (fare çıkınca kapanır): **... individually** (her karakter kendine en yakın boştaki objeyi alır, obje başına
-  bir karakter) ve **... together** (seçili karakterlerin hepsi aynı objede, grup bitene kadar sırayla).
-  **Carry loot** (yerdeki yığınlar: odun, altın, gold coin, taş, kemik... — karakter eline alır, aşağıda),
-  **Collect** (canı -1 olan diğerleri; işlevsiz), **Move** (taşınabilir objeler, karakterler taşır; kırmızı =
-  çakışma, konamaz). Developer modda ayrıca **Destroy (Developer Mode)** ve **Move (Developer Mode)** (anında, iç içe
-  geçebilir). **Esc** iptal eder. Karakter eylemleri developer modda da çalışır.
-- **Yeni emir eskisini hemen keser**: karakter bir yere yürürken (ör. sağ tıkla yürüt, hemen ardından Mine) yürümeyi yarıda
-  bırakır ve doğrudan yeni hedefe gider.
+  (işaretler yerleri gösterir). **Bir düşmana sağ tık** (goblin, goblin evi / kulesi, saldırgan varlık): seçili savaşabilenler saldırır.
+- **Bir objeye sağ tık**: eylem menüsü. Seçili obje grubunda her tür için ayrı satır çıkar (ağaç / kütük **Kes**, taş /
+  altın taşı **Kaz**, çalı / ot / mantar / balkabağı **Topla**, kemik / kafatası **Kır**) ve her satır sadece kendi
+  objelerine uygulanır. Bu işleri köylüler yapar; askerler yalnızca çalı toplar ve binalara saldırır (**Saldır**).
+  Birden fazla karakter seçiliyken satırın üzerine gelince açılır: **(tek tek)** (her karakter kendine en yakın boştaki
+  objeyi alır) ve **(birlikte)** (hepsi aynı objede, grup bitene kadar sırayla). Diğer satırlar: **Ganimeti taşı** (yerdeki
+  yığınlar), **Taşı** (taşınabilir objeler; kırmızı = konamaz), **İş için işaretle / İşareti kaldır**, **Al (parşömen)**,
+  **Çiçek Topla** (Gece Kandili), **Söndür** (yanan obje; kuyu gerekir), **Yeniden büyüt** (kütük; Şifa 10 rahip).
+  Developer modda ayrıca **Yok et (Geliştirici)** ve **Taşı (Geliştirici)** (anında, iç içe geçebilir). **Esc** iptal eder.
+- **Yeni emir eskisini hemen keser**: karakter bir yere yürürken yeni hedefe doğrudan gider.
 - **Çalışma yeri**: karakter objenin hitbox'ının hemen yanında (sağ veya sol, hangisi yakınsa; ikisi de doluysa önü / arkası),
-  objenin tabanıyla aynı hizada ve bir tık önünde durur, böylece aletin ucu objeye değer. Büyük objelerde (binalar) birden
-  fazla karakter farklı yerlere dağılır. Ayarlar: `InteractionSettings → Work Spot` (mesafe 0.28, ön kayma 0.05, tolerans,
-  karakterler arası aralık).
-- Karakter son yaptığı eylemin animasyonlarını (ör. elinde balta) bir sonraki emre kadar kullanır; sadece yürüme emri
-  verilince düz Pawn_Run / Pawn_Idle'a döner.
-- Köylüler her vuruşta o işin **stat seviyesi** kadar hasar verir (Ağaç kesme, Madencilik, Tarım, Avcılık, İnşa; açken
-  +%10); pawn'ın iş animasyonu oynar (ağaç / kütük: balta, taş / altın: kazma,
-  mantar / çalı / ot: bıçak, diğerleri: çekiç — her objenin asset'inde `Interaction Tool` ile değiştirilebilir), vuruş anında
-  obje sallanır. Odun / altın / et taşırken pawn'ın taşıma animasyonu kullanılır.
+  objenin tabanıyla aynı hizada durur, böylece aletin ucu objeye değer. Büyük objelerde (binalar) birden fazla karakter
+  farklı yerlere dağılır. Ayarlar: `InteractionSettings → Work Spot`.
+- Köylülerin iş vuruşu **1d4 + o işin statı** kadardır (değer her seviyede bir kez atılır ve saklanır); vuruş aralığı
+  statın hız eğrisiyle kısalır. Pawn'ın iş animasyonu oynar (ağaç / kütük: balta, taş / altın: kazma, mantar / çalı / ot:
+  bıçak, diğerleri: çekiç — her objenin asset'inde `Interaction Tool`), vuruş anında obje sallanır.
 - **Can barı**: vurulan objenin üstünde belirir, son vuruştan 3 sn sonra 1 sn'de kaybolur; %60 üstü yeşil, %25–60 sarı,
-  %25 altı kırmızı. (Karakterlerin canı eklenince onlarda da çıkacak.)
-- **Düşen eşyalar**: sadece objenin etrafındaki 1 birimlik alana (3x3, merkez dahil) 10'luk yığınlar + kalan olarak dağılır;
-  alan dolunca kalanlar oradaki yığınların üstüne rastgele eklenir (ör. 10, 11, 14, 16 ...).
-- Değerler: her objenin asset'inde can / düşen eşyalar / yığın / taşınabilirlik / alet / saydamlaşma; vuruş hasarı ve aralığı,
-  sallanma, can barı süreleri ve renkleri, seçim renkleri, dizilim aralığı `Assets/Data/World/InteractionSettings` içinde.
-- %25 saydamlaşan objeler (karakter içinden / arkasından geçerken): ağaçlar, çalılar, kaktüsler, madenler, Gold Stone 5–6,
-  tabelalar ve binalar.
+  %25 altı kırmızı.
+- **Düşen eşyalar**: objenin etrafındaki 3x3 alana 10'luk yığınlar + kalan olarak dağılır.
+- Değerler: her objenin asset'inde can (zar: ör. ağaç **8d8+4**, küçük kemik **2d10+10**) / düşen eşyalar / yığın /
+  taşınabilirlik / alet / saydamlaşma / yanıcılık; vuruş aralığı, sallanma, can barı süreleri ve renkleri, seçim renkleri,
+  dizilim aralığı `Assets/Data/World/InteractionSettings` içinde.
 
-## Binalar, askerler ve envanter
+## Binalar ve envanter
 
-**İnşa etmek**: ekranın sol altındaki **Build (B)** düğmesi veya **B** tuşu → bina seç → yarı saydam kopya fareyi izler
-(kırmızı = konamaz: kara değil / önünde obje var / kale sınırı / köprü kuralı / malzeme yok) → sol tık = **şablon** (template).
-Şablon %25 saydam ve 1 canla durur; **köylüler kendiliğinden başlamaz**: köylü seç → şablona sağ tık → **Build (start
-construction)**. Can 1'i geçince saydamlık kalkar. **Shift** basılıysa aynı binadan bir tane daha konur; sağ tık / Esc
-iptal. Şablona sağ tık → menünün ilk satırı **Give up template** (yapmaktan vazgeç; getirilen malzeme yere bırakılır).
-Başlamış bir şantiye anında silinemez: sağ tık → **Destroy (tear down)** ile karakterler (köylüler çekiçle, askerler
-silahlarıyla) canı bitene kadar yıkar; yıkılınca yapım malzemesinin **%50'si** yere loot olarak düşer
-(`GameplaySettings → Construction Salvage Share`).
-İnşa / tamir eden köylü binanın yanında çekiçle çalışır ve bina her vuruşta sallanır; her vuruş köylünün **İnşa**
-seviyesi kadar can ekler (hız, kritik ve kilometre taşları statlara göre; aşağıda). Yanında gün sayacı durur.
+**İnşa etmek**: sol alttaki **İnşa (B)** düğmesi veya **B** → bina seç → yarı saydam kopya fareyi izler (kırmızı = konamaz)
+→ sol tık = **taslak**. Taslak %25 saydam ve 1 canla durur; köylüler kendiliğinden başlamaz: köylü seç → taslağa sağ tık →
+**İnşa et (inşaata başla)**. **Shift** basılıysa aynı binadan bir tane daha konur; sağ tık / Esc iptal. Taslağa sağ tık →
+**Taslaktan vazgeç** (getirilen malzeme yere bırakılır). Başlamış bir şantiye: **Yık** (malzemenin %50'si ganimet kalır).
+Placeholder binalarda yarı saydam kopya, binanın renkli karesidir.
 
-**Malzeme**: Default modda şablon, yapım malzemesi (`Build Cost`) **tamamen getirilene kadar** inşa edilemez; malzeme
-depodan kendiliğinden düşülmez, **köylüler taşır**. Şablona sağ tık → menüde getirilen malzeme görünür (ör.
-`Materials: Wood 10/30, Rock 0/10`); **Supply materials**: seçili köylüler eksik malzemeyi en yakın kaynaktan (yerdeki
-yığınlar veya kale / ev depoları) yük yük getirir. Elinde gerekli loot olan karakterler **Deliver carried loot** ile
-doğrudan teslim eder (Stock loot da çalışır). Malzeme tamamlanınca **Build** açılır. Şablondan vazgeçilirse getirilen
-malzeme yere loot olarak bırakılır. **Developer modda bedava** (malzeme gerekmez). **Sol üstteki kaynak çubuğu**
-depolardaki odun, taş, altın, gold coin ve diğer eşyaları gösterir.
+**Malzeme**: Default modda taslak, yapım malzemesi tamamen getirilene kadar inşa edilemez; **köylüler taşır**: **Malzeme
+taşı** (en yakın yığın veya depodan), elinde gerekli ganimet olanlar **Taşınan ganimeti teslim et**. Developer modda
+bedava. **Sol üstteki kaynak çubuğu** depolardaki odun, taş, altın cevheri, Altın ve diğer eşyaları gösterir.
 
-| Bina | Asset | Tam can | Yıkık hal canı | Maliyet (Default mod) | Kapasite | Envanter |
-|---|---|---|---|---|---|---|
-| Castle (ana kale, **tek**) | Castle.png | 2000 | 800 (Castle_Destroyed) | 200 odun, 150 taş, 30 altın | sınırsız | 9 çeşit x 100 |
-| School (okul) | Barracks.png | 1000 | 400 (Castle_Destroyed x0.6) | 80 odun, 40 taş | 4 (sadece köylü) | 6 çeşit x 100 (**kendi deposu**) |
-| Army House (orduevi) | Archery.png | 1000 | 400 (Castle_Destroyed x0.6) | 80 odun, 40 taş | 2 (köylü, asker) | 6 çeşit x 100 (**kendi deposu**) |
-| Church (kilise) | Monastery.png | 1400 | 400 (Castle_Destroyed x0.6) | 100 odun, 60 taş, 10 altın | 4 | 6 çeşit x 100 (**kendi deposu**) |
-| House 1/2/3 (kapı güney / güneybatı / yan) | House1-3.png | 600 | 200 (House_Destroyed) | 30 odun, 10 taş | 2 (her meslek) | 4 çeşit x 100 |
-| Archer Tower | Tower.png | 1200 | 600 (Tower_Destroyed) | 60 odun, 50 taş | 1 (üstünde) | - |
-| Bridge (yatay / dikey) | Bridge_All.png | 400 | 300 (3 aşama, 100'er) | 20 odun | - | - |
-| Furnace (fırın, geçici görsel) | Avatars_16.png | 200 | 60 (House_Destroyed x0.75) | 20 odun, 30 taş | - | 6 çeşit x 30 |
-| Gold Mine (altın madeni) | GoldMine_Inactive / Active | 400 | 200 (GoldMine_Destroyed) | 40 odun, 20 taş | 2 (sadece köylü) | - |
-| Scarecrow (korkuluk) | Scarecrow.png (Deco 18) | 100 | - (yıkılınca kaybolur) | 4 odun, 2 taş, 1 balkabağı | - | - |
+| Bina | Görsel | Tam can | Yıkık hal canı | Maliyet (Default mod) | Ne işe yarar |
+|---|---|---|---|---|---|
+| Kale (**tek**) | Castle.png (renkli) | 2000 | 800 | 200 odun, 150 taş, 30 altın cevheri | Krallığın kalbi; düşerse oyun biter. Tüccarlar etrafında dolaşır. |
+| Ev 1 / 2 / 3 | House1-3.png (renkli) | 600 | 200 | 30 odun, 10 taş | 2 kişilik ev; **ocağı** kışın geceleri odun yakar ve ısıtır. |
+| Depo (yeni) | placeholder | 600 | 200 | 40 odun, 10 taş | 8 çeşit x 100 eşya. |
+| Kuyu (yeni) | placeholder | 300 | 100 | 5 odun, 15 taş | Kova: tarla sulama ve yangın söndürme. |
+| Tarla (yeni, 3x3, üstünden yürünür) | placeholder | 150 | - | 5 odun | Tahıl ya da Sebze (tarla başına seçilir). |
+| Fırın | placeholder | 200 | 60 | 20 odun, 30 taş | Tarifler aşağıda; çalışırken içi ve 1 hücre çevresi sıcak. |
+| Okul | Barracks.png (renkli) | 1000 | 400 | 80 odun, 40 taş | Bütün eğitimler (kendi deposundan ödenir). |
+| Kışla | Archery.png (renkli) | 1000 | 400 | 80 odun, 40 taş | Asker teçhizatı kuşanma / çıkarma (içeride 8 sn). |
+| Kilise | Monastery.png (renkli) | 1400 | 400 | 100 odun, 60 taş, 10 altın cevheri | Dinlenen her saat +3 can; rahip olma; Mucize. |
+| Okçu Kulesi | Tower.png (renkli) | 1200 | 600 | 60 odun, 50 taş | Tepede bir okçu: menzil x2, Okçuluk zamanla +5'e kadar, kule +100 can. |
+| Kamp Ateşi (yeni) | placeholder | 40 | - | 3 odun | 3 hücre ışık ve ısı; 4 saatte bir odun. |
+| Meşale Direği (yeni) | placeholder | 40 | - | 1 odun | 3 hücre ışık, 1 hücre ısı; 8 saatte bir odun. |
+| Çit (yeni) | placeholder | 60 | - | 2 odun | Herkesi durdurur (koyun ağılı). |
+| Kapı (yeni) | placeholder | 80 | - | 3 odun | Köylüler geçer, hayvanlar geçemez. Goblinler çiti ve kapıyı kırar. |
+| Köprü (yatay / dikey) | Bridge_All.png | 400 | 300 | 20 odun | Suyu yürünür kılar; köprüler uç uca eklenir. |
+| Altın Madeni | GoldMine_* | 400 | 200 | 40 odun, 20 taş | Köylüler içeride **altın cevheri** çıkarır. |
+| Kukla | Scarecrow.png | 10d10+45 | 1 | 4 odun, 2 taş, 1 balkabağı | Askerler boş vakitte vurur; devrilirse 1 saat sonra yeniden dikilir. |
 
-Bina canları stat tablosuyla **5'e bölündü** (bir vuruş = vuranın stat seviyesi kadar). **Create Default Map Assets**
-mevcut bina asset'lerini bir kez böler (patch 4); haritada kayıtlı binaların canı yeni tam canla sınırlanır.
-İnşaat görselleri tam canın içindeki eşiklerdir: Castle_Construction < 800; House_Construction x1.5 < 400 (okul,
-orduevi, kilise); House_Construction < 200 (evler); Tower_Construction < 600; köprü < 100 / 200 / 300;
-GoldMine_Destroyed < 200 (maden). Can eşiği geçince bitmiş görsel görünür ama inşaat tam cana kadar sürer.
-**Kendi deposu** olan binaların (okul, orduevi, kilise) eşyaları hazineye / kaynak çubuğuna sayılmaz: oradaki
-eğitimlerin bedeli bu depodan ödenir.
+- **Üç ayrı can**: inşaat (taslak → tam can), **tam hal** ve **yıkık hal**. Tam halin canı bitince bina yıkık görsele geçer,
+  yıkık halin canı da bitince kaybolur. Bina tamamen yok olana kadar **Onar** ile tamir edilebilir. Yıkılırken içerideki
+  karakterler dışarı çıkar ve canları düşer. **Kale tamamen yok olunca oyun biter** ("Krallık düştü").
+- **Yıpranma**: bitmiş binalar her gece 00:00'da biten günün havasına göre azami canlarının bir payını kaybeder (yağmurlu
+  gün %1, karlı gün %0,5, Beyaz Kış %3; İnşaatçı statı azaltır). Köylüler yerleşimdeki %85 altı binaları kendiliğinden onarır.
+- **Ateş**: ahşap binalar, ağaçlar, çalılar, otlar ve tarlalar yanabilir (Yaz kuraklığında kendiliğinden tutuşma, yayılma).
+  Yanan objeye köylülerle sağ tık → **Söndür** (kuyudan kova: çalı 1, ağaç 2, bina 3 kova).
+- **Binaya sağ tık menüsü**: **İnşa et / Onar**, **Gir** (kapasiteye ve kimin girebileceğine bakılır), **Köylü listesi**,
+  **Envanter**, **Ganimeti depola**, kulede **Kuleye çık / Kuleden in**, fırında **Fırında çalış** ve ürünü almak için **Ekmek al (3)** gibi satırlar,
+  madende **Kaz**, tarlada **Ekin: Tahıl / Sebze**, **Sür**, **Tohum ek**, **Sula**, **Hasat et**, ocakta / ateşte **Odun koy**,
+  Kışla'da **Kuşan: Okçu / Kılıç Askeri / Mızrak Askeri** ve **Teçhizatı çıkar**, yıkık binada **Enkazı hurdaya çevir**
+  (Madencilik 5), askerler seçiliyse **Saldır**. Menünün başında binanın kendi bilgileri yazar (ocaktaki odun, tarlanın
+  evresi...). Hiç karakter seçili değilken de binaya sağ tıklanabilir.
+- **Köylü listesi**: herkesin **Çık** ve **Kitap** düğmeleri. Okul: **Eğitim...**. Kışla: teçhizat seçimi (o silahın statı
+  0 olan kuşanamaz). Kilise: **Rahip Ol** (iki adımda onay: bütün iş ve silah statları kalıcı olarak 0 olur, Şifa 1'den
+  başlar) ve **Mucize** (Şifa 20 rahip, haftada bir: son 3 günde ölen birini kilisenin kapısında geri çağırır). Kule:
+  **İn**, **Sola dön / Sağa dön**.
+- **Altın madeni**: haritadaki madenler yıkık başlar; köylülerle **Onar** edilince çalışır. **Kaz**: köylüler (en fazla 2;
+  Maden Şefi ile 3) içeri girer, her biri **30 / H(Madencilik)** oyun dakikasında (seviye 1: ~41, 10: 30, 20: ~23 dk) bir
+  **altın cevheri** çıkarır; cevherler kapının önünde yığılır. Maden tükenebilir (menüde kalan cevher yazar).
+- **Fırın** (bir fırıncı başında çalışmadan çalışmaz; **Fırında çalış** ya da İşler'de Fırıncılık): **3 tahıl + 3 odun → 3
+  Ekmek**, **3 çiğ et + 3 odun → 3 Pişmiş Et**, **3 çiğ balık + 3 odun → 3 Pişmiş Balık**, **1 altın cevheri + 3 odun → 1
+  Altın** (para). Süre Fırıncılık'la kısalır; Ateş Bekçisi (Fırıncılık 5) döngü başına 2 odun yakar.
+- **Envanter / ganimet**: yerdeki yığına sağ tık → **Ganimeti taşı**: karakter eline alır ve bırakmaz. Binaya sağ tık →
+  **Ganimeti depola**. Karaktere sağ tık → **Ganimeti bırak**. **Envanter** penceresinde eşyalar ve yiyeceklerin tazeliği
+  ("4 gün taze" / "bozuk") görünür; seçili bir köylü **Çıkar** ile dışarı taşır. **Kendi deposu** olan binaların (Okul,
+  Kışla, Kilise) eşyaları hazineye sayılmaz; okul eğitimlerinin bedeli bu depodan ödenir.
+- **Askerler**: Kılıç Askeri (Warrior), Mızrak Askeri (Lancer), Okçu (Archer); rahip Monk görünümündedir. Askerler köylü
+  işlerini yapmaz; iş saatinde nöbet tutar, serbest saatte Kukla'ya vurur. Saldırı **d20 + isabet bonusu ≥ hedefin AC'si**
+  ile vurur (Çekirdek Kurallar); ıskalanan ok yere saplanır ve 3 oyun saati sonra kaybolur.
+- **Köprüler**: karaya veya suya konabilir; karşıya geçmek için köprüler birbirine (ve kıyıya) bitişik konmalıdır. Uç uca
+  bitişen köprülerin birleşen uçlarında kazıklar çizilmez, tek yol gibi görünür; köprüler üst üste konamaz. Karakterler
+  yürünemeyen bir hücreye (kıyıdan 5 hücreden uzak derin su) asla adım atmaz.
+- Değerler: genel kurallar `Assets/Data/World/GameplaySettings` (ve onun `World Rules` alanı), her bina
+  `Assets/Data/World/Buildings/*` (can, görseller ve eşikler, `Color Sprites` (5 renk), kapasite, kapı, envanter, **Build Cost**,
+  kule / fırın / köprü / maden kuralları, placeholder kimliği). Hepsi Play modunda da kalıcı.
+- Binalar, evreleri ve canları düzenlenmiş haritaya kaydedilir ve Geri al / Yinele ile geri alınır. Depolardaki eşyalar da
+  kaydedilir ama Geri al onları geri almaz.
 
-- **Üç ayrı can**: inşaat (şablon → tam can), **tam hal** ve **yıkık hal**. Tam halin canı bitince bina yıkık görsele geçer
-  ve yıkık halin kendi canı **yeniden yeşilden** başlar (can barı yeşil → sarı → kırmızı). Yıkık halin canı da bitince bina
-  kaybolur. **Bina tamamen yok olana kadar tamir edilebilir**: yıkık hal tamir edilip canı dolunca bina **1 canla** geri
-  gelir, tamir tam cana kadar devam eder. Yıkılırken içerideki karakterler hemen dışarı çıkar ve canları **1–25** arası
-  rastgele bir değere düşer (canı zaten 25 veya altındaysa mutlaka şimdikinden düşük bir değere; en az 1). **Kale tamamen yok olunca oyun biter** (Game Over; `Pause On Game Over`).
-- **Hasar ve bakım**: askerler binalara saldırabilir; bitmiş / yıkık her binanın canı **her oyun gününde 1 azalır**
-  (`Decay Per Day`, şablon ve şantiyeler hariç). Bir oyun günü **24 dakika** (`Day Length Minutes`). Hasarlı veya yıkık
-  binaya köylülerle sağ tık → **Repair**.
-- **%25 saydamlık**: karakter Barracks, Archery, Castle, Monastery, House1-3, Tower'ın (ve ağaç, çalı gibi objelerin)
-  arkasına geçince. Artık sprite'ın görünen pikselleri esas alınıyor (resmin saydam kenarı değil), bu yüzden bina karakter
-  hitbox'ın hemen arkasındayken saydamlaşır, çok uzaktayken değil. Değer `MovementSettings → Occluded Alpha` (0.75).
-- **Köprüler**: karaya veya suya, karakterlerin ulaşabildiği başka bir yapıyla çakışmayan her yere konabilir (developer
-  modda çakışabilir). Su üzerinde karakterler sadece köprülerin üstünden yürür: karşıya geçmek için köprüler birbirine
-  (ve kıyıya) bitişik konmalıdır, aradaki su boşluğu boşluk olarak kalır. Uç uca bitişen köprülerin birleşen uçlarında
-  kazıklar çizilmez, tek yol gibi görünür (köprü hücre hücre çizilir: `Tile Start / Middle / End`). Dik bir köprüye
-  yandan yatay bir köprü eklenince (veya tersi) eklenen köprünün ucu kazıksız çizilir ve diğer köprünün kenarının
-  üstüne kısa bir parça uzanır, aralarında boşluk kalmaz; köylüler yeni köprüyü dokunduğu bitmiş köprünün üstünde
-  durarak inşa eder. Serbest uçlarda (ve sadece yandan dokunulan uçlarda) **dik destek kütükleri her zaman** durur.
-  Birleşim parçası iki köprünün de altında çizilir, kütükler ve tahtalar üstte kalır. Köprüler hiçbir modda üst üste
-  konamaz (birbirine değerek birleşir). Köprüler yıkılabilir: köprüye sağ tık → **Destroy (break the bridge)** (köylüler
-  ve askerler; önce tam hal, sonra yıkık hal canı biter).
-- **Sudan düşmeme**: karakterler yürünemeyen bir hücreye (kıyıdan 5 hücreden uzak derin su) asla adım atmaz; köprünün
-  kenarından suya inmek yerine kenar boyunca kayar. Altındaki köprü yıkılırsa karakter oradan dışarı yürüyebilir. İnşa ve tamir eden köylüler suya girmez: köprünün ucundaki karada (veya
-  bitmiş bir köprüde) durur; kuru yer yoksa iş yapılmaz. Son inşaat aşaması geçilince üzerinden yürünür.
-- **Binaya sağ tık menüsü**: **Build / Repair**, **Cancel construction**, **Enter** (seçili karakterler kapıya yürüyüp içeri
-  girer, kapasiteye ve kimin girebileceğine bakılır), **Character list**, **Inventory**, **Stock loot**, kulede **Climb
-  tower** / **Come down from tower**, fırında **Collect Gold Coin**, madende **Mine** / **Destroy**, askerler seçiliyse
-  **Attack**. Hiç karakter seçili değilken de binaya sağ tıklanabilir (liste, envanter).
-- **Character list**: pencere daha uzun; her karakterin kendi düğmeleri var (**Bio** her yerde). Evler ve kale: **Exit**.
-  Okul / orduevi / kilise: **Exit**, **Training...** (eğitim penceresi, aşağıda). Orduevi: **sınıf değiştirme** (Warrior /
-  Lancer / Archer, geri dönmek için Villager; rahip hariç; o sınıfın silah statı 0 olan değiştiremez). Kilise: **Heal**
-  (**40 gold coin → 20 can**, karakter başına **günde bir kez**; coin hazineden — kale önce), **Pay indulgence** (10, gri
-  — ruh sağlığı yok), **Random skill +1** (1000), **Become priest** (rahip sadece kilisede açılır). Kule: **Come down**,
-  **Face left / right**.
-- **Okçu kulesi**: karakter seçiliyken kuleye sağ tık → **Climb tower** (kapasite 1). Karakter kulenin tepesinde durur,
-  sağa / sola bakabilir; inmek için kuleye veya karaktere sağ tık → **Come down from tower** (veya başka yere yürüt).
-  Üstünde okçu varken kule +100 can alır, okçunun menzili x2 olur, kulede kaldığı her dakika okçuluk +1 (en fazla +5,
-  inince kaybolur, tekrar çıkınca sıfırdan). **Fear of Heights** trait'li okçu kulede işe yaramaz (trait kuleye çıkınca
-  ortaya çıkar). Tümü kulenin asset'inde (`Tower` başlığı).
-- **Altın madeni**: haritadaki madenler **yıkık** (GoldMine_Destroyed) başlar; köylülerle **Repair** edilince çalışır.
-  **Mine**: köylüler (en fazla 2; Mine Chief ile 3) madene girer, her biri **125 − 5 × Madencilik** sn'de 1
-  Gold_Resource çıkarır (seviye 1: 120 sn, seviye 20: 25 sn; Madencilik 0 olan giremez); altınlar kapının önünde 10'luk
-  yığınlar olur. Maden 500 altından sonra tükenir. İçeride biri çalışırken GoldMine_Active görünür. **Attack**: köylüler
-  (kazmayla) ve askerler madene saldırıp kırabilir. Maden Build menüsünden de inşa edilebilir. Askerler madene giremez. Değerler madenin asset'inde
-  (`Gold mine` başlığı; `Spawnables/GoldMine*` asset'leri artık bina asset'i, GUID'leri aynı kaldı).
-- **Envanter / loot**: yerdeki bir yığına sağ tık → **Carry loot**: karakter yığının üstüne yürür, eline alır (odun / altın
-  pawn'ın taşıma animasyonuyla) ve başka yere yürütülse de bırakmaz. Bir binaya sağ tık → **Stock loot**: binaya götürüp
-  envanterine koyar (sadece bitmiş binalar). Karaktere sağ tık → **Drop loot** yere bırakır; başka bir iş emri de önce yükü
-  bırakır. Elinde aynı loot varken yerdeki yığına **Carry loot** denirse yığın eldekine eklenir (elde 2 + yerde 4 odun =
-  elde 6), yığın boyutuna kadar (odun 10; sığmayan yerde kalır). **Inventory** penceresinde eşyalar görünür; seçili bir karakter **Take out** ile dışarı taşıyabilir.
-  Yerdeki küçük loot'ların (odun, en küçük altın, gold coin, en küçük taş, en küçük mantar) içinden / üstünden geçilir;
-  item yığınları asset ne derse desin yolu kapatmaz.
-- **Gold coin**: haritada küçültüldü (`Visual Scale` 0.35, köylünün eline sığar) ve odun gibi 10'luk yığınlar halinde taşınır.
-- **Fırın**: **başında bir fırıncı çalışmadan çalışmaz** (fırına sağ tık → **Work the furnace**, ya da iş önceliğinde
-  Fırıncılık olan köylüler kendiliğinden). Tarifler (`Furnace` asset'i → `Furnace Recipes`): **1 altın + 3 odun → 1 gold
-  coin** (8 sn) ve **1 çiğ et + 1 odun → 1 pişmiş et** (6 sn, yemek). Süre Fırıncılık seviyesiyle kısalır; fırıncı
-  girdileri kendisi getirir, ürünü dışarı taşır. Çalışırken üstünden 3 hücre yükseğe Dust_01 dumanı çıkar. Ürünler
-  **Collect** ile de alınır. Görsel geçici: asset gelince `Furnace` asset'inin sprite'ı değiştirilecek.
-- **Askerler**: Warrior (kılıç, iki saldırı animasyonu sırayla), Lancer (mızrak, yöne göre saldırı sheet'i), Archer (ok,
-  menzil **10 hücre**), Monk (rahip). Pawn'larla aynı mantık: idle / run, saldırırken silah animasyonu.
-  **Köylü işlerini sadece köylüler yapar**: askerler ağaç kesemez, bina inşa / tamir edemez, taş / altın kıramaz, madene
-  giremez (madene **Attack** ise köylüler de yapabilir). Askerler sadece **çalıları kesebilir** (Cut) ve en küçük mantarları
-  toplayabilir (Carry loot); büyük mantarları kıramaz. Asker(ler) seçiliyken binaya sağ tık → **Attack**: bina yok olana veya oyuncu onları başka yere yürütene kadar
-  saldırırlar.
-- **Oklar**: daha küçük (`Arrow Scale` 0.55), uçarken arkasında hava izi (`Arrow Trail`) var. Okçular okçuluk statına göre
-  ıskalayabilir (stat 0'da %40, stat 20'de %5; `Miss Chance`); ıskalanan ok hedefin yanına düşer ve Arrow.png'deki **ucu
-  olmayan ok** olarak yere saplanır, **3 oyun saati** sonra kaybolur (`Stuck Arrow Game Hours`; 1 oyun saati = 1 dakika).
-  Hasarlar ve aralıklar `GameplaySettings → Combat`.
-- Değerler: genel kurallar `Assets/Data/World/GameplaySettings`, her bina `Assets/Data/World/Buildings/*` (tam / yıkık can,
-  inşaat / yıkık görselleri ve eşikleri, kapasite, kimin girebileceği, kapı, envanter, **Build Cost**, kule / kilise / orduevi /
-  fırın / köprü / maden kuralları), sınıf animasyonları `Assets/Data/Characters/*Animations_Blue`. Hepsi Play modunda da kalıcı.
-- Binalar, evreleri (şablon / inşaat / tam / yıkık) ve canları düzenlenmiş haritaya kaydedilir ve Undo / Redo ile geri
-  alınır. **Depolardaki eşyalar da kaydedilir ama Undo / Redo onları geri almaz** (envanter sistemi gelince bağlanacak).
-  Karakterler ayrı bir dosyaya kaydedilir (aşağıda "Karakterler" bölümü).
+## Köylüler
 
-## Karakterler: statlar, rutin, eğitim
+Tüm sayılar `Assets/Data/Characters/StatSettings` (statlar, XP, okul, kilometre taşları, başlangıç zarı) ve
+`CharacterSettings` (ruh hali, can, tokluk, yiyecekler, unvanlar, balonlar, Kışla, plan, rutin, koyunlar) içinde.
 
-Oyunda kral / prens yok: oyun **2 köylü + 1 savaşçı** sürgünle başlar (rastgele isimler; eski sahnelerdeki prens satırı
-da normal köylü olur). Tüm sayılar `Assets/Data/Characters/StatSettings` (XP, stat etkileri, kilometre taşları,
-eğitimler) ve `CharacterSettings` (avatarlar, başlangıç zarı, ihtiyaçlar, varsayılan plan, rutin, popup, işaretler,
-et, koyunlar) içinde; Inspector'dan değişir.
+**Statlar (19)** — İş: İnşaatçı, Odunculuk, Madencilik, Çiftçilik, Avcılık, Balıkçılık, Fırıncılık, Verimlilik. Savaş:
+Okçuluk, Kılıçla Dövüş, Mızrakla Dövüş. Beden: Savunma, Yürüme Hızı. Destek: Şifa (yalnızca rahip), Müzik Ustalığı
+(yalnızca Ozan). Doğuştan (okulda gelişmez): Can, Açlık, Ruh Hali Tavanı, Ruh Hali Etkeni.
+- **Zar dili**: karakterlerin, yaratıkların ve objelerin değerleri bir kez atılır ve saklanır; yalnızca stat seviyesi
+  değişince yeniden atılır. Şans zarları (isabet, kritik, kurtulma, olaylar) her seferinde atılır.
+- **Başlangıç zarı** (bütün yeni köylüler: başlangıç, göçmen, köle, katılan): her iş / savaş statı %25 ihtimalle 0 (o işi
+  hiç yapamaz), yoksa 1d5; yatkın olduğu statlar (d20: 9–15 bir, 16–19 iki, 20 üç) +1d4; doğuştan statlar d100 tablosuyla
+  (%55 1–4 … %3 17–20); boy x(1 ± %10).
+- **XP**: L → L+1 için **500 × (L + 3) × 1.15^(L−1)** (birler basamağı yuvarlanır). Hız eğrisi **H(s) = 0.7 + 0.03 × s**
+  (stat 10 = x1). Kaynaklar `StatSettings → XP sources` (inşa puanı, cevher, sulama, hasat, balık, fırın, taşıma, alınan
+  darbe, yürüme, şifa, müzik...). XP çarpanı = (1 + kalıcı) × geçici (okul, yatkınlık, dev kemik, unvan... en az x0.5,
+  en çok x3).
+- **Kilometre taşları** (5 / 10 / 15 / 20): her statın dört yeteneği (Stat Tablosu bölüm 5); köylü kitabında statın
+  üzerine gelince açıklaması görünür.
+- **Okul** (Barracks.png): stat seçilir, köylü içeride eğitilir, bu sürede çalışmaz. Bir stat için 3 eğitim (yatkın statta
+  4), süreleri 5 / 10 / 15 / 15 gün; her biri kalıcı +0.20 XP çarpanı ve sonraki seviyenin XP'sinin yarısını verir. Bedel
+  (altın + odun / taş / ürün) her kademede iki katına çıkar ve okulun **kendi deposundan** ödenir. Durdurulan eğitim
+  ilerlemesini korur; developer modda **Bitir (Dev)**.
+- **Ruh hali**: birikmiş değer (Ruh Hali Tavanı'na kadar), saatlik akışlar (uyanıklık, uyku, serbest zaman, sevdiği iş,
+  açlık...) Ruh Hali Etkeni ile çarpılır; sürekli etkiler en fazla ±15. Çok düşük ruh hali emirlerin bir kısmını reddettirir
+  ve işi yavaşlatır.
+- **Can**: kendiliğinden yenilenmez. Kilisede dinlenen saatte +3, Gece Kandili ışığında uyurken +2; rahipler iyileştirir.
+  Tokluk 0'da saatte azami canın %3'ü gider.
+- **Tokluk ve yiyecek**: tokluk 50'nin altına inince boş bir anda depodan ya da yerden yer. Yiyecekler (tokluk / taze gün):
+  Ekmek 50 / 8, Pişmiş Et 65 / 5, Çiğ Et 20 / 3, Çiğ Balık 14 / 2, Pişmiş Balık 45 / 4, Sebze ve Meyve 25 / 6. Çiğ yemek ruh
+  halini düşürür; bozuk yemeği yalnızca Demir Mide yer (yarı tokluk).
+- **Hava barı** (kitapta): **Üşüme** (Kış ve Beyaz Kış; 50'de titreme, 85'te donma ve can kaybı), **Bunaltı** (Yaz),
+  **Islaklık / kırağı**. Ev ocağı, kamp ateşi, meşale direği, fırın ve **Ateş Taşı** (kışın bir köylü elinde meşaleyle
+  çevresini ısıtır) üşümeyi düşürür.
+- **Heybe**: her köylü 2 yuva taşır (parşömen, nektar, kova, tohum, kemik...). Kitaptan **Ver**, **Oku**, **İç**, **Yere koy**.
+- **Unvanlar**: başarılarla kazanılır, biri adın yanında takılır (**Tak / Çıkar**), liste hep kalır.
+- **Günlük**: köylünün kendi sesiyle kısa cümleler (sayı yok). **Konuşma balonları**: simgeler ve eşyalar (sessiz).
+- **Kitap**: köylüye sağ tık → **Kitabı aç** (ya da Köylüler listesinde çift tık): statlar, XP barları, kilometre taşları,
+  ihtiyaç barları, heybe, unvanlar, günlük; developer modda +/- ve XP düğmeleri. Kitap oyunu durdurur.
+- **Gün Planı**: her köylü için 24 kare **İş / Serbest / Uyku** fırçasıyla boyanır; **Kopyala / Yapıştır**, **Herkese
+  varsayılan plan** (06–18 iş, 18–22 serbest, 22–06 uyku). **İşler**: iş türü başına öncelik 1–5 (stat 0 olan iş kapalı).
+- **Rutin**: iş saatinde köylüler önceliklerine göre inşa / onarım, işaretli ağaç / taş / bitki, maden, av, balık,
+  tarla, fırın, taşıma (taslak malzemesi, okul deposu, ocak odunu, yerdeki ganimet) yapar; rahipler yaralıları iyileştirir;
+  askerler nöbet tutar. Serbest zamanda kale çevresinde dolaşma ve sohbet, askerler Kukla'ya vurur. Uyku evde (askerler Kışla'da,
+  rahipler kilisede de uyur; yer yoksa kalede, o da yoksa yerde). Donan bir köylü emir yoksa en yakın ısı kaynağına gider.
+- **Asker olmak**: Kışla'da **Kuşan** (8 sn); **Teçhizatı çıkar** ile köylüye döner. Rahip olmak geri alınamaz.
+- **Koyunlar**: sürüler halinde dolaşır, otlar, kaçar; kuzular doğar (İlkbahar x2, Beyaz Kış'ta yok). Sağ tık → **Avla**,
+  **Av için işaretle**, **Şuraya sür...** (Çoban: Avcılık 10, en fazla 6 koyun). Ölen koyun çiğ et düşürür. Koyunların bazıları Gift taşır.
 
-**Statlar (16)** — İş: İnşa, Ağaç kesme, Madencilik, Tarım (toplayıcılık), Avcılık, Balıkçılık (henüz yok), Fırıncılık,
-Verimlilik. Savaş: Okçuluk, Kılıç, Mızrak, Savunma, Can. Destek: Şifa. Yaşam: Yürüme hızı, Açlık.
-- **Başlangıç zarı**: her iş / savaş statı ayrı ayrı: %10 → 0 (o işi hiç yapamaz, eğitilemez), yoksa 1, 2 veya 3 (eşit
-  şans); bir karakterde en fazla 3 stat 0. Yaşam statları 1–3 (asla 0). Şifa herkeste 0; **rahipler** Şifa 1 ile başlar,
-  iş statları ve Okçuluk / Kılıç / Mızrak 0'a düşer (Savunma ve Can kalır). Askerin kendi silah statı en az 1'dir.
-- **XP**: stat, kendi işini yaptıkça XP kazanır; seviye L → L+1 için **200 + 100 × (L−1)** XP (1→2: 200 … 19→20: 2000).
-  Kaynaklar: inşa vuruşu 2 (+20 bina bitince), balta 2 (+10 ağaç devrilince), kazma 2 (madende altın başına 5), tarım
-  vuruşu 2 (+5 hasat), av vuruşu 3 (+10 av), fırın turu 10, taşınan eşya başına 1 (Verimlilik), ok 2 (+2 isabet), kılıç /
-  mızrak vuruşu 2, Savunma: alınan 5 hasar başına 1 (korkuluğa 4 vuruşta 1), Can: kaybedilen / kazanılan 5 can başına 1,
-  Şifa: iyileştirilen can başına 1, Yürüme: 10 hücrede 1, Açlık: yemek başına 5.
-- **Popup**: her XP'de kafanın üstünde yazı + yukarı ok (Icon_07), 3 sn durur, 2 sn'de kaybolur. Seviye atlama ve
-  kilometre taşları da popup + günlüğe yazılır.
-- **Seviye etkileri** (`StatEffects`): vuruş hasarı = stat seviyesi (bina yapımı dahil), inşa hızı / kritik, binanın
-  günlük çürümesi, madende altın süresi (125 − 5L sn), ekstra kaynak şansları, avın kaçma mesafesi, fırın hızı / odun
-  tasarrufu, malzeme tasarrufu, taşıma kapasitesi, okçu isabeti / hızı / menzili, yakın dövüş hızı, dost ateşi, mızrak
-  bloğu, savunma hasar azaltma, azami can, şifa alanı, yürüme hızı, açlık hızı.
-- **Kilometre taşları** (5 / 10 / 15 / 20): her stat için 4 özel yetenek (`Milestones`; Bio → Stats'ta kareler, üzerine
-  gelince açıklama). Tarım, Balıkçılık ve Mucize (Şifa 20) şimdilik kapalı. Örnekler: Okçuluk 5 dost ateşini kapatır,
-  Savunma 5 günün ilk darbesi −%25 (15: −%50 + geri itme), Can 5 Second Wind (oyunda bir kez), Can 10 her sabah %5
-  iyileşme, Can 20 Immortal Will (5 günde bir), Şifa 10 alan şifası + kütüklerin %100 yeniden büyümesi, Yürüme 20
-  Pathfinder (diğerleri onu takip eder), Açlık 5 binalarda daha az acıkma, 10 Iron Stomach (çiğ eti %25 yer), 20 Fine Dine
-  (tokken yenen her yemek +5 azami can, en fazla 200), Fırıncılık 20 Master's Meal (günde en fazla 3; yiyen rastgele bir
-  statta seviye bonusu alır ve o statı bir gün 2 kat hızlı öğrenir). Kanama: oyun saatinde 10 can, 5 saat (toplam 50).
-- **Ruh hali** bir stat değil, durumdur (eğlence ve uyku artırır, iş azaltır).
+## Dünya: zaman, hava, ısı, ateş, tarım
 
-**Pencereler** (alt çubuk: **Characters**, **Schedule**, **Work**, **Build**):
-- **Characters**: avatarlı liste (Avatars_01 savaşçı, 02 mızraklı, 03 okçu, 04 rahip, 05 köylü), ne yaptığı ve can
-  barı. Tık = seç ve kamerayı ona getir, **çift tık** = **Bio**. Karaktere sağ tık → **Bio**, **Resume routine**.
-- **Bio**: başlık + sekmeler: **Stats** (ihtiyaç barları, stat seviyeleri, XP barları, eğitim çarpanı, kilometre taşları;
-  developer modda +/- ve XP düğmeleri) ve **Journal** (seviyeler, kilometre taşları, eğitimler, yaralanmalar ...).
-  Yeni sekme eklemek için `IBioTab` arayüzünü uygulayan bir sınıf yazmak yeter (otomatik bulunur).
-- **Schedule**: RimWorld gibi her karakter için 24 kare: **Work / Recreation / Sleep** fırçasıyla boyanır; kopyala /
-  yapıştır (Copy / Paste), **Everybody: default plan** (06–18 iş, 18–22 eğlence, 22–06 uyku).
-- **Work**: RimWorld gibi iş türü başına öncelik 1–5 (sol tık bir sonraki değer, sağ tık bir önceki; boş = yapmaz). Stat 0 olan veya
-  mesleğine uymayan iş kapalıdır (şifa sadece rahip).
+Sayılar `Assets/Data/World/WorldRules` içinde.
+- **Takvim**: yıl 70 gün: Sonbahar 20, Kış 15, İlkbahar 20 (ya da onun yerine **Beyaz Kış**: ilk yıl hiç, iki yıl üst üste
+  asla, %10), Yaz 15. Hafta 7 gün; "günde bir" haklar 06:00'da yenilenir.
+- **Hava**: her gün 05:00'te d20: Sonbahar yağmuru %25, Kış karı %30, İlkbahar yağmuru %60, Beyaz Kış fırtınası %70; Yaz'da
+  sezon başında 0–2 kısa yağmur. Yağmur yürüyüşü ve dışarıdaki işi yavaşlatır, ruh halini düşürür; art arda yağmur
+  yorgunluğu birikir.
+- **Isı kaynakları**: ev ocağı (kışın gece başına 2 odun, Beyaz Kış'ta 4; taşıyıcılar doldurur), Kamp Ateşi, Meşale Direği,
+  çalışan Fırın, yanan ağaç / bina, Ateş Taşı.
+- **Yaz yangınları**: kuraklık sayacı yağmursuz her gün +1; 11:00–17:00 arası köylülerin 30 hücre çevresindeki yanıcı
+  objeler için d20 ≥ 23 − kuraklık (en az 17) → tüter, 1 saat içinde söndürülmezse alev alır ve yayılır.
+- **Bozulma**: yiyecekler her gece tazelik kaybeder (Sonbahar / İlkbahar 1 gün, Kış 0.5, Yaz 1.25, Beyaz Kış 0.25).
+- **Tarım**: başlangıçta tohum yok. Yabani sebze (balkabağı, kırmızı mantar) toplanınca %20 ihtimalle 1 tohum; tüccarlar
+  tohum satar; Hasat Takvimi (Çiftçilik 5) hasatta %10 tohumu geri verir. Tarla: sür → tohum ek (Kış'ta olmaz) → Çiftçilik
+  10'un altındaki ekiciyse 48 saatte bir sula (Yaz'da 24) → olgunlaşınca hasat (~10 ürün). Büyüme 48 saat × ekicinin
+  çarpanı × mevsim (Sonbahar x1, Kış x0, İlkbahar x1.5, Yaz x1.1). Meyve çalıları (Çalı 1 ve 3) ve yabani sebzeler
+  toplanınca 3 günde yeniden büyür.
+- **Beyaz Kış**: her gün her ağaç d20'de 1–2 atarsa canının yarısını kaybeder; dışarıda gece çok tehlikelidir.
+- **Gece Kandili**: her mevsim açan, sökülemeyen çiçek; gece 4 hücre ışık (gece cezası yok, Gece Ağırlığı ve üşüme yarı,
+  uyuyana +2 can). Özünü yalnızca Toprak Besleyici (Çiftçilik 10) toplar (**Çiçek Topla**); içilen nektar 3 gün etki eder.
+- Ayrıca: kıyıda su sıçramaları, ayak izleri, kar / yağmur görselleri, beden dili ve renk tonları (en fazla %30).
 
-**Rutin** (`CharacterBrain`): karakterler plana ve önceliklere göre kendi başına yaşar.
-- **İş saatleri**: köylüler öncelik sırasıyla: inşa / tamir (yerleşimdeki %85 altı binalar), **işaretli** ağaç / taş /
-  bitki (ağaç, taş ve bitkiler **sadece işaretlenince** kesilir: objeye sağ tık → **Mark for chopping / mining /
-  harvesting**; işaret ikonları Tool_02 / 04 / 03), altın madeni, işaretli koyun avı, fırın, taşıma (şablonlara malzeme,
-  eğitim deposu talepleri, yerdeki loot'u depoya). Rahipler yaralıları iyileştirir. **Askerler** (savaşçı, mızraklı, okçu)
-  boş bir **korkulukta** (Scarecrow, Build menüsünde) antrenman yapar, boş korkuluk yoksa devriye gezer.
-- **Eğlence**: kale / kilise çevresinde dolaşma ve sohbet; askerler kalenin çevresinde **devriye** (düşman algılama
-  kancası hazır, düşman henüz yok).
-- **Uyku**: evinde (köylüler evde, askerler orduevinde, rahipler kilisede, yer yoksa kalede), hiçbiri yoksa yerde.
-  Uyurken can yenilenir.
-- **Açlık**: tokluk 50'nin altına düşünce önce depolardan, sonra yerdeki yığınlardan yer. Balkabağı +40, mantar +15,
-  pişmiş et +50 (çiğ et sadece Iron Stomach ile). Tokluk 0'da can kaybı (en az 1 kalır).
-- **Emirler**: iş emri bitince rutin geri gelir; düz yürüme emri karakteri **Resume routine** veya uyku saatine kadar
-  orada tutar. Emirle binaya giren karakter orada kalır.
-- **Koyunlar**: haritada sürüler halinde dolaşır, otlar, avcı yaklaşınca kaçar; kuzular doğar. Koyuna sağ tık → **Hunt**,
-  **Mark for hunting**, **Herd to...** (Avcılık 5 Shepherd: sürüyü tıklanan yere götürür). Ölen koyun **çiğ et** düşürür; et fırında pişer.
-- **Hastane**: canı %25'in altına düşen (ör. orduevi eğitiminde) kiliseye gider: **40 coin → 20 can**, günde bir kez.
-  Coin yoksa, bugün iyileştiyse veya hâlâ %25 altındaysa rutine döner.
+## Goblinler
 
-**Eğitim** (okul = iş statları, orduevi = savaş statları, kilise = rahipler için Şifa; yürüme hızı ve açlık eğitilmez):
-binaya sağ tık → karakter listesi → **Training...** → stat seç → **Start** (yarım kalanda **Resume**), **Stop (progress is
-kept)**, **Close**. Karakter binanın içinde olmalı; developer modda **Finish (Dev)**.
-- Bedel binanın **kendi deposundan** ödenir: **2 + 2L coin** ve malzeme başına **5 + 5L** (İnşa: odun + taş, Ağaç kesme:
-  odun, Madencilik: taş, Tarım: çalı dalı + mantar, Avcılık: çiğ et, Fırıncılık: altın, Verimlilik: taş + odun, Okçuluk /
-  Mızrak: odun, Kılıç: altın, Savunma: taş, Can: balkabağı, Şifa: mantar). Eksik malzeme için **Request materials**:
-  taşıyıcılar depoya getirir. Developer modda bedava.
-- Süre: seviye 1→2 için 2 oyun saatinden 19→20 için **168 saate** (bir hafta) kadar (`Training Hours`). İş ve eğlence
-  saatlerinde içeride çalışır, uyku saatinde çıkar; acıkınca çıkıp yer ve geri döner. Yarıda kalan eğitim ilerlemesini ve
-  ödenen bedeli korur; tekrar girip pencereden başlatınca kaldığı yerden devam eder.
-- Sonuç: **eğitim XP vermez, seviye atlatmaz**; o seviyenin XP'sini **1 + 0.1 × L** ile çarpar (seviye 1'de x1.1,
-  2'de x1.2 …) — bir sonraki seviyeye kadar.
-- **Orduevi**: eğitimin her oyun saatinde %20 şansla **hedef seviye kadar** can kaybı (1→2: 2, 2→3: 3; ölmez). %25 can
-  altında başlanamaz; eğitimde %25'in altına düşen çıkıp kiliseye gider.
+Sayılar `Assets/Data/Goblins/GoblinSettings` içinde. Goblinler normal (yumruklu, placeholder), meşaleli, dinamitli ve
+TNT'li (eski paketin sheet'leri); seviye 1d20 + Zamanın Ağırlığı.
+- **Gezgin gruplar** 3 günde bir (Kış 5, İlkbahar 2) en yakın oyuncu biriminin 40–70 hücre ötesinde doğar; köyü görünce
+  **baskına** döner. Beyaz Kış'ta grup çıkmaz.
+- **Kamplar**: Kamp / Oba / Büyük Oba (ev sayısına göre); goblin evi ve gözcü kulesi kırılıp yağmalanır. **Son Yargı** ve
+  **Kızıl Gölün Anası** dünyada birer kez.
+- **Gifts of the Gods**: 32 Gift (goblin ve koyun taşıyıcıları); kendini göstermez, yalnızca etkisi görünür. Bir Gift kendi
+  parşömeninden ya da o Gift'i taşıyan on goblin öldürülünce öğrenilir.
+- **Goblin Kartı**: görünen bir goblin (ya da son bir saatte düştüğü yer) sol tıkla açılır, oyun durur. Yazılar **Gruk**
+  dilindedir; Gruk parşömenleri (10, 11, 12) okundukça katman katman çözülür. Sayılar ve rozetler hep okunur.
+- **Yarı Dönüşmüşler**: efendileri ölünce krallığa katılır (Dönüşüm Yarası ile).
 
-**Kayıt**: karakterler (statlar, XP, plan, öncelikler, günlük, eğitimler, ihtiyaçlar), koyunlar, işaretler ve saat
-düzenlenmiş harita dosyasının yanına (`<persistentDataPath>/Saves/OriginalMap_edited_characters.json`) 30 sn'de bir ve
-çıkışta kaydedilir (harita
-orijinal harita dosyasından yüklendiğinde; ayarlardan yeni üretilen, kaydedilmeyen haritada karakterler de kaydedilmez).
-Developer Tools → Characters → **Reset characters** yeni oyun gibi başlatır.
+## Parşömenler ve Arşiv
+
+- 73 parşömen (`Lore/ScrollDatabase.Data.cs`, belgeden üretildi): ağaç / taş / damarda %0,5, dev kafatasında %50, sağlam
+  harabe binasında %20, goblin evinde %15, şefin evinde %50... Her parşömen bir dünyada bir kez çıkar. Bulan köylü heybesine
+  koyar; kitaptan **Oku** ile okuma ekranı açılır (oyun durur), etkiler okununca uygulanır.
+- **Arşiv** (sağ üst): okunan parşömenler (yeniden okunur, etkisiz), Gift'ler, karşılaşılan goblinler, Evren Bilgisi,
+  yaratıklar, işaretlenen yerler ve tüccarlarla itibar.
+
+## Tüccarlar ve ekonomi
+
+- Para **Altın**dır (fırında altın cevherinden). **Gezgin Tüccar** 2d4+3 günde bir sabah gelir, yük hayvanıyla bir gün
+  Kale'nin çevresinde dolaşır; üzerine sol tık = **dükkân** (alım, satım, pazarlık: 1d20 + bonus, sabrı tükenirse küser).
+- **İtibar** 0–100 (başlangıç 50) fiyatları değiştirir; tam değer yalnızca Arşiv'de.
+- **Paralı askerler** tüccarla gelir (3 günlük ücret peşin); **Yoldaki Emanet** (kervan ya da önemli kişiyi korumak);
+  **Kızıl Tüccar** zincirli köle kafilesiyle gelir (satın alınan köle **Azat Et** ile özgür olur; kölelerin isyanı).
+
+## Özel karakterler ve keşif yerleri
+
+Sayılar `Assets/Data/Special/SpecialSettings` (ve olay takvimi `WorldRules → Event calendar`). Özel varlıkların ve yerlerin
+**kitabı** sol tıkla açılır (oyun durur); bazıları için yanında bir köylü olmalıdır.
+- **Ozan** (Authority belgesinden eklenen tek karakter): krallık 8 kişiye ulaşınca, bir goblin baskını püskürtülünce ve ruh
+  hali üç gün %60'ın üstünde kalınca katılır. Çaldıkça ölmez ve 5 hücre çevresini sakinleştirir; nefesi biter, sessizken
+  dinlenir (kitapta **Çal / Sus**).
+- **Gülümseyen Şövalye**: düelloya çağırır (kitapta "Düello: köylü", "Reddet", "Pes et"); düellolar izlenir, kırılan
+  silahlar yerde kalır.
+- **En Eski Masal**: 21. günden sonra bir sabah d20 = 20 ile dünyanın en uzak yerinde belirir; her ölümle güçlenir.
+- **Tanrının Merhameti**: Sessizlik, Körlük, Sağırlık (her biri %10 ihtimalle, dünyanın en uzak çeyreğinde).
+- **Başıboş Savaşçılar** (kamplarına yiyecekle davet edilir), **Göç** (aşağıda), **Kadim Dev Beyaz Koyun**, **Koyunun
+  Yakarışı** (kış geceleri).
+- **Keşif yerleri**: Gümüş Söğütlü Pınar, Mor Taçlı Ova, Yaşayanların Tepesi, Mühürlü Küpler Vadisi, İlk Ölümün
+  Çığlığı (ortasında İlk Sessizlik parşömeni), Ormanın Kavalcısı; ayrıca harabeler (yıkık binalar ve yağmalanan **Harabe** yerleri),
+  dev kafatasları, dev kemik yığınları, Gece Kandili tarhları ve Gruk Sözlüğü.
+
+## Placeholder kareleri
+
+Projede görseli olmayan her şey, üstünde **adı her zaman yazan** renkli bir karedir. Kimlik, ad, renk, boyut ve not
+`Assets/Data/Visuals/PlaceholderCatalog` asset'indedir. Gerçek görsel geldiğinde o satırın `Sprite`'ı (ve istenirse
+animasyon kareleri) atanır: kare ve etiket kaybolur, davranış aynı kalır. Eksik satırlar **Create Default Map Assets** ile
+eklenir; Inspector'daki değişiklikler korunur.
+
+**Yaratıklar ve karakterler** (21)
+
+| Etiket | Renk | Boyut (hücre) | Kimlik | Ne için |
+|---|---|---|---|---|
+| Goblin | `#4C8A3C` | 0,7 × 0,9 | `goblin` | Normal (yumruklu) goblin: yürüme, yumruk, bekleme, ölüm. |
+| Yavru Goblin | `#6FAE5A` | 0,45 × 0,55 | `goblin_baby` | Normal goblin x0.55. |
+| Oba Başı | `#3E6E2F` | 0,8 × 1,05 | `goblin_camp_chief` | Normal goblin x1.15. |
+| Büyük Şef | `#2F5A24` | 0,9 × 1,15 | `goblin_great_chief` | Normal goblin x1.25. |
+| Son Yargı | `#5E5A2E` | 1 × 1,3 | `last_judgement` | Normal goblin x1.4, elinde parşömen. |
+| Kızıl Gölün Anası | `#8E2A22` | 1 × 1,25 | `mother_red_lake` | Normal goblin, Doyum ile büyür (x2.5'e kadar). |
+| Ananın Çocuğu | `#B3412F` | 0,7 × 0,9 | `mother_child` | Normal türden Ananın Çocuğu (kızıl ton). |
+| Yük Hayvanı | `#A08050` | 1,1 × 1 | `pack_animal` | Uzun bacaklı, hörgüçlü, uzun boyunlu yük hayvanı. |
+| Körlük | `#F7F7F5` | 0,7 × 1 | `mercy_blindness` | Tanrının Merhameti: saf beyaz, kollar açık. |
+| Sağırlık | `#D9DDE1` | 0,7 × 1 | `mercy_deafness` | Tanrının Merhameti: saf beyaz, kollar açık. |
+| Sessizlik | `#EEF0F2` | 0,7 × 1 | `mercy_silence` | Tanrının Merhameti: saf beyaz, kollar açık. |
+| En Eski Masal | `#FAFAFA` | 0,7 × 1 | `oldest_tale` | Saf beyaz Savaşçı. |
+| Gezgin Tüccar | `#B08A3E` | 0,7 × 1 | `merchant` | Köylü, hardal-toprak tonu; yanında yük hayvanı. |
+| Kızıl Tüccar | `#7D1F1F` | 0,7 × 1 | `red_merchant` | Köylü, koyu kızıl; zincirli kafile. |
+| Köle | `#B9B4AA` | 0,65 × 0,95 | `convoy_slave` | Kafiledeki soluk köylüler. |
+| Yolcu | `#9C8F7A` | 0,7 × 1 | `escort_traveller` | Yoldaki Emanet: kervan ya da önemli kişi. |
+| Paralı Asker | `#6E7178` | 0,7 × 1 | `mercenary` | Asker, gri-çelik tonu. |
+| Yarı Dönüşmüş | `#7FA36B` | 0,7 × 1 | `half_transformed` | Köylü, yeşilimsi deri; çalışırken alet, saldırırken kılıç. |
+| Zincir Muhafızı | `#6E7378` | 0,75 × 1,05 | `chain_guard` | Son Yargı'nın deli mızraklı muhafızı (soluk demir). |
+| Gülümseyen Şövalye | `#8A7F72` | 0,75 × 1,05 | `smiling_knight` | Asker, soluk gri-pas tonu; sırtında kırık silahlar. |
+| Başıboş Savaşçı | `#A0896B` | 0,7 × 1 | `stray_warrior` | Asker, soluk kahverengi ton (kampta). |
+
+**Elde taşınanlar** (4)
+
+| Etiket | Renk | Boyut (hücre) | Kimlik | Ne için |
+|---|---|---|---|---|
+| Olta | `#8B5A2B` | 0,12 × 0,6 | `fishing_rod` | Olta ve balık tutma animasyonu. |
+| Küçük Arp | `#D4AF37` | 0,3 × 0,35 | `small_harp` | Ozan'ın küçük arpı ve çalma animasyonu. |
+| Meşale | `#E07A2A` | 0,12 × 0,45 | `hand_torch` | Ateş Taşıyıcının elindeki meşale. |
+| Su Kovası | `#4A90D9` | 0,22 × 0,26 | `hand_bucket` | Köylünün elindeki kova. |
+
+**Eşyalar** (22)
+
+| Etiket | Renk | Boyut (hücre) | Kimlik | Ne için |
+|---|---|---|---|---|
+| Ekmek | `#D9A05B` | 0,45 × 0,3 | `item_bread` | Standart öğün. |
+| Pişmiş Et | `#A0522D` | 0,45 × 0,35 | `item_cooked_meat` | Fırında pişmiş et. |
+| Ocak Ustası Eti | `#D98C3A` | 0,45 × 0,35 | `item_hearth_meat` | Pişmiş et + sıcak ton. |
+| Çiğ Balık | `#7FA7C9` | 0,5 × 0,25 | `item_raw_fish` | Tutulan balık. |
+| Pişmiş Balık | `#C98A5A` | 0,5 × 0,25 | `item_cooked_fish` | Fırında pişmiş balık. |
+| Sebze | `#7BB661` | 0,4 × 0,4 | `item_vegetable` | Tarla ve yabani sebze ürünü. |
+| Meyve | `#E0703A` | 0,35 × 0,35 | `item_fruit` | Meyve çalısı ürünü. |
+| Tahıl | `#E8C95A` | 0,4 × 0,45 | `item_grain` | Tahıl ekini (fırında ekmek olur). |
+| Tohum | `#9C7A3C` | 0,3 × 0,25 | `item_seed` | Tarla tohumu. |
+| Yün | `#EDE6D6` | 0,4 × 0,3 | `item_wool` | Tüccar malı. |
+| Su Kovası | `#4A90D9` | 0,3 × 0,35 | `item_water_bucket` | Sulama ve yangın söndürme. |
+| Kafatası | `#E6DFC8` | 0,4 × 0,35 | `item_skull` | Taşınabilir kafatası (kırılır, Can XP). |
+| Altın | `#FFD700` | 0,3 × 0,3 | `item_gold_coin` | Altın para (para birimi). |
+| Yıpranmamış Parşömen | `#F3E9D2` | 0,35 × 0,45 | `item_scroll_unworn` | Kağıt 1: yıpranmamış. |
+| Yazılı Parşömen | `#E3D3A8` | 0,35 × 0,45 | `item_scroll_written` | Kağıt 2: yazılı. |
+| Çok Eski Parşömen | `#BFA77A` | 0,35 × 0,45 | `item_scroll_old` | Kağıt 3: çok eski. |
+| Çalışma Nektarı | `#E2A33B` | 0,25 × 0,3 | `item_nectar_work` | Gece Kandili özü. |
+| Adım Nektarı | `#7BC67E` | 0,25 × 0,3 | `item_nectar_step` | Gece Kandili özü. |
+| Savunma Nektarı | `#8FB3D9` | 0,25 × 0,3 | `item_nectar_defense` | Gece Kandili özü. |
+| Saldırı Nektarı | `#D9534F` | 0,25 × 0,3 | `item_nectar_attack` | Gece Kandili özü. |
+| Bilgi Nektarı | `#9B7FD1` | 0,25 × 0,3 | `item_nectar_knowledge` | Gece Kandili özü. |
+
+**Binalar** (9)
+
+| Etiket | Renk | Boyut (hücre) | Kimlik | Ne için |
+|---|---|---|---|---|
+| Kuyu | `#4F6D8C` | 1 × 1 | `bld_well` | Su: yangın söndürme ve sulama. |
+| Tarla | `#8B6B3E` | 3 × 3 | `bld_field` | Büyüme evreleri: sürülmüş, filiz, olgun, kurumuş, karlı. |
+| Depo | `#8D6E4C` | 2 × 1,6 | `bld_storage` | Erzak ve malzeme deposu. |
+| Çit | `#A0784A` | 1 × 0,7 | `bld_fence` | Herkesi durdurur; koyun ağılı. |
+| Kapı | `#C49A5A` | 1 × 0,8 | `bld_gate` | Köylüler geçer, hayvanlar geçemez. |
+| Kamp Ateşi | `#C8602A` | 0,9 × 0,5 | `bld_campfire` | 3 hücre ışık ve ısı. |
+| Meşale Direği | `#6B4A2A` | 0,25 × 1,4 | `bld_torch_pole` | 3 hücre ışık, 1 hücre ısı. |
+| Fırın | `#B5651D` | 2 × 1,8 | `bld_bakery` | Ekmek, pişmiş et ve balık, altın eritme; içi ısı kaynağı. |
+| Ağ | `#7A8A9A` | 0,9 × 0,5 | `bld_net` | Ağ ve Kanca (Balıkçılık 20). |
+
+**Doğa, yerler ve nesneler** (27)
+
+| Etiket | Renk | Boyut (hücre) | Kimlik | Ne için |
+|---|---|---|---|---|
+| Çadır | `#8B7355` | 1,6 × 1,2 | `stray_tent` | Başıboş savaşçıların çadırı. |
+| Goblin Evi | `#5A4A3A` | 2 × 1,6 | `goblin_house` | Çamur ve kemikten ev (yedek: Goblin_House.png koyu kemik tonu). |
+| Gözcü Kulesi | `#5A4A3A` | 1,2 × 2,6 | `goblin_tower` | Ağaç gövdesi gözcü kulesi, tepesinde küçük ateş. |
+| Yanık Halka | `#2E2A26` | 3 × 0,3 | `burnt_ring` | Yok edilen obanın kalıntısı. |
+| Kızıl Göl | `#7A1E1E` | 6 × 1 | `red_lake` | Bataklığın ortasında kan rengi su. |
+| Yankı | `#6A6A7A` | 1 × 1 | `scream_echo` | İlk Ölümün Çığlığı işareti. |
+| Gece Kandili | `#E2A33B` | 0,35 × 0,5 | `lantern_work` | Çiçek 1 (Çalışma özü rengi); gece parlar. |
+| Gece Kandili | `#7BC67E` | 0,35 × 0,5 | `lantern_step` | Çiçek 2 (Adım özü rengi); gece parlar. |
+| Gece Kandili | `#8FB3D9` | 0,35 × 0,5 | `lantern_defense` | Çiçek 3 (Savunma özü rengi); gece parlar. |
+| Gece Kandili | `#D9534F` | 0,35 × 0,5 | `lantern_attack` | Çiçek 4 (Saldırı özü rengi); gece parlar. |
+| Gece Kandili | `#9B7FD1` | 0,35 × 0,5 | `lantern_knowledge` | Çiçek 5 (Bilgi özü rengi); gece parlar. |
+| Meyve | `#E0703A` | 0,25 × 0,25 | `fruit_on_bush` | Olgun meyve çalısının meyveleri. |
+| Dev Kafatası | `#E6DFC8` | 3 × 2,6 | `giant_skull` | 8-10 köylü boyunda kafatası (taşınamaz). |
+| Mühürlü Küp | `#4A3A2A` | 0,7 × 0,9 | `sealed_jar` | Ağzı katranlı koyu toprak küp. |
+| Gümüş Söğütlü Pınar | `#C7CED6` | 3 × 3 | `silver_willow_spring` | Keşif bölgesi. |
+| Yaşayanların Tepesi | `#5E7A4A` | 6 × 4 | `hill_of_the_living` | Sarmaşıklı, nefes alan tepe. |
+| Tahıl Ekini | `#6FA35A` | 2,6 × 0,9 | `crop_grain` | Tarladaki tahıl: filiz, büyüyen, olgun (altın), kurumuş, karlı. |
+| Sebze Ekini | `#4F8F3A` | 2,6 × 0,7 | `crop_vegetable` | Tarladaki sebze: filiz, büyüyen, olgun, kurumuş, karlı. |
+| Dev Kemik Yığını | `#E3DCC6` | 2,4 × 1,2 | `giant_bone_pile` | Taşınamaz; yerinde kırılır. |
+| Kırık Silah | `#7A776E` | 0,15 × 0,7 | `broken_weapon` | Düello yerinde toprağa eğik saplanmış kırık silah. |
+| Mezar Toprağı | `#4E3B2C` | 0,8 × 0,25 | `grave_soil` | Kırılan küpten dökülen toprak. |
+| Harabe | `#9A968E` | 2 × 1,8 | `ruin_building` | Terk edilmiş krallığın yıkık binası (yedek: bina asset'i soluk gri). |
+
+**Konuşma balonu simgeleri** (21)
+
+| Etiket | Renk | Boyut (hücre) | Kimlik | Ne için |
+|---|---|---|---|---|
+| Kitap | `#8B5A2B` | 0,22 × 0,22 | `sym_book` | Balon simgesi. |
+| Ampul | `#FFE066` | 0,22 × 0,22 | `sym_bulb` | Balon simgesi. |
+| Yukarı Ok | `#6FCF6F` | 0,22 × 0,22 | `sym_up_arrow` | Balon simgesi. |
+| Yıldız | `#FFD700` | 0,22 × 0,22 | `sym_star` | Balon simgesi. |
+| Kalem | `#3A3A3A` | 0,22 × 0,22 | `sym_pen` | Balon simgesi. |
+| Gülen Yüz | `#FFD24D` | 0,22 × 0,22 | `sym_smile` | Balon simgesi. |
+| Kara Bulut | `#4A4A5A` | 0,22 × 0,22 | `sym_dark_cloud` | Balon simgesi. |
+| Tik | `#3FAF4F` | 0,22 × 0,22 | `sym_check` | Balon simgesi. |
+| Zzz | `#7F8FBF` | 0,22 × 0,22 | `sym_zzz` | Balon simgesi. |
+| Kar Tanesi | `#BFE3FF` | 0,22 × 0,22 | `sym_snowflake` | Balon simgesi. |
+| Güneş | `#FFB300` | 0,22 × 0,22 | `sym_sun` | Balon simgesi. |
+| Yağmur Damlası | `#4A90D9` | 0,22 × 0,22 | `sym_raindrop` | Balon simgesi. |
+| Ünlem | `#E53935` | 0,22 × 0,22 | `sym_exclamation` | Balon simgesi. |
+| Kalp | `#E0436B` | 0,22 × 0,22 | `sym_heart` | Balon simgesi. |
+| Kırık Kalp | `#9E2F4A` | 0,22 × 0,22 | `sym_broken_heart` | Balon simgesi. |
+| Çapraz Kılıçlar | `#9E9E9E` | 0,22 × 0,22 | `sym_crossed_swords` | Balon simgesi. |
+| Nota | `#6A5ACD` | 0,22 × 0,22 | `sym_note` | Balon simgesi. |
+| Altın Para | `#FFD700` | 0,22 × 0,22 | `sym_coin` | Balon simgesi. |
+| Kızgın Yüz | `#D84315` | 0,22 × 0,22 | `sym_angry` | Balon simgesi. |
+| Soru İşareti | `#5C6BC0` | 0,22 × 0,22 | `sym_question` | Balon simgesi. |
+| Çarpı | `#7C8463` | 0,22 × 0,22 | `sym_cross` | Balon simgesi (bozuk yemek). |
+
+## Belgelerden ayrıldığım yerler ve kararlar
+
+Belgelerdeki sayılar esas alındı; oyunun gerçek ölçeğiyle çakışan yerlerde aşağıdakileri değiştirdim. Hepsi Inspector'dan
+belgedeki değere çevrilebilir.
+- **Kadim Dev Beyaz Koyun**: görsel boyu x6 (belge x20; harita ölçeğinde x20 ekranı kaplıyor).
+- **Bina canları**: mevcut binaların canları (Kale 2000 ...) inşaat ve vuruş ölçeğiyle uyumlu kalsın diye korundu; Kukla
+  belgedeki 10d10+45'i kullanır. Yeni placeholder binaların canları aynı ölçekte seçildi.
+- **Fırın tarifleri** toplu yapılır (3 tahıl + 3 odun → 3 ekmek gibi); döngü başına 3 odun (Ateş Bekçisi 2) kuralı böyle
+  karşılanır. Altın eritme: 1 cevher + 3 odun → 1 Altın.
+- **Gülümseyen Şövalye** düellocunun silahıyla dövüşür ve ölmez: ölümcül darbede pes eder (düello kazanılmış sayılır).
+  Başka biri araya girerse düello bozulur ve gider.
+- **Sağırlık**: oyuncunun saldırı emri, alanda 3 darbe biriktirince tükenir. Emri olmayan birim her dalgada d6 atar: 1–3
+  rastgele yürür, 4–5 iki saniye takılır, 6 Sağırlık'a saldırır.
+- **Göç** (belgede sayı yoktu, benim kuralım): 2d6+4 günde bir bakılır; evde boş yatak varsa, köyün ruh hali ortalaması
+  tavanların %50'sinin üstündeyse, Beyaz Kış ve goblin baskını yoksa 1d2 göçmen gelir.
+- **Harabeler**: yıkık olanlar gerçek bina (onarılınca krallığın olur; onarım bedeli normal onarımdır, %50 uygulanmadı);
+  sağlam olanlar bina değil, bir kez yağmalanan **Harabe** yeridir (%20 parşömen).
+- **Meyve çalıları**: Çalı 1 ve Çalı 3. Balkabağı ve kırmızı mantar yabani sebzedir.
+- **Başıboş savaşçılar** katılınca asker sayılır (askerlerin açlık kuralı onlara da uygulanır).
+- **Mühürlü Küpler** ve **Yaşayanların Tepesi** kitabı açılan, vurulabilen nesnelerdir (küp kırılınca 16+ ile parşömen,
+  değilse mezar toprağı; tepeye vurulunca herkes 5 sn sersemler).
+- **Tek tohum**: "Tohum" hem tahıl hem sebze tarlasına ekilir (tarla başına seçilir).
+- **Kışla** (Archery.png) eğitim vermez: teçhizat kuşanma yeridir; bütün eğitimler Okul'dadır.
+- **Pazar yeri yok**: tüccarlar Kale'nin çevresinde dolaşır. **Ahır yok**: koyunlar Çit + Kapı ağıllarında tutulur.
+- Rakip krallıklar ve sesler sonraya bırakıldı.
 
 ## Haritayı ayarlamak
 
@@ -308,10 +539,14 @@ Neredeyse her şey Inspector'dan değiştirilebilir:
 
 | Nerede | Ne var |
 |---|---|
-| `Assets/Data/World/MapGenerationSettings` | Boyut (1800x800), seed, kara oranı (%40), kıyı şekli, göller (sayı, boyut, gölden çıkan nehir sayısı), nehirler (kaynak sayısı, kollar, genişlik / daralma adımları, kıvrımlar), göletler, biyom yerleşimi, biyomlar arası objeler (altın madeni, kafatası + kemik, sudaki taşlar), başlangıç alanı |
-| `Assets/Data/World/Biomes/*` | Her biyomun zemin tile'ları, hareket hızı (bataklık x0.25), haritadaki payı ve bölge sayısı, referans haritada nasıl yerleşeceği (`Reference Placement`), komşu kuralları (çölün etrafında kar yok), içindeki su, spawn kuralları |
-| `Assets/Data/World/Spawnables/*` | Her objenin sprite'ları, kapladığı hücreler, **canı** (ağaç, taş, çalı, mantar, balkabağı, kemik, sudaki taş... hepsine vurulabilir), verdiği kaynak, ağacın kütüğü |
-| `Assets/Data/World/MovementSettings` | Su kuralları (karadan itibaren ilk **5 su hücresinde** x0.5, ötesi için tekne — ileride craft edilecek), etkileşim yarıçapı, saydamlık |
+| `Assets/Data/World/MapGenerationSettings` | Boyut (1800x800), seed, kara oranı (%40), kıyı şekli, göller, nehirler, göletler, biyom yerleşimi, biyomlar arası objeler (altın madeni, kafatası + kemik, sudaki taşlar), başlangıç alanı |
+| `Assets/Data/World/Biomes/*` | Her biyomun zemin tile'ları, hareket hızı (bataklık x0.25), haritadaki payı ve bölge sayısı, referans haritada nasıl yerleşeceği (`Reference Placement`), komşu kuralları, içindeki su, spawn kuralları |
+| `Assets/Data/World/Spawnables/*` | Her objenin sprite'ları (ya da placeholder kimliği), kapladığı hücreler, **can zarı**, verdiği kaynak, yanıcılık, ağacın kütüğü, yiyeceklerin tokluğu ve tazeliği |
+| `Assets/Data/World/MovementSettings` | Su kuralları (karadan itibaren ilk **5 su hücresinde** x0.5), etkileşim yarıçapı, saydamlık |
+| `Assets/Data/World/WorldRules` | Takvim, gün evreleri, hava, üşüme / bunaltı, ısı kaynakları, yangın, bozulma, tarım, yıpranma, Beyaz Kış, olay takvimi, göç |
+| `Assets/Data/Goblins/GoblinSettings` | Goblin türleri, seviye, davranış, gruplar, kamplar, Son Yargı, Ana, kart |
+| `Assets/Data/Special/SpecialSettings` | Gülümseyen Şövalye, Tanrının Merhameti, başıboş savaşçılar, dev koyun, keşif yerleri, yeni dünyanın yer sayıları |
+| `Assets/Data/Visuals/PlaceholderCatalog`, `EffectLibrary` | Placeholder kareleri; efekt sheet'leri |
 
 Her spawn kuralının **Placement** bölümünde: yoğunluk (1000 hücre başına) veya sabit sayı, **toplam min-max sınırı**
 (`Limit Count` / `Count Limit`), **hiç çıkmama ihtimali** (`Absent Chance`), haritadan haritaya miktar farkı
@@ -321,8 +556,8 @@ tüm haritada 150-300 adet, 1-4'lük kümeler.
 Notlar:
 - Bataklık ağaçları şimdilik mevcut ağaçlarla yoğun şekilde dolduruluyor; bataklık ağacı asset'i gelince `Swamp` biyomundaki
   "Swamp Trees" kuralının varyantları değiştirilecek.
-- Kemiklerin yanında çıkan kafatası kuralı, kafatası asset'i gelene kadar kapalı. Eski "Skull" objesi aslında bir
-  tabela/korkuluk (`Signpost`) — haritada doğmuyor, sadece developer araçlarıyla konabiliyor (ileride craft edilecek).
+- Kemiklerin yanında çıkan kafatası kuralı kapalı; taşınabilir Kafatası ve dev kafatasları dünyanın yerleriyle gelir. Eski
+  "Skull" objesi aslında bir tabela (`Signpost`, "Kafatası Tabelası") — haritada doğmuyor, sadece developer araçlarıyla konabiliyor.
 
 Ayar değişiklikleri orijinal haritayı değiştirmez: yeni ayarları haritada görmek için **Bake Original Map** gerekir.
 
@@ -334,25 +569,23 @@ Ayar değişiklikleri orijinal haritayı değiştirmez: yeni ayarları haritada 
 ## Kontroller
 
 - **WASD / ok tuşları**: kamera, **Shift**: hızlı, **fare tekerleği**: zoom (imlece doğru), **orta tuş sürükle**: kaydır
-- **Sol tık / sürükle**: seç, **Shift**: seçime ekle, **sağ tık**: yürüt (objeye sağ tık: eylem menüsü) — ayrıntılar yukarıda. Birimler engellerin ve nehir kıyılarının
-  etrafından yol bulur; seçili birimin izlediği yol ve hedefi (RimWorld tarzı) gösterilir. Trait'ler hızı değiştirir.
-- **B**: Build menüsü (inşa), **Esc / sağ tık**: yerleştirmeyi iptal
-- **F1**: Developer / Default mod (editörde ve development build'de)
-- Developer modda **F2**: Developer Tools paneli (developer modda her şey anında olur, objeler iç içe geçebilir; fare
-  panelin üzerindeyken harita zoom olmaz). Panel F2 ile kapatılınca seçili sekmenin işlevi durur, tekrar açılınca geri
-  gelir. Fare başka bir panelin / düğmenin (Build düğmesi, kaynak çubuğu...) üzerindeyken araçlar haritaya bir şey yapmaz:
-  - **Select**: seçim Default moddaki gibi; **Delete** seçilenleri siler, sağ tık menüsünde Destroy / Move (Developer Mode).
-  - **Hit** (vur), **Destroy** (tık veya **basılı tutup sürükle** = fırça ile sil), **Place** (liste **alfabetik**; seçilen
-    objenin yarı saydam kopyası fareyi izler; tık veya **basılı tutup sürükle** = fırça ile boya, iç içe konabilir). Loot'lar
-    (odun, altın, coin...) iç içe binmez, **yığınlanır**: aynı hücredeki aynı yığına eklenir (yığın boyutuna kadar), yığın
-    doluysa yanındaki boş hücreye konur. Bir fırça darbesi tek geri alma adımıdır.
-  - **Characters**: meslek seç (Villager, Warrior, Lancer, Archer, Priest), haritaya tıkla = o meslekte yeni karakter
-    (prefab `StartingPartySpawner`'dan, statları zarla). **Reset characters** (onaylı): kayıtlı karakterleri siler, yeni
-    oyun gibi 3 sürgün + koyun sürüleri doğar.
-  - **Move**: objeye tık (üst üste olanlarda en üstteki / en son eklenen) veya **sürükleyerek kutu içine al**, sonra yeni
-    yerine tıkla (grup düzeni korunur).
+- **Sol tık / sürükle**: seç, **Shift**: seçime ekle, **sağ tık**: yürüt (objeye sağ tık: eylem menüsü; düşmana sağ tık:
+  saldır). Birimler hedefe düz yürür, engellerin kenarından kayar; seçili birimin hedefi gösterilir.
+- **Sol tık** goblin / tüccar / özel varlık / keşif yeri: Goblin Kartı / dükkân / kitap.
+- **1 / 2 / 3**: hız x1 / x2 / x10, **Boşluk**: duraklat / devam (okuma ekranı açıkken Boşluk ekranı kapatır).
+- **B**: İnşa menüsü, **Esc / sağ tık**: yerleştirmeyi iptal, **Esc**: açık pencereyi kapat.
+- **F1**: Geliştirici / Default mod (editörde ve development build'de).
+- Geliştirici modunda **F2**: Geliştirici Araçları paneli (geliştirici modunda inşa bedava, objeler iç içe geçebilir; fare
+  panelin üzerindeyken harita zoom olmaz). Fare bir panelin / düğmenin üzerindeyken araçlar haritaya bir şey yapmaz:
+  - **Seç**: seçim Default moddaki gibi; **Del** seçilenleri siler, sağ tık menüsünde Yok et / Taşı (Geliştirici).
+  - **Vur**, **Yok et** (tık veya **basılı tutup sürükle** = fırça ile sil), **Yerleştir** (liste alfabetik; seçilen objenin
+    yarı saydam kopyası fareyi izler; tık veya sürükle = fırça ile boya). Ganimetler iç içe binmez, **yığınlanır**. Bir fırça
+    darbesi tek geri alma adımıdır.
+  - **Köylüler**: meslek seç (Köylü, Kılıç Askeri, Mızrak Askeri, Okçu, Rahip), haritaya tıkla = o meslekte yeni
+    karakter (statları zarla).
+  - **Taşı**: objeye tık veya **sürükleyerek kutu içine al**, sonra yeni yerine tıkla (grup düzeni korunur).
   - Kısayollar: **Ctrl + sol tık** vur, **Ctrl + sağ tık** yok et, **sağ tık / Esc** aracı bırak.
-- Paneldeki **Undo / Redo / Reset map to original** için yukarıdaki "Orijinal harita ve düzenlenmiş harita" bölümüne bakın.
+  - **Geri al / Yinele / Haritayı orijinale döndür / Kayıt klasörünü aç / Yeni oyun başlat** (yukarıda).
 
 `Assets/Tiny Swords Old/Deco` görselleri gerçek adlarıyla: Mushroom_Red_Small/Medium/Big, Rock, Rock_old1/2,
 Bush_Green_Small/Medium/Big, Grass_Green_Small/Big, Pumpkin_Small/Big, Bone1/2, Signpost1/2, Scarecrow
@@ -364,32 +597,44 @@ Bush_Green_Small/Medium/Big, Grass_Green_Small/Big, Pumpkin_Small/Big, Bone1/2, 
   Referans harita: `ReferenceTerrainPass → LakePass → DrainagePass → RiverPass → BiomeLayoutPass → WetlandPass → LandBalancePass`
   (procedural modda ilk adım `LandmassPass`). `Reference/AzgaarMapParser` .map dosyasını okur.
   Yeni bir adım eklemek için `MapGenerationPass`'ten türetip pipeline'a ekleyin. `ObjectPlacementPlanner` objelerin yerini seçer.
-- `World/Persistence`: `MapSnapshot` (donmuş harita verisi), `MapChangeHistory` (değişiklikleri kaydeder, undo / redo,
+- `World/Persistence`: `MapSnapshot` (donmuş harita verisi), `MapChangeHistory` (değişiklikleri kaydeder, geri al / yinele,
   düzenlenmiş haritayı yükler), `EditedMapFile` (JSON dosyası). Objeleri değiştiren her sistem (`WorldObject` /
-  `ResourceNode` olayları üzerinden) otomatik kaydedilir; yeni bir sistemin ayrıca bir şey yapması gerekmez.
-- `World/Data`: ScriptableObject'ler (`MapGenerationSettings`, `OriginalMapAsset`, `BiomeDefinition`, `SpawnableDefinition`, `GroundTileSet`) ve spawn kuralları.
-- `World/Runtime`: `MapGenerator` (her şeyi çalıştırır), `TilemapPainter`, `MapObjectSpawner`, `MapPreviewTexture`.
-- `World/Buildings`: `Building` (ResourceNode'dan türer: şablon / inşaat / tam / yıkık evreleri, tamir, hasar, çürüme,
-  içeridekiler, kule, envanter, fırın, maden), `BridgeRules` (köprülerin uç uca birleşmesi), `BuildingInventory`,
-  `GameClock` (gün sayacı), `SmokeEmitter`. Bina verisi `World/Data/BuildingDefinition`,
-  genel kurallar `World/Data/GameplaySettings`.
-- `World/Objects`: `WorldObject → ResourceNode → TreeResource / StumpObject / GoldMineResource / Building`, `DecorationObject`. Kesilen ağaç kütük bırakır; kütük kaldırılmadan oraya bina konamaz (`MapData.CanPlaceStructure`).
-- `Map`: `MapData` (hücre → arazi / biyom / obje, yürünebilirlik, hız, kar kuralı), `MapSorting` (çizim sırası).
-- `Characters`: `Villager` (kimlik, rol, statlar, ihtiyaçlar, trait'ler, günlük, plan, öncelikler, eğitim), `StatBlock`
-  (seviye + XP), `StatSettings` / `CharacterSettings` (tüm sayılar), `StatEffects` (stat → oyun etkisi), `Milestones`,
-  `CombatRules` (vuruş, savunma, durum etkileri), `WorkRewards`, `CharacterBrain` (rutin yapay zekâ), `WorkGivers`
-  (iş bulma, yerleşim, ev), `TrainingService`, `Designations` (işaretleme), `CharacterSave`, `FloatingText`,
-  `TraitDefinition`, `StartingPartySpawner` (sürgün edilen 3 kişi + `StatRoller`).
-- `Animals`: `Sheep` (koyun: otlar, kaçar, avlanır, et düşürür), `SheepHerds` (sürüler, kuzular).
-- `Core`: `GameModeManager` (Developer / Default mod). `Interaction`: developer mod fare etkileşimi.
-- `World/Navigation`: `GridPathfinder` (A*, hücre hızlarına göre). `Units`: hareket, seçim, yol göstergesi, `LootCarrier`
-  (eldeki loot), `Units/Jobs` (`HitObjectJob`, `BuildJob`, `AttackJob` + `Arrow`, `EnterBuildingJob`, `CarryLootJob`,
-  `StockLootJob`, `WithdrawJob`, `Approach` + `WorkSpots`, rutin işleri `RoutineJobs`: yemek, uyku, eğlence, devriye,
-  hastane, rahip şifası, fırın, taşıma, sürü), `Combat` (`ICombatTarget`, `HitInfo`), `StatusEffects` (sersemleme,
-  kanama, zırh kırma). `Interaction`: eylem menüsü, `BuildMenuController`, `BuildingWindows`, `CharacterWindows`
-  (karakter listesi, Bio + sekmeler, Schedule, Work, Training). `Camera`: RTS kamera. `Editor`: menüler, varsayılan asset kurucu, MapGenerator Inspector'ı.
+  `ResourceNode` olayları üzerinden) otomatik kaydedilir.
+- `World/Data`: ScriptableObject'ler (`MapGenerationSettings`, `OriginalMapAsset`, `BiomeDefinition`, `SpawnableDefinition`,
+  `BuildingDefinition`, `GroundTileSet`, `GameplaySettings`) ve spawn kuralları.
+- `World/Runtime`: `MapGenerator`, `TilemapPainter`, `MapObjectSpawner`, `MapPreviewTexture`.
+- `World/Buildings`: `Building` (taslak / inşaat / tam / yıkık evreleri, tamir, hasar, içeridekiler, kule, envanter, fırın,
+  maden, renk), `BridgeRules`, `BuildingInventory`, `GameClock`, `SmokeEmitter`; `Features`: binaya takılan davranışlar
+  (`Hearth` ocak, `FieldPlot` tarla, `FencePiece` çit / kapı, `FuelFire` kamp ateşi / meşale direği / fırın ateşi).
+- `World/Objects`: `WorldObject → ResourceNode → TreeResource / StumpObject / GoldMineResource / Building`, `DecorationObject`.
+- `World/Climate`, `World/Weather`, `World/Fire`, `World/Nature`, `World/Features`: ısı, hava (`WeatherSystem`), yangın
+  (`FireSystem`), bozulma (`Spoilage`), toplanabilirler (`Gatherable`), kemikler (`Bones`), Gece Kandili (`NightLantern`),
+  Beyaz Kış (`WhiteWinterEffects`), dünyanın adlı yerleri (`WorldFeatures`).
+- `Core`: `GameModeManager` (Developer / Default mod), `Dice` / `DiceSpec`, `GameCalendar`, `TimeControl` (hız, duraklatma),
+  `WorldRules`, `Tr` (Türkçe adlar).
+- `Game`: `GameSystems` (bütün sistemleri başlatır), `GameSession` (renk, dünya seed'i, sayaçlar), `PlayerColor`,
+  `EventCalendar`, `WorldFeatureGenerator` (yeni dünyanın yerleri).
+- `Characters`: `Villager` (+ `Combat`, `Feedback`, `Life`, `Progress` parçaları), `StatBlock`, `StatSettings`,
+  `CharacterSettings`, `StatEffects`, `Milestones`, `CombatRules` (d20 + isabet ≥ AC, kritik, kurtulma zarları), `Mood`,
+  `Titles`, `Graveyard`, `JournalLines`, `WorkRewards`, `CharacterBrain` (rutin), `WorkGivers`, `TrainingService` (okul),
+  `Designations`, `CharacterSave`, `StartingPartySpawner` (+ `StatRoller`), `DevNumbers`.
+- `Goblins`: `Goblin` (+ `Movement`), `GoblinBrain`, `GoblinDirector`, `GoblinCamps`, `Bosses`, `Gifts` / `GiftEffects` /
+  `SheepGifts`, `GrukCipher`, `GoblinConversions`, `Explosions`, `GoblinNoGo`, `GoblinSettings`.
+- `Lore`: `ScrollDatabase` (+ `.Data`), `LoreDatabase.Data`, `Archive`, `ScrollDrops` (+ `ScrollObject`), `ScrollEffects`.
+- `Economy`: `Merchants`, `Reputation`, `Mercenaries`, `RoadsideTrust`, `RedMerchant`.
+- `Special`: `Ozan`, `SpecialBeing`, `SmilingKnight`, `OldestTale`, `MercyBeings`, `StrayWarriors`, `Migration`,
+  `SpecialSheep`, `Zones`, `BookSubjects`, `SpecialSettings`.
+- `Visuals`: `PlaceholderCatalog` / `PlaceholderVisual`, `Effects`, `LightingOverlay`, `FogOfWar`, `WeatherVisuals`,
+  `Footprints`, `TintController`, `BodyLanguage`, `SpeechBubbles`, `HandItem`, `ShoreLife`, `ScreenShake`, `WorldText`.
+- `Animals`: `Sheep`, `SheepHerds`. `Map`: `MapData`, `MapSorting`. `World/Navigation`: `GridPathfinder` (A*).
+- `Units`: hareket, seçim, yol göstergesi, `LootCarrier`, `NpcFigure`, `StatusEffects`, `Combat`, `Units/Jobs` (vuruş,
+  inşa, saldırı + ok, binaya girme, taşıma, rutin işleri, `WorldJobs`: sulama, söndürme, odun koyma, kuşanma, balık...).
+- `Interaction`: eylem menüsü (`ObjectCommandController`), `BuildMenuController`, `BuildingWindows`, `CharacterWindows`
+  (liste, kitap, Gün Planı, İşler, Okul), `Hud`, `NewGameFlow`, `BookSetup`, `SpecialBookWindow`, `GoblinCardWindow`,
+  `LoreWindows` (okuma ekranı, Arşiv), `ShopWindow`, `PaperUi`, `DevInteractionController`. `Camera`: RTS kamera.
+  `Editor`: menüler, varsayılan asset kurucu (`DefaultMapAssetsBuilder` + `.Kon15`), MapGenerator Inspector'ı.
 
-Kodlar ve yorumlar İngilizce yazılır.
+Kodlar ve yorumlar İngilizce, oyundaki yazılar Türkçe yazılır.
 
 ## Çalışma düzeni
 

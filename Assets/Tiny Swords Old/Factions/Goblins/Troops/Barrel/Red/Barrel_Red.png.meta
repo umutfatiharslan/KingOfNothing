@@ -99,7 +99,7 @@ TextureImporter:
     heightScale: 0.25
     normalMapFilter: 0
     flipGreenChannel: 0
-  isReadable: 0
+  isReadable: 1
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
@@ -121,7 +121,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -188,573 +188,793 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Barrel_Red_0
+      name: Barrel_Red_0_0
       rect:
         serializedVersion: 2
-        x: 38
-        y: 668
-        width: 52
-        height: 72
+        x: 0
+        y: 640
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 97412bb9b5039dee0800000000000000
-      internalID: -1235903452724194183
+      spriteID: 61f7aefa81bb4584d960572dc223ce27
+      internalID: -2117927397
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Barrel_Red_1
+      name: Barrel_Red_0_1
       rect:
         serializedVersion: 2
-        x: 34
-        y: 540
-        width: 60
-        height: 64
+        x: 128
+        y: 640
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 08d374f770101bb90800000000000000
-      internalID: -7227994795241161344
+      spriteID: 02b766b06728be74aaa3a8fb9ca44dcd
+      internalID: -370090963
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Barrel_Red_2
+      name: Barrel_Red_0_2
       rect:
         serializedVersion: 2
-        x: 170
-        y: 536
-        width: 44
-        height: 86
+        x: 256
+        y: 640
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: b20cf0949484922a0800000000000000
-      internalID: -6761793885924507605
+      spriteID: cd89b5f8cd59e55459fd6bcb601f99b1
+      internalID: -926996505
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Barrel_Red_3
+      name: Barrel_Red_0_3
       rect:
         serializedVersion: 2
-        x: 294
-        y: 536
-        width: 52
-        height: 95
+        x: 384
+        y: 640
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 9b4c28fb7a867aa70800000000000000
-      internalID: 8838147863419733177
+      spriteID: 0937c2c6204570d46b65361cd2117c37
+      internalID: -415775295
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Barrel_Red_4
+      name: Barrel_Red_0_4
       rect:
         serializedVersion: 2
-        x: 420
-        y: 537
-        width: 56
-        height: 69
+        x: 512
+        y: 640
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: cad0b2f8583f9c900800000000000000
-      internalID: 705362571618356652
+      spriteID: 3411d664c64796b4fb6ff3dbcbea3048
+      internalID: 206301644
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Barrel_Red_5
+      name: Barrel_Red_0_5
       rect:
         serializedVersion: 2
-        x: 550
-        y: 537
-        width: 52
-        height: 82
+        x: 640
+        y: 640
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 8d4c89d2616b157b0800000000000000
-      internalID: -5237204685284653864
+      spriteID: 3cc4832be7ea81c4091d0b7643faee07
+      internalID: -1495261723
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Barrel_Red_6
+      name: Barrel_Red_1_0
       rect:
         serializedVersion: 2
-        x: 678
-        y: 537
-        width: 52
-        height: 85
+        x: 0
+        y: 512
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: b198c81d527e5f4f0800000000000000
-      internalID: -795475609545570021
+      spriteID: 9926a087ca738eb419d7db92d2ed4a6f
+      internalID: -543605287
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Barrel_Red_7
+      name: Barrel_Red_1_1
       rect:
         serializedVersion: 2
-        x: 38
-        y: 409
-        width: 52
-        height: 85
+        x: 128
+        y: 512
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 32e4a3304e86b2420800000000000000
-      internalID: 2606292137879948835
+      spriteID: 8ec3f49e7486fba4e89b87abb8f2171e
+      internalID: -75425822
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Barrel_Red_8
+      name: Barrel_Red_1_2
       rect:
         serializedVersion: 2
-        x: 36
-        y: 281
-        width: 56
-        height: 69
+        x: 256
+        y: 512
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 1bb56814132118d20800000000000000
-      internalID: 3278922006464453553
+      spriteID: 2f23fac12abcd8547a34967e473f490d
+      internalID: 562789719
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Barrel_Red_9
+      name: Barrel_Red_1_3
       rect:
         serializedVersion: 2
-        x: 166
-        y: 294
-        width: 52
-        height: 77
+        x: 384
+        y: 512
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: a06daeae4a781a9e0800000000000000
-      internalID: -1611858049236281846
+      spriteID: 218b8d5c40aa59e458c41aee699514c1
+      internalID: -829420447
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Barrel_Red_10
+      name: Barrel_Red_1_4
       rect:
         serializedVersion: 2
-        x: 173
-        y: 280
-        width: 35
-        height: 16
+        x: 512
+        y: 512
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 42819fb6b5765c040800000000000000
-      internalID: 4667250231190558756
+      spriteID: 9ad5722051e007145aa89becb4d460fa
+      internalID: -1224095830
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Barrel_Red_11
+      name: Barrel_Red_1_5
       rect:
         serializedVersion: 2
-        x: 298
-        y: 280
-        width: 44
-        height: 97
+        x: 640
+        y: 512
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: de340907c25f43330800000000000000
-      internalID: 3689843565939147757
+      spriteID: c52d49c4fca748b438e800c24f8cc5dd
+      internalID: -1271851072
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Barrel_Red_12
+      name: Barrel_Red_2_0
       rect:
         serializedVersion: 2
-        x: 418
-        y: 284
-        width: 60
-        height: 64
+        x: 0
+        y: 384
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 5c212fc93fdc295f0800000000000000
-      internalID: -751311741623594299
+      spriteID: d0dc4f84e404abe4d9ea039509875ce6
+      internalID: 922951806
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Barrel_Red_13
+      name: Barrel_Red_2_1
       rect:
         serializedVersion: 2
-        x: 552
-        y: 284
-        width: 47
-        height: 78
+        x: 128
+        y: 384
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 7e1a0aa9497a811c0800000000000000
-      internalID: -4532688768257187353
+      spriteID: 1f7a83a624e98e54582930ebb89714d7
+      internalID: 1033956853
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Barrel_Red_14
+      name: Barrel_Red_2_2
       rect:
         serializedVersion: 2
-        x: 678
-        y: 284
-        width: 52
-        height: 72
+        x: 256
+        y: 384
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 7728ae9dac1728fc0800000000000000
-      internalID: -3494105244832726409
+      spriteID: 77b1f01b103a0c24ea4eae5d43395e7a
+      internalID: -968653944
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Barrel_Red_15
+      name: Barrel_Red_2_3
       rect:
         serializedVersion: 2
-        x: 36
-        y: 153
-        width: 56
-        height: 69
+        x: 384
+        y: 384
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 359d94a1c15dd85c0800000000000000
-      internalID: -4211475759844697773
+      spriteID: 1175f40e109992d4d84bc174c81f297c
+      internalID: 1664243873
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Barrel_Red_16
+      name: Barrel_Red_2_4
       rect:
         serializedVersion: 2
-        x: 166
-        y: 152
-        width: 52
-        height: 86
+        x: 512
+        y: 384
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: f00909b836f3567e0800000000000000
-      internalID: -1772941181524602865
+      spriteID: 9e94a0436f6b4e94fbdcfff97c940446
+      internalID: -584571169
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Barrel_Red_17
+      name: Barrel_Red_2_5
       rect:
         serializedVersion: 2
-        x: 295
-        y: 152
-        width: 50
-        height: 88
+        x: 640
+        y: 384
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 34548d2d430e1b9f0800000000000000
-      internalID: -454335569907399357
+      spriteID: 8095cd810b166f94d9e1e412e06d86a7
+      internalID: -1928123729
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Barrel_Red_18
+      name: Barrel_Red_3_0
       rect:
         serializedVersion: 2
-        x: 56
-        y: 87
-        width: 10
-        height: 18
+        x: 0
+        y: 256
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: b19843c83017b3c00800000000000000
-      internalID: 881422412132157723
+      spriteID: 79ec8579b94883d4e95c3a0068f22a82
+      internalID: 1237727248
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Barrel_Red_19
+      name: Barrel_Red_3_1
       rect:
         serializedVersion: 2
-        x: 168
-        y: 28
-        width: 48
-        height: 75
+        x: 128
+        y: 256
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 307d8faaadf0ae0c0800000000000000
-      internalID: -4545803442031372541
+      spriteID: a4139991904d40c4597d75d114ebbd8b
+      internalID: 1763909587
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Barrel_Red_20
+      name: Barrel_Red_3_2
       rect:
         serializedVersion: 2
-        x: 184
-        y: 103
-        width: 6
-        height: 6
+        x: 256
+        y: 256
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 82e590e9a3a804750800000000000000
-      internalID: 6287177064173362728
+      spriteID: 16907214453777b4294d7d2324b6a793
+      internalID: 1154234441
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Barrel_Red_21
+      name: Barrel_Red_3_3
       rect:
         serializedVersion: 2
-        x: 294
-        y: 28
-        width: 52
-        height: 81
+        x: 384
+        y: 256
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 8dd07684ff41e95e0800000000000000
-      internalID: -1901058906039841320
+      spriteID: 7b06905b47815d84f8b7877f7a7e2116
+      internalID: -439517141
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Barrel_Red_22
+      name: Barrel_Red_3_4
       rect:
         serializedVersion: 2
-        x: 52
-        y: 85
-        width: 8
-        height: 12
+        x: 512
+        y: 256
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 669f83a47082d7070800000000000000
-      internalID: 8105678916111890790
+      spriteID: f0db0562967304c45b637b7e40d4df58
+      internalID: 602685743
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Barrel_Red_23
+      name: Barrel_Red_3_5
       rect:
         serializedVersion: 2
-        x: 70
-        y: 80
-        width: 14
-        height: 19
+        x: 640
+        y: 256
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 894f39be10e8d8060800000000000000
-      internalID: 6957373138255738008
+      spriteID: 2f78eb59c5bff974e95cb2a50fcb401e
+      internalID: -1001771920
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Barrel_Red_24
+      name: Barrel_Red_4_0
       rect:
         serializedVersion: 2
-        x: 332
-        y: 96
-        width: 6
-        height: 6
+        x: 0
+        y: 128
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 2545288b3b571de80800000000000000
-      internalID: -8155608035436112814
+      spriteID: 424b27685b8cb0b4a8bfba97f223ab8c
+      internalID: 1870353940
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Barrel_Red_25
+      name: Barrel_Red_4_1
       rect:
         serializedVersion: 2
-        x: 34
-        y: 28
-        width: 59
-        height: 61
+        x: 128
+        y: 128
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 8b8ced94d16dbd130800000000000000
-      internalID: 3592700549039835320
+      spriteID: df754f33203777f459ffdec3019d7b1a
+      internalID: 923564306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Barrel_Red_4_2
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c89fb69ab4b92544bb88664290708e9e
+      internalID: 1161943065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Barrel_Red_4_3
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3efd4f4b3dfce7a4286f85cc36d379e8
+      internalID: -678372371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Barrel_Red_4_4
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e926721121d55fb4a80c4681a84b0f8c
+      internalID: 472417724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Barrel_Red_4_5
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 872890676eadf9746865c47069acab09
+      internalID: -1948507274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Barrel_Red_5_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a2ead4a91da6644a9fb1a1b1c01a461
+      internalID: 1119097622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Barrel_Red_5_1
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 73fbea0ec9e2ef348af3715635413479
+      internalID: 320730676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Barrel_Red_5_2
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 181e616fa3dc8154393604477e0c5c14
+      internalID: -765344737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Barrel_Red_5_3
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3bce03c5bb742349825bade01b7948a
+      internalID: -1763684490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Barrel_Red_5_4
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9636365c2325eb4a8c6f26b8111a15b
+      internalID: -1564964089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Barrel_Red_5_5
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 879071d53176ef04cad74a1328e75c01
+      internalID: 1318981189
       vertices: []
       indices: 
       edges: []
@@ -772,7 +992,43 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Barrel_Red_0_0: -2117927397
+      Barrel_Red_0_1: -370090963
+      Barrel_Red_0_2: -926996505
+      Barrel_Red_0_3: -415775295
+      Barrel_Red_0_4: 206301644
+      Barrel_Red_0_5: -1495261723
+      Barrel_Red_1_0: -543605287
+      Barrel_Red_1_1: -75425822
+      Barrel_Red_1_2: 562789719
+      Barrel_Red_1_3: -829420447
+      Barrel_Red_1_4: -1224095830
+      Barrel_Red_1_5: -1271851072
+      Barrel_Red_2_0: 922951806
+      Barrel_Red_2_1: 1033956853
+      Barrel_Red_2_2: -968653944
+      Barrel_Red_2_3: 1664243873
+      Barrel_Red_2_4: -584571169
+      Barrel_Red_2_5: -1928123729
+      Barrel_Red_3_0: 1237727248
+      Barrel_Red_3_1: 1763909587
+      Barrel_Red_3_2: 1154234441
+      Barrel_Red_3_3: -439517141
+      Barrel_Red_3_4: 602685743
+      Barrel_Red_3_5: -1001771920
+      Barrel_Red_4_0: 1870353940
+      Barrel_Red_4_1: 923564306
+      Barrel_Red_4_2: 1161943065
+      Barrel_Red_4_3: -678372371
+      Barrel_Red_4_4: 472417724
+      Barrel_Red_4_5: -1948507274
+      Barrel_Red_5_0: 1119097622
+      Barrel_Red_5_1: 320730676
+      Barrel_Red_5_2: -765344737
+      Barrel_Red_5_3: -1763684490
+      Barrel_Red_5_4: -1564964089
+      Barrel_Red_5_5: 1318981189
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

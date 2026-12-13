@@ -33,7 +33,7 @@ namespace KingOfNothing.World
         [Range(0.05f, 0.45f)] public float characterCollisionRadius = 0.2f;
         [Tooltip("Size (cells) of a character's visible body above its feet; used to know when an object hides it.")]
         public Vector2 characterBodySize = new Vector2(0.6f, 1.1f);
-        [Tooltip("A character that has made no progress for this long (seconds) looks for a new path.")]
+        [Tooltip("A character that has made no progress for this long (seconds) stops (no path search: it walks straight and slides along obstacles).")]
         [Min(0.1f)] public float stuckRepathTime = 0.75f;
 
         [Header("Transparency")]

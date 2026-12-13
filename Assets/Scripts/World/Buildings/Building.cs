@@ -77,10 +77,15 @@ namespace KingOfNothing.World.Buildings
         BuildingPhase lastPhase;
         bool lastActive;
         bool lastTemplate;
+        KingOfNothing.Visuals.PlaceholderVisual placeholder;
+        float nextRoofDust;
+        bool worn;
         int lastBridgeVersion = -1;
         Sprite shownSprite;
 
         public BuildingDefinition Info => Definition as BuildingDefinition;
+        /// <summary>The coloured square of a building without art yet (null when it has its sprite).</summary>
+        public KingOfNothing.Visuals.PlaceholderVisual Placeholder => placeholder;
         public BuildingType Type => Info != null ? Info.buildingType : BuildingType.House;
         public BuildingPhase Phase => phase;
 
@@ -142,7 +147,8 @@ namespace KingOfNothing.World.Buildings
             foreach (var c in Info.buildCost) if (c != null && c.item == item) needed += c.amount;
             if (needed <= 0) return 0;
             var s = KingOfNothing.Characters.StatSettings.Current;
-            float saving = s.efficiencySavingPerLevel * supplierLevel + (thrifty ? s.discount10 : 0f);
+            // Efficiency 1.5% per level of the best supplier, Calculating Master -10% more; at most 40%
+            float saving = Mathf.Min(s.materialSavingCap, s.materialSavingPerLevel * supplierLevel + (thrifty ? s.calculatingMasterSaving : 0f));
             return Mathf.Max(1, Mathf.CeilToInt(needed * (1f - Mathf.Clamp01(saving)) - 0.0001f));
         }
 
@@ -176,7 +182,7 @@ namespace KingOfNothing.World.Buildings
                 if (c != null && c.item != null && c.amount > 0)
                 {
                     int required = Required(c.item);
-                    parts.Add(required <= 0 ? $"{c.item.DisplayName} free" : $"{c.item.DisplayName} {Mathf.Min(Supplied(c.item), required)}/{required}");
+                    parts.Add(required <= 0 ? $"{c.item.DisplayName} bedava" : $"{c.item.DisplayName} {Mathf.Min(Supplied(c.item), required)}/{required}");
                 }
             return string.Join(", ", parts);
         }
@@ -191,7 +197,7 @@ namespace KingOfNothing.World.Buildings
             if (Info == null || !Info.IsMine || Info.capacity < 0) return 0;
             bool chief = entering != null && HasMiningMilestone(entering, 10);
             foreach (var u in occupants) if (HasMiningMilestone(u, 10)) chief = true;
-            return chief ? KingOfNothing.Characters.StatSettings.Current.mineCapacityBonus10 : 0;
+            return chief ? Mathf.Max(0, KingOfNothing.Characters.StatSettings.Current.mineChiefCapacity - Info.capacity) : 0;
         }
 
         static bool HasMiningMilestone(Unit u, int level) =>
@@ -207,10 +213,10 @@ namespace KingOfNothing.World.Buildings
             get
             {
                 string name = Definition != null ? Definition.DisplayName : this.name;
-                if (IsTemplate) return name + " (template)";
-                if (phase == BuildingPhase.Construction) return name + " (construction)";
-                if (phase == BuildingPhase.Destroyed) return name + " (destroyed)";
-                if (MineExhausted) return name + " (exhausted)";
+                if (IsTemplate) return name + " (taslak)";
+                if (phase == BuildingPhase.Construction) return name + " (inşaat)";
+                if (phase == BuildingPhase.Destroyed) return name + " (yıkık)";
+                if (MineExhausted) return name + " (tükendi)";
                 return name;
             }
         }
@@ -226,12 +232,13 @@ namespace KingOfNothing.World.Buildings
             float now = GameClock.Now;
             if (now > brokenUntil) brokenHits = 0;
             var s = KingOfNothing.Characters.StatSettings.Current;
+            // Pickaxe Blow (Mining 20): +1% building damage per hit, at most +10%
             if (hit.ArmorBreak)
             {
-                brokenHits = Mathf.Min(s.armorBreakMaxHits, brokenHits + 1);
+                brokenHits = Mathf.Min(Mathf.RoundToInt(s.pickaxeBuildingMax / Mathf.Max(0.001f, s.pickaxeBuildingPerHit)), brokenHits + 1);
                 brokenUntil = now + s.armorBreakHours;
             }
-            if (brokenHits > 0) hit.Damage = Mathf.RoundToInt(hit.Damage * (1f + s.armorBreakBuildingBonus * brokenHits));
+            if (brokenHits > 0) hit.Multiplier = hit.TotalMultiplier * (1f + s.pickaxeBuildingPerHit * brokenHits);
             return base.ReceiveHit(hit);
         }
 
@@ -267,8 +274,32 @@ namespace KingOfNothing.World.Buildings
             }
             if (!All.Contains(this)) All.Add(this);
             if (info != null && info.isBridge) bridgeVersion++;
+            BuildingFeatures.Attach(this);
             RefreshLook(true);
         }
+
+        /// <summary>The player's colour changed (new game): every building takes the new palette.</summary>
+        public static void RefreshAllLooks()
+        {
+            foreach (var b in All) if (b != null) b.RefreshLook(true);
+        }
+
+        /// <summary>A building of an abandoned kingdom, found destroyed (it can be repaired like any destroyed building).</summary>
+        public bool SetRuined()
+        {
+            var info = Info;
+            if (info == null || info.destroyedHealth <= 0 || phase != BuildingPhase.Complete) return false;
+            string before = SaveState();
+            phase = BuildingPhase.Destroyed;
+            ApplyPhaseMax(false);
+            RaiseStateChanged(before);
+            SetHealth(Mathf.Max(1, info.destroyedHealth), false);
+            RefreshLook(true);
+            return true;
+        }
+
+        /// <summary>A feature's saved state changed (the map file is written again soon).</summary>
+        public void MarkKeptChanged() => RaiseKeptStateChanged();
 
         /// <summary>Turns a freshly created building into a template (call from the factory's configure step).</summary>
         public void BeginConstruction(int startHealth, bool materialsNeeded)
@@ -291,6 +322,9 @@ namespace KingOfNothing.World.Buildings
         }
 
         /// <summary>Maximum health of the current phase (destroyed: the destroyed health; a manned tower is stronger).</summary>
+        /// <summary>Health of the finished building before the Sturdy Foundation bonus.</summary>
+        int CompletedMaxHealth => Definition != null ? Definition.MaxHealth : 1;
+
         int PhaseMax
         {
             get
@@ -333,8 +367,11 @@ namespace KingOfNothing.World.Buildings
         {
             public List<string> items = new List<string>();
             public List<int> counts = new List<int>();
+            public List<string> batches = new List<string>();
             public List<string> requestItems = new List<string>();
             public List<int> requestCounts = new List<int>();
+            public List<string> featureKeys = new List<string>();
+            public List<string> featureStates = new List<string>();
         }
 
         public override string SaveState()
@@ -394,9 +431,17 @@ namespace KingOfNothing.World.Buildings
 
         public override string SaveKeptState()
         {
-            if (inventory.UsedSlots == 0 && requests.Count == 0) return null;
+            var features = GetComponents<BuildingFeature>();
             var kept = new KeptState();
-            inventory.Save(kept.items, kept.counts);
+            foreach (var f in features)
+            {
+                string state = f.Save();
+                if (string.IsNullOrEmpty(state)) continue;
+                kept.featureKeys.Add(f.Key);
+                kept.featureStates.Add(state);
+            }
+            if (inventory.UsedSlots == 0 && requests.Count == 0 && kept.featureKeys.Count == 0) return null;
+            inventory.Save(kept.items, kept.counts, kept.batches);
             foreach (var r in requests)
             {
                 if (r.item == null || r.count <= 0) continue;
@@ -412,13 +457,19 @@ namespace KingOfNothing.World.Buildings
             try
             {
                 var kept = JsonUtility.FromJson<KeptState>(json);
-                inventory.Load(kept.items, kept.counts);
+                inventory.Load(kept.items, kept.counts, kept.batches);
                 requests.Clear();
                 if (kept.requestItems != null)
                     for (int i = 0; i < kept.requestItems.Count && i < kept.requestCounts.Count; i++)
                     {
                         var item = BuildingInventory.Resolver != null ? BuildingInventory.Resolver(kept.requestItems[i]) : null;
                         if (item != null && kept.requestCounts[i] > 0) requests.Add(new InventorySlot { item = item, count = kept.requestCounts[i] });
+                    }
+                if (kept.featureKeys != null)
+                    foreach (var f in GetComponents<BuildingFeature>())
+                    {
+                        int i = kept.featureKeys.IndexOf(f.Key);
+                        if (i >= 0 && i < kept.featureStates.Count) f.Load(kept.featureStates[i]);
                     }
             }
             catch (Exception e) { Debug.LogWarning($"[Building] Could not read the stored items of {name}: {e.Message}", this); }
@@ -470,15 +521,23 @@ namespace KingOfNothing.World.Buildings
             return true;
         }
 
+        /// <summary>Materials each villager brought to this template (Efficiency experience when it is finished).</summary>
+        readonly Dictionary<KingOfNothing.Characters.Villager, int> deliveredBy = new Dictionary<KingOfNothing.Characters.Villager, int>();
+
         void MarkComplete()
         {
             string before = SaveState();
             phase = BuildingPhase.Complete;
             needsMaterials = false;
             supplied.Clear();
+            // Efficiency: the template is finished, every supplier learns from the materials he brought (x2.5 each)
+            float perMaterial = KingOfNothing.Characters.StatSettings.Current.templateXpPerMaterial;
+            foreach (var kv in deliveredBy)
+                if (kv.Key != null && !kv.Key.IsDead) kv.Key.GainXp(KingOfNothing.Characters.StatType.Efficiency, perMaterial * kv.Value);
+            deliveredBy.Clear();
             // Sturdy Foundation (Building 5): extra health of the best builder, added after the construction
             var s = KingOfNothing.Characters.StatSettings.Current;
-            foundationBonus = builderLevel >= 5 ? s.foundationHealthPerLevel * builderLevel : 0;
+            foundationBonus = builderLevel >= 5 ? Mathf.RoundToInt(CompletedMaxHealth * s.foundationPerLevel * builderLevel) : 0;
             RaiseStateChanged(before);
             if (foundationBonus > 0)
             {
@@ -500,10 +559,22 @@ namespace KingOfNothing.World.Buildings
             phase = BuildingPhase.Complete;
             ApplyPhaseMax(false);
             RaiseStateChanged(before);
-            int start = foreman ? Mathf.Max(1, Mathf.RoundToInt(MaxHealth * KingOfNothing.Characters.StatSettings.Current.foremanRestoreShare)) : 1;
+            int start = foreman ? Mathf.Max(1, Mathf.RoundToInt(MaxHealth * KingOfNothing.Characters.StatSettings.Current.foremanWreckShare)) : 1;
             SetHealth(start);
             RefreshLook(true);
             Debug.Log($"[Buildings] {Definition?.DisplayName} stands again ({start} health), keep repairing it.", this);
+            AnyChanged?.Invoke(this);
+        }
+
+        /// <summary>Stands again at once with full health (the dummy an hour after it fell).</summary>
+        public void RebuildAtOnce()
+        {
+            string before = SaveState();
+            phase = BuildingPhase.Complete;
+            ApplyPhaseMax(false);
+            RaiseStateChanged(before);
+            SetHealth(MaxHealth);
+            RefreshLook(true);
             AnyChanged?.Invoke(this);
         }
 
@@ -535,17 +606,11 @@ namespace KingOfNothing.World.Buildings
             {
                 var health = u != null && u.Villager != null ? u.Villager.Needs.Health : null;
                 if (health == null) continue;
-                // Escape (Walk speed 15): out of the door before it falls
-                if (KingOfNothing.Characters.CombatRules.DodgesCollapse(u.Villager))
-                {
-                    u.Villager.AddJournal($"Escaped from the collapsing {Definition?.DisplayName} unhurt.");
-                    continue;
-                }
                 // 1-25; a character who already has 25 or less always ends up lower than now (at least 1)
                 int now = Mathf.FloorToInt(health.current);
                 float wanted = now > 25 ? UnityEngine.Random.Range(1, 26) : now > 1 ? UnityEngine.Random.Range(1, now) : 1;
                 health.Change(wanted - health.current);
-                u.Villager.AddJournal($"Hurt in the collapse of {Definition?.DisplayName} ({Mathf.RoundToInt(health.current)} health left).");
+                u.Villager.AddJournal(KingOfNothing.Characters.JournalLines.CollapseInside);
                 Debug.Log($"[Buildings] {u.Villager.DisplayName} was hurt in the collapse ({Mathf.RoundToInt(health.current)} health).", u);
             }
         }
@@ -558,20 +623,20 @@ namespace KingOfNothing.World.Buildings
         }
 
         /// <summary>
-        /// One game day passed: the daily decay, slower for buildings of good builders (x (1 - 2.5% x level)); the
-        /// fractions add up over the days.
+        /// Weather wear at 00:00 (Zaman: rainy day 1%, snowy winter day 0.5%, White Winter day 3% of max HP), slower for
+        /// buildings of good builders (x (1 - 2% x builder level)); fractions add up over the days. HP 0 = collapse.
         /// </summary>
-        public void DailyDecay(int amount)
+        public void WeatherWear(float share)
         {
-            if (amount <= 0) return;
-            decayCarry += amount * KingOfNothing.Characters.StatEffects.DecayMultiplier(builderLevel);
+            if (share <= 0f || IsDepleted || phase != BuildingPhase.Complete) return;
+            decayCarry += MaxHealth * share * KingOfNothing.Characters.StatEffects.DecayMultiplier(builderLevel);
             int whole = Mathf.FloorToInt(decayCarry);
             if (whole <= 0) return;
             decayCarry -= whole;
             Decay(whole);
         }
 
-        /// <summary>Loses health by itself (one game day passed).</summary>
+        /// <summary>Loses health by itself (weather wear).</summary>
         public void Decay(int amount)
         {
             if (IsDepleted || amount <= 0) return;
@@ -610,8 +675,9 @@ namespace KingOfNothing.World.Buildings
             var v = instigator != null ? instigator.GetComponent<KingOfNothing.Characters.Villager>() : null;
             if (v == null) return share;
             var s = KingOfNothing.Characters.StatSettings.Current;
-            if (v.Stats.Has(KingOfNothing.Characters.StatType.Building, 20)) share = Mathf.Max(share, s.hammerSalvageShare);
-            if (v.Stats.Has(KingOfNothing.Characters.StatType.Efficiency, 15)) share = Mathf.Max(share, s.salvageShare15);
+            // War Hammer (Building 20) or Flowing Load (Efficiency 15): 70% (not stacked)
+            if (v.Stats.Has(KingOfNothing.Characters.StatType.Building, 20) || v.Stats.Has(KingOfNothing.Characters.StatType.Efficiency, 15))
+                share = Mathf.Max(share, s.salvageShareMilestone);
             return share;
         }
 
@@ -671,7 +737,8 @@ namespace KingOfNothing.World.Buildings
                 RefreshLook(false);
                 return;
             }
-            DropSalvage(KingOfNothing.Characters.StatSettings.Current.ruinSalvageShare5);
+            // Vein Eye (Mining 5): 25% of the cost back as scrap
+            DropSalvage(KingOfNothing.Characters.StatSettings.Current.scrapShare);
             Debug.Log($"[Buildings] The ruin of {Definition?.DisplayName} was dug away.", this);
             ReleaseAll();
             Remove();
@@ -699,6 +766,9 @@ namespace KingOfNothing.World.Buildings
         void CreateVisuals()
         {
             var info = Info;
+            // Buildings without art yet: the coloured square with its name
+            if (info != null && info.UsesPlaceholder && placeholder == null)
+                placeholder = KingOfNothing.Visuals.PlaceholderVisual.Attach(gameObject, info.PlaceholderId, 1f, Vector2.zero);
             int count = info != null && info.isBridge ? Mathf.Max(1, info.CellsAlongLength) : 1;
             for (int i = visuals.Count; i < count; i++)
             {
@@ -728,6 +798,13 @@ namespace KingOfNothing.World.Buildings
             UpdateTower();
             UpdateFurnace(Time.deltaTime);
             UpdateMine(Time.deltaTime);
+            // Below a quarter of its health dust falls from the roof now and then
+            if (phase == BuildingPhase.Complete && Health < MaxHealth * 0.25f && Time.time >= nextRoofDust)
+            {
+                nextRoofDust = Time.time + UnityEngine.Random.Range(5f, 12f);
+                var top = VisualBounds;
+                KingOfNothing.Visuals.Effects.Play(KingOfNothing.Visuals.FxKind.Dust, new Vector2(top.center.x + UnityEngine.Random.Range(-0.4f, 0.4f), top.max.y - 0.2f), 0.5f);
+            }
         }
 
         bool MineActive => Info != null && Info.IsMine && IsUsable && occupants.Count > 0 && !MineExhausted;
@@ -748,15 +825,24 @@ namespace KingOfNothing.World.Buildings
                 lastWalkable = walkable;
                 bridgeVersion++;
                 lastBridgeVersion = bridgeVersion;
-                if (MapData.Instance != null) MapData.Instance.RefreshCells(Area);
             }
             if (info == null || visuals.Count == 0) return;
+            // Wear: below half health one tone darker (Asset Listesi)
+            worn = phase == BuildingPhase.Complete && Health < MaxHealth * 0.5f;
+            var wearTint = worn ? new Color(0.82f, 0.82f, 0.82f) : Color.white;
+            if (placeholder != null)
+            {
+                float a = IsTemplate ? BaseAlpha : phase == BuildingPhase.Construction ? 0.65f : 1f;
+                placeholder.SetAlpha(a);
+                placeholder.SetTint(phase == BuildingPhase.Destroyed ? new Color(0.45f, 0.42f, 0.4f) : wearTint);
+                placeholder.UpdateSorting();
+            }
 
             BuildingStage stage = null;
             if (phase == BuildingPhase.Destroyed) stage = info.DestroyedStageFor(Health);
             else if (phase == BuildingPhase.Construction && !IsTemplate) stage = info.ConstructionStageFor(Health);
 
-            var sprite = stage != null ? stage.sprite : active && info.activeSprite != null ? info.activeSprite : info.PreviewSprite;
+            var sprite = stage != null ? stage.sprite : active && info.activeSprite != null ? info.activeSprite : info.FinishedSprite;
             float scale = stage != null ? stage.scale : info.finishedScale;
             float inset = stage != null ? stage.groundInset : info.GroundInset;
             bool repeat = stage != null && stage.repeatPerCell;
@@ -779,10 +865,9 @@ namespace KingOfNothing.World.Buildings
                 r.sprite = cellSprite;
                 r.sortingOrder = order;
                 r.transform.localScale = new Vector3(scale, scale, 1f);
-                if (setAlpha)
                 {
                     var c = r.color;
-                    r.color = new Color(c.r, c.g, c.b, alpha);
+                    r.color = new Color(wearTint.r, wearTint.g, wearTint.b, setAlpha ? alpha : c.a);
                 }
                 Vector2 local;
                 if (repeat || tiles)
@@ -867,24 +952,27 @@ namespace KingOfNothing.World.Buildings
 
         // ------------------------------------------------------------------ characters inside
 
+        /// <summary>Start of the "full" refusal reason (housing checks it).</summary>
+        public const string FullReason = "Dolu";
+
         public bool Accepts(Unit unit, out string reason)
         {
             reason = null;
             var info = Info;
-            if (info == null || unit == null) { reason = "Nobody can enter"; return false; }
-            if (phase == BuildingPhase.Construction) { reason = "Not finished yet"; return false; }
-            if (phase == BuildingPhase.Destroyed) { reason = "Destroyed: repair it first"; return false; }
-            if (Capacity == 0 || Type == BuildingType.Tower || Type == BuildingType.Bridge || Type == BuildingType.Furnace) { reason = "Nobody can enter"; return false; }
-            if (MineExhausted) { reason = "Exhausted"; return false; }
+            if (info == null || unit == null) { reason = "Kimse giremez"; return false; }
+            if (phase == BuildingPhase.Construction) { reason = "Henüz bitmedi"; return false; }
+            if (phase == BuildingPhase.Destroyed) { reason = "Yıkık: önce onarılmalı"; return false; }
+            if (Capacity == 0 || Type == BuildingType.Tower || Type == BuildingType.Bridge || Type == BuildingType.Furnace) { reason = "Kimse giremez"; return false; }
+            if (MineExhausted) { reason = "Tükendi"; return false; }
             var role = unit.Villager != null ? unit.Villager.Role : VillagerRole.Villager;
             bool allowed = VillagerRoles.IsSoldier(role) ? info.soldiersCanEnter
                          : role == VillagerRole.Priest ? info.priestsCanEnter
                          : info.villagersCanEnter;
-            if (!allowed) { reason = $"{role}s cannot enter"; return false; }
-            if (occupants.Contains(unit)) { reason = "Already inside"; return false; }
-            if (info.IsMine && unit.Villager != null && !unit.Villager.Stats.CanDo(KingOfNothing.Characters.StatType.Mining)) { reason = "Cannot mine (mining 0)"; return false; }
+            if (!allowed) { reason = $"{VillagerRoles.Name(role)} giremez"; return false; }
+            if (occupants.Contains(unit)) { reason = "Zaten içeride"; return false; }
+            if (info.IsMine && unit.Villager != null && !unit.Villager.Stats.CanDo(KingOfNothing.Characters.StatType.Mining)) { reason = "Kazamaz (Madencilik 0)"; return false; }
             int capacity = Info.capacity < 0 ? -1 : (Type == BuildingType.Tower ? 1 : Info.capacity + MineCapacityBonus(unit));
-            if (capacity > 0 && OccupantCount >= capacity) { reason = $"Full ({OccupantCount}/{capacity})"; return false; }
+            if (capacity > 0 && OccupantCount >= capacity) { reason = $"{FullReason} ({OccupantCount}/{capacity})"; return false; }
             return true;
         }
 
@@ -933,11 +1021,11 @@ namespace KingOfNothing.World.Buildings
         public bool CanClimb(Unit unit, out string reason)
         {
             reason = null;
-            if (Type != BuildingType.Tower) { reason = "Not a tower"; return false; }
-            if (phase == BuildingPhase.Construction) { reason = "Not finished yet"; return false; }
-            if (phase == BuildingPhase.Destroyed) { reason = "Destroyed: repair it first"; return false; }
-            if (percher != null && percher != unit) { reason = $"{NameOf(percher)} is on top (1/1)"; return false; }
-            if (percher == unit) { reason = "Already on top"; return false; }
+            if (Type != BuildingType.Tower) { reason = "Kule değil"; return false; }
+            if (phase == BuildingPhase.Construction) { reason = "Henüz bitmedi"; return false; }
+            if (phase == BuildingPhase.Destroyed) { reason = "Yıkık: önce onarılmalı"; return false; }
+            if (percher != null && percher != unit) { reason = $"Tepede {NameOf(percher)} var (1/1)"; return false; }
+            if (percher == unit) { reason = "Zaten tepede"; return false; }
             return true;
         }
 
@@ -949,11 +1037,6 @@ namespace KingOfNothing.World.Buildings
             archeryApplied = 0;
             unit.EnterHost(this, false, PerchPoint, SortingOrderAt(GroundPoint) + 1);
             unit.Face(Vector2.right);
-            // Fear of heights shows itself up there
-            var villager = unit.Villager;
-            if (villager != null)
-                foreach (var t in villager.Traits)
-                    if (t.definition != null && t.definition.UselessOnTowers) villager.RevealTrait(t.definition);
             if (IsUsefulArcher(unit)) ApplyTowerBonus();
             AnyChanged?.Invoke(this);
             return true;
@@ -969,21 +1052,11 @@ namespace KingOfNothing.World.Buildings
             AnyChanged?.Invoke(this);
         }
 
-        /// <summary>An archer without fear of heights: shoots from the tower and gets its bonuses.</summary>
+        /// <summary>An archer on the tower: shoots from it and gets its bonuses.</summary>
         public static bool IsUsefulArcher(Unit unit)
         {
             var villager = unit != null ? unit.Villager : null;
-            if (villager == null || villager.Role != VillagerRole.Archer) return false;
-            return !HasFearOfHeights(unit);
-        }
-
-        public static bool HasFearOfHeights(Unit unit)
-        {
-            var villager = unit != null ? unit.Villager : null;
-            if (villager == null) return false;
-            foreach (var t in villager.Traits)
-                if (t.definition != null && t.definition.UselessOnTowers) return true;
-            return false;
+            return villager != null && villager.Role == VillagerRole.Archer;
         }
 
         /// <summary>Range multiplier of a unit (an archer on this tower shoots twice as far).</summary>
@@ -992,8 +1065,8 @@ namespace KingOfNothing.World.Buildings
 
         /// <summary>Eagle Eye (Archery 20): extra cells of range on top of a tower.</summary>
         public float RangeBonusFor(Unit unit) =>
-            unit != null && unit == percher && IsUsefulArcher(unit) && unit.Villager.Stats.Has(StatType.Archery, 20)
-                ? KingOfNothing.Characters.StatSettings.Current.eagleRangeBonus20 : 0f;
+            unit != null && unit == percher && IsUsefulArcher(unit) && unit.Villager.Stats.Has(StatType.Archery, 10)
+                ? KingOfNothing.Characters.StatSettings.Current.windReaderTowerRange : 0f;
 
         /// <summary>Archery points the archer on top got from the tower so far.</summary>
         public int ArcheryBonus => archeryApplied;
@@ -1017,14 +1090,12 @@ namespace KingOfNothing.World.Buildings
             if (Health < 1 && !collapsing) SetHealth(1);
         }
 
+        /// <summary>Tower: an archer on top gets Archery +5 at once (temporary; opens the milestones while up there).</summary>
         void UpdateTower()
         {
             if (percher == null || Info == null || !IsUsefulArcher(percher)) return;
-            if (Info.archeryBonusPerStep <= 0 || archeryApplied >= Info.archeryBonusMax) return;
-            int steps = Mathf.FloorToInt((Time.time - perchSince) / Mathf.Max(1f, Info.archeryBonusInterval));
-            int wanted = Mathf.Min(Info.archeryBonusMax, steps * Info.archeryBonusPerStep);
-            if (wanted <= archeryApplied) return;
-            // A temporary bonus: it counts for the level effects (accuracy, range, speed), not for milestones or XP
+            int wanted = KingOfNothing.Characters.StatSettings.Current.towerArcheryBonus;
+            if (wanted == archeryApplied) return;
             archeryApplied = wanted;
             percher.Villager.Stats.SetBonus(StatType.Archery, archeryApplied);
             AnyChanged?.Invoke(this);
@@ -1054,7 +1125,7 @@ namespace KingOfNothing.World.Buildings
         /// <summary>
         /// Stores items (only in usable buildings) or delivers materials to a template. Returns how many were taken.
         /// </summary>
-        public int Stock(SpawnableDefinition item, int amount, KingOfNothing.Characters.Villager supplier = null)
+        public int Stock(SpawnableDefinition item, int amount, KingOfNothing.Characters.Villager supplier = null, float daysLeft = -1f)
         {
             if (RequiresMaterials)
             {
@@ -1065,13 +1136,18 @@ namespace KingOfNothing.World.Buildings
                 var slot = supplied.Find(x => x.item == item);
                 if (slot == null) supplied.Add(slot = new InventorySlot { item = item });
                 slot.count += take;
+                if (supplier != null)
+                {
+                    deliveredBy.TryGetValue(supplier, out int had);
+                    deliveredBy[supplier] = had + take;
+                }
                 RaiseStateChanged(before);
                 AnyChanged?.Invoke(this);
                 if (MaterialsComplete) Debug.Log($"[Buildings] All materials of {Definition?.DisplayName} have arrived: construction can start.", this);
                 return take;
             }
             if (!IsUsable || !AcceptsItem(item)) return 0;
-            int added = inventory.Add(item, amount);
+            int added = inventory.Add(item, amount, daysLeft: daysLeft);
             if (added > 0) FulfilRequest(item, added);
             return added;
         }
@@ -1096,14 +1172,14 @@ namespace KingOfNothing.World.Buildings
                 if (stats.Has(KingOfNothing.Characters.StatType.Efficiency, 20) && string.IsNullOrEmpty(freeMaterial))
                 {
                     supplier.Memory.suppliedTemplates++;
-                    if (supplier.Memory.suppliedTemplates % Mathf.Max(1, KingOfNothing.Characters.StatSettings.Current.freeMaterialEvery20) == 0)
+                    if (supplier.Memory.suppliedTemplates % Mathf.Max(1, KingOfNothing.Characters.StatSettings.Current.masterSecretEvery) == 0)
                     {
                         DropEntry best = null;
                         foreach (var c in Info.buildCost) if (c != null && c.item != null && (best == null || c.amount > best.amount)) best = c;
                         if (best != null)
                         {
                             freeMaterial = best.item.name;
-                            supplier.AddJournal($"Master's Secret: {Definition?.DisplayName} needs no {best.item.DisplayName}.");
+
                         }
                     }
                 }
@@ -1272,7 +1348,7 @@ namespace KingOfNothing.World.Buildings
             int amount = input.amount;
             if (baker != null && input.item != null && input.item.ResourceType == ResourceType.Wood &&
                 baker.Stats.Has(KingOfNothing.Characters.StatType.Baking, 5))
-                amount = Mathf.Max(1, amount - KingOfNothing.Characters.StatSettings.Current.woodSaving5);
+                amount = Mathf.Max(1, amount - (KingOfNothing.Characters.StatSettings.Current.cycleWood - KingOfNothing.Characters.StatSettings.Current.cycleWoodFireKeeper));
             return amount;
         }
 
@@ -1299,9 +1375,8 @@ namespace KingOfNothing.World.Buildings
             {
                 var m = baker.Memory;
                 if (m.masterMealDay != GameClock.Today) { m.masterMealDay = GameClock.Today; m.masterMealsToday = 0; }
-                if (m.masterMealsToday < KingOfNothing.Characters.StatSettings.Current.masterMealsPerDay) return c.masterMeat;
+                if (m.masterMealsToday < KingOfNothing.Characters.StatSettings.Current.hearthMeatsPerDay && recipe.output == c.cookedMeat) return c.masterMeat;
             }
-            if (stats.Has(KingOfNothing.Characters.StatType.Baking, 15) && c.feastMeat != null) return c.feastMeat;
             return recipe.output;
         }
 
@@ -1338,7 +1413,7 @@ namespace KingOfNothing.World.Buildings
                 if (i.item.ResourceType == ResourceType.Wood)
                 {
                     int saved = 0;
-                    for (int n = 0; n < amount; n++) if (UnityEngine.Random.value < s.bakingFuelSavingPerLevel * level) saved++;
+                    for (int n = 0; n < amount; n++) if (UnityEngine.Random.value < s.fuelSavingPerLevel * level) saved++;
                     amount = Mathf.Max(amount > 0 ? 1 : 0, amount - saved);
                 }
                 inventory.Take(i.item, amount);
@@ -1346,11 +1421,18 @@ namespace KingOfNothing.World.Buildings
             var output = OutputFor(recipe, baker);
             int made = recipe.outputAmount;
             var coin = Gameplay.goldCoin;
-            if (output == coin && baker.Stats.Has(KingOfNothing.Characters.StatType.Baking, 10) && UnityEngine.Random.value < s.extraCoinChance10) made++;
-            if (recipe.cooking && UnityEngine.Random.value < s.bakingSatietyPerLevel * level) made++;
+            // Perfect Cast (Baking 10): sometimes one more coin
+            if (output == coin && baker.Stats.Has(KingOfNothing.Characters.StatType.Baking, 10) && UnityEngine.Random.value < s.perfectCastChance) made++;
             if (output == KingOfNothing.Characters.CharacterSettings.Current.masterMeat && output != null) baker.Memory.masterMealsToday++;
             inventory.Add(output, made);
-            baker.GainXp(KingOfNothing.Characters.StatType.Baking, s.furnaceCycleXp);
+            inventory.MarkQuality(output, KingOfNothing.Characters.StatEffects.SatietyBonus(baker), KingOfNothing.Characters.StatEffects.FreshnessBonus(baker),
+                baker.Stats.Has(KingOfNothing.Characters.StatType.Baking, 15));
+            // XP: every cycle, every produced food 2 x its satiety, every gold coin
+            float xp = s.bakeCycleXp;
+            if (output == coin) xp += s.bakeCoinXp * made;
+            else if (output != null && output.IsFood) xp += s.bakeSatietyXp * output.FoodValue * made;
+            baker.GainXp(KingOfNothing.Characters.StatType.Baking, xp);
+            CountMeal(baker, output, made);
             return true;
         }
 
@@ -1402,7 +1484,7 @@ namespace KingOfNothing.World.Buildings
                 if (timer >= interval)
                 {
                     timer -= interval;
-                    bool keep = v != null && v.Stats.Has(KingOfNothing.Characters.StatType.Mining, 15) && UnityEngine.Random.value < s.reserveKeepChance15;
+                    bool keep = v != null && v.Stats.Has(KingOfNothing.Characters.StatType.Mining, 15) && UnityEngine.Random.value < s.reserveKeeperShare;
                     if (info.mineReserve > 0 && !keep)
                     {
                         string before = SaveState();
@@ -1410,7 +1492,11 @@ namespace KingOfNothing.World.Buildings
                         RaiseStateChanged(before);
                     }
                     DropAtDoor(info.mineOutput, 1);
-                    if (v != null) v.GainXp(KingOfNothing.Characters.StatType.Mining, s.mineGoldXp, false);
+                    if (v != null)
+                    {
+                        v.GainXp(KingOfNothing.Characters.StatType.Mining, s.goldOreXp);
+                        DeepMineFind(v);
+                    }
                 }
                 mineTimers[miner] = timer;
             }
@@ -1428,25 +1514,29 @@ namespace KingOfNothing.World.Buildings
         // ------------------------------------------------------------------ church
 
         /// <summary>
-        /// Paid healing at the church (also the hospital after an army training): 40 gold coins from the stores for
-        /// 20 health, once a day per character (BuildingDefinition: heal cost / heal amount).
+        /// Vein Eye (Mining 5) deep in the gold mine: every gold ore rolls 1d100: 1-8 a small bone, 9-11 a skull,
+        /// 12 a scroll (Mining below 5 cannot go deep).
         /// </summary>
-        public bool TryChurchHeal(KingOfNothing.Characters.Villager villager, out string reason)
+        void DeepMineFind(KingOfNothing.Characters.Villager v)
         {
-            reason = null;
-            var info = Info;
-            var coin = Gameplay.goldCoin;
-            if (info == null || Type != BuildingType.Church || !IsUsable) { reason = "Only a finished church heals"; return false; }
-            if (villager == null) { reason = "Nobody to heal"; return false; }
-            var health = villager.Needs.Health;
-            if (health.current >= health.max - 0.5f) { reason = "Healthy"; return false; }
-            if (villager.Memory.healedDay == GameClock.Today) { reason = "Already healed today"; return false; }
-            if (coin == null || TreasuryCount(coin) < info.healCost) { reason = $"Needs {info.healCost} gold coins"; return false; }
-            if (!SpendFromTreasury(coin, info.healCost)) { reason = $"Needs {info.healCost} gold coins"; return false; }
-            villager.Memory.healedDay = GameClock.Today;
-            float healed = villager.Heal(info.healAmount, null);
-            villager.AddJournal($"Healed at the church: +{healed:0} health for {info.healCost} gold coins.");
-            return true;
+            if (v == null || !v.Stats.Has(KingOfNothing.Characters.StatType.Mining, 5)) return;
+            var s = KingOfNothing.Characters.StatSettings.Current;
+            var c = KingOfNothing.Characters.CharacterSettings.Current;
+            int d100 = KingOfNothing.Core.Dice.Range(1, 100);
+            if (d100 <= s.deepBoneMax) DropAtDoor(c.smallBone, 1);
+            else if (d100 <= s.deepSkullMax) DropAtDoor(c.skull, 1);
+            else if (d100 <= s.deepScrollMax) KingOfNothing.Lore.ScrollDrops.Roll(KingOfNothing.Lore.ScrollSpot.DeepMine, DoorPoint, 1000f, v);
+        }
+
+        /// <summary>Counts cooked meals for the King of Breads and Pastries title.</summary>
+        static void CountMeal(KingOfNothing.Characters.Villager baker, SpawnableDefinition output, int made)
+        {
+            var c = KingOfNothing.Characters.CharacterSettings.Current;
+            if (output == null) return;
+            if (output == c.bread) baker.CountTitle(KingOfNothing.Characters.TitleCounter.BreadBaked, made);
+            else if (output == c.cookedMeat) baker.CountTitle(KingOfNothing.Characters.TitleCounter.MeatCooked, made);
+            else if (output == c.cookedFish) baker.CountTitle(KingOfNothing.Characters.TitleCounter.FishCooked, made);
+            else if (output == c.masterMeat) baker.CountTitle(KingOfNothing.Characters.TitleCounter.HearthMeatCooked, made);
         }
 
         /// <summary>Puts items on the pile at the door (a new pile when it is full: piles of the item's stack size).</summary>

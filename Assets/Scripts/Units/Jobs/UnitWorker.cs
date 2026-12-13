@@ -66,10 +66,28 @@ namespace KingOfNothing.Units
 
         void Awake() => unit = GetComponent<Unit>();
 
+        /// <summary>Units that do not hear the player's orders now (inside Deafness's area).</summary>
+        public static event System.Func<Unit, bool> CannotHear;
+
+        /// <summary>Does the unit hear an order of the player now?</summary>
+        public static bool Hears(Unit u)
+        {
+            if (CannotHear == null || u == null) return true;
+            foreach (System.Func<Unit, bool> f in CannotHear.GetInvocationList())
+                if (f(u)) return false;
+            return true;
+        }
+
         /// <summary>Adds a job; without append every other job is cancelled first.</summary>
         public void Assign(UnitJob job, bool append = false)
         {
             if (job == null) return;
+            // Deafness: an order of the player is not heard
+            if (!job.IsRoutine && !Hears(unit))
+            {
+                if (unit != null && unit.Villager != null) unit.Villager.Say(KingOfNothing.Visuals.PH.SymQuestion, 1f, true);
+                return;
+            }
             // An order of the player: the character's routine steps back
             if (!job.IsRoutine && unit != null && unit.Villager != null && unit.Villager.Brain != null) unit.Villager.Brain.OnPlayerOrder(false);
             if (!append)
@@ -79,6 +97,14 @@ namespace KingOfNothing.Units
                 if (unit != null) unit.Stop();
             }
             queue.Enqueue(job);
+        }
+
+        /// <summary>Ends the running job early; the next queued job starts.</summary>
+        public void EndCurrent()
+        {
+            if (current == null) return;
+            current.Cancel(unit);
+            current = null;
         }
 
         public void ClearJobs()

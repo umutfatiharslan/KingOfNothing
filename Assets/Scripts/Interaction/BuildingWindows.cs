@@ -1,22 +1,22 @@
 using System.Collections.Generic;
 using KingOfNothing.Characters;
+using KingOfNothing.Core;
 using KingOfNothing.Units;
 using KingOfNothing.Utilities;
 using KingOfNothing.World;
 using KingOfNothing.World.Buildings;
 using UnityEngine;
-using Random = UnityEngine.Random;
 
 namespace KingOfNothing.Interaction
 {
     /// <summary>
     /// Windows of a building, opened from its right click menu:
-    ///  - Character list: who is inside (or on top of a tower) and what can be done with them. Houses and the
-    ///    castle: Exit. School / army house: Exit, Improve stat (waits for stats). Army house: class change
-    ///    (warrior, lancer, archer; back to villager). Church: Exit, Heal (gold coins), Pay indulgence (waits for
-    ///    morale), Skill development for priests and Random skill (wait for stats), Become priest. Tower: Come down,
-    ///    face left / right.
-    ///  - Inventory: the stored items; selected characters can take items out (the furnace's gold coins...).
+    ///  - Who is inside (or on top of a tower) and what can be done with them: Çık (leave), the book, the school's
+    ///    trainings (Okul = Barracks.png), putting on / taking off a soldier's gear in the Kışla (Archery.png: 8 seconds
+    ///    inside), the church (Monastery.png: +3 HP an hour while resting; Rahip Ol; a priest with Miracle calls back a
+    ///    villager who died in the last 3 days, once a week).
+    ///  - Inventory: the stored items with the days their food stays fresh; selected villagers carry items out.
+    ///  - The state of the building's features (hearth fuel, a field's crop, a campfire's wood...).
     /// </summary>
     public class BuildingWindows : MonoBehaviour
     {
@@ -25,11 +25,12 @@ namespace KingOfNothing.Interaction
 
         Building charactersOf;
         Building inventoryOf;
-        Rect charactersRect = new Rect(340f, 90f, 460f, 10f);
-        Rect inventoryRect = new Rect(720f, 120f, 320f, 10f);
+        Rect charactersRect = new Rect(340f, 90f, 480f, 10f);
+        Rect inventoryRect = new Rect(720f, 120f, 360f, 10f);
         Vector2 charactersScroll, inventoryScroll;
         string message;
         float messageUntil;
+        Villager priestPending;
 
         public static BuildingWindows Instance { get; private set; }
 
@@ -44,6 +45,7 @@ namespace KingOfNothing.Interaction
         {
             charactersOf = building;
             charactersRect.height = 10f;
+            priestPending = null;
         }
 
         public void ShowInventory(Building building)
@@ -56,87 +58,87 @@ namespace KingOfNothing.Interaction
         {
             message = text;
             messageUntil = Time.unscaledTime + 4f;
-            Debug.Log("[Buildings] " + text);
         }
 
         static GameplaySettings Settings => MapData.Instance != null ? MapData.Instance.Gameplay : GameplaySettings.Fallback;
 
         void OnGUI()
         {
-            if (charactersOf == null) charactersOf = null;
-            if (inventoryOf == null) inventoryOf = null;
             if (charactersOf != null)
             {
                 charactersRect = GUILayout.Window(CharactersWindowId, charactersRect, DrawCharacters,
-                    $"{charactersOf.DisplayName} - characters ({CountText(charactersOf)})", UiStyle.Window, GUILayout.Width(460f));
+                    $"{charactersOf.DisplayName} · içindekiler ({CountText(charactersOf)})", UiStyle.Window, GUILayout.Width(480f));
                 ScreenUi.Block(charactersRect);
             }
             if (inventoryOf != null)
             {
                 inventoryRect = GUILayout.Window(InventoryWindowId, inventoryRect, DrawInventory,
-                    $"{inventoryOf.DisplayName} - inventory", UiStyle.Window, GUILayout.Width(320f));
+                    $"{inventoryOf.DisplayName} · envanter", UiStyle.Window, GUILayout.Width(360f));
                 ScreenUi.Block(inventoryRect);
             }
         }
 
         static string CountText(Building b) => b.Capacity < 0 ? $"{b.OccupantCount}" : $"{b.OccupantCount}/{b.Capacity}";
 
-        // ------------------------------------------------------------------ character list
+        static void DescribeFeatures(Building b)
+        {
+            var lines = new List<string>();
+            foreach (var f in b.GetComponents<KingOfNothing.World.Buildings.BuildingFeature>()) f.Describe(lines);
+            foreach (var l in lines) GUILayout.Label(l);
+        }
+
+        // ------------------------------------------------------------------ who is inside
 
         void DrawCharacters(int id)
         {
             var b = charactersOf;
             if (b == null) return;
             var info = b.Info;
-            var coin = Settings.goldCoin;
-            if (b.Type == BuildingType.Church && coin != null)
-                GUILayout.Label($"Gold coins in the stores: {Building.TreasuryCount(coin)}");
-
+            DescribeFeatures(b);
             if (b.Type == BuildingType.GoldMine)
-                GUILayout.Label(b.MineReserve >= 0 ? $"Gold left in the mine: {b.MineReserve}" : "Gold left in the mine: unlimited");
+                GUILayout.Label(b.MineReserve >= 0 ? $"Madende kalan cevher: {b.MineReserve}" : "Madende kalan cevher: tükenmez");
+            if (b.Type == BuildingType.Church) GUILayout.Label("Kilisede dinlenen her saat +3 can kazanır.");
+            if (b.Type == BuildingType.ArmyHouse) GUILayout.Label("Kışla: içeride sekiz saniyede asker teçhizatı kuşanılır ya da çıkarılır.");
             var list = new List<Unit>(b.Occupants);
             if (b.Percher != null) list.Insert(0, b.Percher);
-            if (TrainingService.TrainsHere(b))
-                GUILayout.Label("Click Training... to train a stat (the character must be inside).");
-            // Tall enough for every character with its own buttons (scrolls beyond ~4 characters)
-            float rowHeight = b.Type == BuildingType.Church ? 118f : info != null && info.allowsClassChange ? 96f : 70f;
+            if (TrainingService.IsSchool(b)) GUILayout.Label("Bir statı eğitmek için Eğitim'e bas (köylü içeride olmalı).");
+            float rowHeight = b.Type == BuildingType.Church ? 110f : b.Type == BuildingType.ArmyHouse ? 96f : 70f;
             charactersScroll = GUILayout.BeginScrollView(charactersScroll, GUILayout.Height(Mathf.Clamp(list.Count * rowHeight + 10f, 90f, 470f)));
-            if (list.Count == 0) GUILayout.Label(b.Type == BuildingType.Tower ? "Nobody on the tower." : "Nobody inside.");
+            if (list.Count == 0) GUILayout.Label(b.Type == BuildingType.Tower ? "Kulede kimse yok." : "İçeride kimse yok.");
             foreach (var unit in list)
             {
                 if (unit == null) continue;
                 var villager = unit.Villager;
                 var role = villager != null ? villager.Role : VillagerRole.Villager;
                 GUILayout.BeginVertical(GUI.skin.box);
-                GUILayout.Label($"{(villager != null ? villager.DisplayName : unit.name)} - {role}" + HealthText(villager));
-
+                GUILayout.Label($"{(villager != null ? villager.DisplayName : unit.name)} · {VillagerRoles.Name(role)}" + HealthText(villager));
                 if (b.Type == BuildingType.Tower) DrawTowerRow(b, unit);
                 else
                 {
                     using (new GUILayout.HorizontalScope())
                     {
-                        if (GUILayout.Button("Exit"))
+                        if (GUILayout.Button("Çık"))
                         {
                             b.Release(unit);
                             villager?.Brain?.ResumeRoutine();
                         }
-                        if (villager != null && GUILayout.Button("Bio")) CharacterWindows.Ensure().ShowBio(villager);
-                        if (villager != null && TrainingService.TrainsHere(b) && (b.Type != BuildingType.Church || role == VillagerRole.Priest))
+                        if (villager != null && GUILayout.Button("Kitap")) CharacterWindows.Ensure().ShowBook(villager);
+                        if (villager != null && TrainingService.IsSchool(b) && (b.Type != BuildingType.Church || role == VillagerRole.Priest))
                         {
                             var t = villager.Training;
-                            string label = t.active && t.buildingUid == b.Uid ? $"Training {StatInfo.Name(t.stat)}..." : "Training...";
+                            string label = t.active && t.buildingUid == b.Uid ? $"{StatInfo.Name(t.stat)} eğitimi..." : "Eğitim...";
                             if (GUILayout.Button(label)) CharacterWindows.Ensure().ShowTraining(villager, b);
                         }
                     }
-                    if (info != null && info.allowsClassChange && role != VillagerRole.Priest) DrawClassChange(villager, role);
-                    if (b.Type == BuildingType.Church) DrawChurchRow(b, unit, villager, role, coin);
+                    if (b.Type == BuildingType.ArmyHouse && villager != null && role != VillagerRole.Priest && role != VillagerRole.Bard) DrawGear(b, unit, villager, role);
+                    if (b.Type == BuildingType.Church && villager != null) DrawChurchRow(b, villager, role);
                 }
                 GUILayout.EndVertical();
             }
             GUILayout.EndScrollView();
 
             if (!string.IsNullOrEmpty(message) && Time.unscaledTime < messageUntil) GUILayout.Label(message);
-            if (GUILayout.Button("Close")) charactersOf = null;
+            if (GUILayout.Button("Kapat")) charactersOf = null;
             GUI.DragWindow();
         }
 
@@ -144,91 +146,104 @@ namespace KingOfNothing.Interaction
         {
             if (villager == null) return "";
             var h = villager.Needs.Health;
-            return $"  (health {Mathf.RoundToInt(h.current)}/{Mathf.RoundToInt(h.max)})";
+            return $"  (can {Mathf.RoundToInt(h.current)}/{Mathf.RoundToInt(h.max)})";
         }
 
         void DrawTowerRow(Building b, Unit unit)
         {
-            if (Building.HasFearOfHeights(unit)) GUILayout.Label("Afraid of heights: useless on the tower.");
-            else if (Building.IsUsefulArcher(unit))
-                GUILayout.Label($"Range x{b.RangeMultiplierFor(unit):0.#}, archery +{b.ArcheryBonus} (max +{b.Info.archeryBonusMax}), tower +{b.Info.mannedHealthBonus} HP");
-            else GUILayout.Label("Only archers defend the tower.");
+            if (Building.IsUsefulArcher(unit))
+                GUILayout.Label($"Menzil x{b.RangeMultiplierFor(unit):0.#}, Okçuluk +{b.ArcheryBonus} (en çok +{b.Info.archeryBonusMax}), kule +{b.Info.mannedHealthBonus} can");
+            else GUILayout.Label("Kuleyi yalnızca okçular savunur.");
             using (new GUILayout.HorizontalScope())
             {
-                if (GUILayout.Button("Come down")) b.Release(unit);
-                if (GUILayout.Button("Face left")) unit.Face(Vector2.left);
-                if (GUILayout.Button("Face right")) unit.Face(Vector2.right);
+                if (GUILayout.Button("İn")) b.Release(unit);
+                if (GUILayout.Button("Sola dön")) unit.Face(Vector2.left);
+                if (GUILayout.Button("Sağa dön")) unit.Face(Vector2.right);
             }
         }
 
-        void DrawClassChange(Villager villager, VillagerRole role)
+        /// <summary>Kışla: the gear of a class (its weapon stat must not be 0); 8 seconds inside.</summary>
+        void DrawGear(Building b, Unit unit, Villager villager, VillagerRole role)
         {
-            if (villager == null) return;
             using (new GUILayout.HorizontalScope())
             {
-                GUILayout.Label("Class:", GUILayout.Width(40f));
+                GUILayout.Label("Teçhizat:", GUILayout.Width(62f));
                 foreach (var r in new[] { VillagerRole.Warrior, VillagerRole.Lancer, VillagerRole.Archer, VillagerRole.Villager })
                 {
-                    // A class needs its weapon stat (0 = can never use that weapon)
                     var weapon = StatRoller.WeaponStat(r);
                     bool possible = !weapon.HasValue || villager.Stats.CanDo(weapon.Value);
-                    GUI.enabled = role != r && possible;
-                    if (GUILayout.Button(new GUIContent(r.ToString(), possible ? null : $"{StatInfo.Name(weapon.Value)} 0: cannot use this weapon")))
+                    GUI.enabled = role != r && possible && !villager.IsEquipping;
+                    string text = r == VillagerRole.Villager ? "Çıkar" : VillagerRoles.Name(r);
+                    if (GUILayout.Button(new GUIContent(text, possible ? null : $"{StatInfo.Name(weapon.Value)} 0: bu silahı kullanamaz")))
                     {
-                        villager.SetRole(r);
-                        Say($"{villager.DisplayName} is now a {r}.");
+                        var chosen = r;
+                        b.Release(unit);
+                        unit.Worker.Assign(new EquipJob(b, chosen));
+                        Say($"{villager.DisplayName} {(chosen == VillagerRole.Villager ? "teçhizatını çıkarıyor" : "kuşanıyor")}.");
                     }
                 }
                 GUI.enabled = true;
             }
         }
 
-        void DrawChurchRow(Building b, Unit unit, Villager villager, VillagerRole role, SpawnableDefinition coin)
+        void DrawChurchRow(Building b, Villager villager, VillagerRole role)
         {
             var info = b.Info;
-            int coins = coin != null ? Building.TreasuryCount(coin) : 0;
-            using (new GUILayout.HorizontalScope())
+            if (info != null && info.unlocksPriest && role != VillagerRole.Priest && role != VillagerRole.Bard)
             {
-                bool hurt = villager != null && villager.Needs.Health.current < villager.Needs.Health.max;
-                bool healedToday = villager != null && villager.Memory.healedDay == GameClock.Today;
-                GUI.enabled = villager != null && coin != null && hurt && !healedToday && coins >= info.healCost;
-                string healLabel = $"Heal +{info.healAmount} ({info.healCost} coins)" + (!hurt ? " - healthy" : healedToday ? " - once a day" : "");
-                if (GUILayout.Button(healLabel))
+                if (priestPending != villager)
                 {
-                    if (b.TryChurchHeal(villager, out string reason)) Say($"{villager.DisplayName} was healed.");
-                    else Say(reason);
+                    if (GUILayout.Button(new GUIContent("Rahip Ol", "Rahip yalnızca iyileştirir: bütün iş ve silah statları kalıcı olarak 0 olur.")))
+                        priestPending = villager;
                 }
-                GUI.enabled = false;
-                GUILayout.Button($"Pay indulgence ({info.indulgenceCost} coins)");
-                GUI.enabled = true;
+                else
+                {
+                    GUILayout.Label("Bütün iş ve silah statları sıfırlanır; geri dönüşü yok.");
+                    using (new GUILayout.HorizontalScope())
+                    {
+                        if (GUILayout.Button("Evet, rahip olsun"))
+                        {
+                            villager.SetRole(VillagerRole.Priest);
+                            priestPending = null;
+                            Say($"{villager.DisplayName} artık rahip.");
+                        }
+                        if (GUILayout.Button("Vazgeç")) priestPending = null;
+                    }
+                }
             }
-            using (new GUILayout.HorizontalScope())
+            // Miracle (Healing 20): once a week, in the church, a villager who died in the last days comes back
+            if (role == VillagerRole.Priest && villager.Stats.Has(StatType.Healing, 20))
             {
-                GUI.enabled = villager != null && coin != null && coins >= info.randomSkillCost;
-                if (GUILayout.Button($"Random skill +1 ({info.randomSkillCost} coins)") && RandomSkill(villager, coin, info.randomSkillCost, out string what))
-                    Say($"{villager.DisplayName}: {what}");
-                GUI.enabled = true;
-                if (info.unlocksPriest && role != VillagerRole.Priest && villager != null && GUILayout.Button("Become priest"))
-                {
-                    villager.SetRole(VillagerRole.Priest);
-                    Say($"{villager.DisplayName} is now a priest.");
-                }
+                var s = StatSettings.Current;
+                bool ready = GameCalendar.Day - villager.Memory.miracleDay >= 7;
+                var graves = Graveyard.Recent(s.miracleDays);
+                if (!ready) GUILayout.Label("Mucize: bu hafta kullanıldı.");
+                else if (graves.Count == 0) GUILayout.Label($"Mucize: son {s.miracleDays} günde ölen yok.");
+                else
+                    foreach (var g in graves)
+                        if (GUILayout.Button($"Mucize: {g.name} geri çağır")) Miracle(b, villager, g);
             }
         }
 
-        /// <summary>Church: a random stat (that can still grow) gets a level for gold coins.</summary>
-        static bool RandomSkill(Villager v, SpawnableDefinition coin, int cost, out string what)
+        void Miracle(Building church, Villager priest, Graveyard.Grave g)
         {
-            what = null;
-            var candidates = new List<StatType>();
-            foreach (var s in StatInfo.All)
-                if (v.Stats.CanDo(s) && v.Stats.Base(s) < StatBlock.MaxLevel && s != StatType.Healing) candidates.Add(s);
-            if (candidates.Count == 0 || !Building.SpendFromTreasury(coin, cost)) return false;
-            var stat = candidates[Random.Range(0, candidates.Count)];
-            v.Stats.Set(stat, v.Stats.Base(stat) + 1);
-            what = $"{StatInfo.Name(stat)} +1 ({v.Stats.Base(stat)}).";
-            v.AddJournal($"Bought a blessing at the church: {what}");
-            return true;
+            var spawner = StartingPartySpawner.Instance;
+            if (spawner == null || g == null) return;
+            var save = JsonUtility.FromJson<CharacterSave.VillagerSave>(g.json);
+            if (save == null) return;
+            var door = church.DoorPoint;
+            save.x = door.x;
+            save.y = door.y - 0.5f;
+            save.hostUid = 0;
+            save.perched = false;
+            var v = CharacterSave.Instantiate(spawner, save, false);
+            if (v == null) return;
+            Graveyard.Remove(g);
+            priest.Memory.miracleDay = GameCalendar.Day;
+            priest.SetMoodShare(priest.MoodShare * (1f - StatSettings.Current.miracleMoodCost));
+            v.AddJournal(JournalLines.Revived);
+            KingOfNothing.Visuals.Effects.Play(KingOfNothing.Visuals.FxKind.Heal, v.GroundPoint + new Vector2(0f, 0.5f), 1.2f);
+            Say($"{v.DisplayName} karanlıktan geri döndü.");
         }
 
         // ------------------------------------------------------------------ inventory
@@ -239,14 +254,15 @@ namespace KingOfNothing.Interaction
             if (b == null) return;
             var info = b.Info;
             var inventory = b.Inventory;
-            if (!b.IsUsable) GUILayout.Label(b.IsComplete ? "Destroyed: repair it to use the inventory." : "Only finished buildings store items.");
-            GUILayout.Label($"Slots: {inventory.UsedSlots}/{inventory.SlotCount}, {inventory.SlotCapacity} per item");
+            if (!b.IsUsable) GUILayout.Label(b.IsComplete ? "Yıkık: envanteri kullanmak için onarılmalı." : "Yalnızca bitmiş binalar eşya saklar.");
+            GUILayout.Label($"Yuva: {inventory.UsedSlots}/{inventory.SlotCount}, her eşyadan en çok {inventory.SlotCapacity}");
+            DescribeFeatures(b);
             if (info != null && info.privateStorage)
             {
-                GUILayout.Label("Training storage: trainings here take their cost from it (not part of the kingdom's stores).");
+                GUILayout.Label("Eğitim deposu: buradaki eğitimler bedelini bu depodan alır (krallığın deposuna sayılmaz).");
                 foreach (var r in b.Requests)
-                    if (r != null && r.item != null) GUILayout.Label($"Requested from the haulers: {r.item.DisplayName} {r.count}");
-                if (b.Requests.Count > 0 && GUILayout.Button("Cancel the requests")) b.ClearRequests();
+                    if (r != null && r.item != null) GUILayout.Label($"Taşıyıcılardan istenen: {r.item.DisplayName} {r.count}");
+                if (b.Requests.Count > 0 && GUILayout.Button("İstekleri iptal et")) b.ClearRequests();
             }
             if (info != null && info.IsFurnace)
             {
@@ -254,32 +270,34 @@ namespace KingOfNothing.Interaction
                 {
                     var parts = new List<string>();
                     foreach (var i in r.inputs) if (i != null && i.item != null) parts.Add($"{i.amount} {i.item.DisplayName}");
-                    GUILayout.Label($"{r.name}: {string.Join(" + ", parts)} -> {r.outputAmount} {Name(r.output)} ({r.seconds:0.#} s at baking 10)");
+                    GUILayout.Label($"{r.name}: {string.Join(" + ", parts)} → {r.outputAmount} {Name(r.output)}");
                 }
-                GUILayout.Label(b.FurnaceWorking ? $"A baker works it: {b.CurrentRecipe?.name} {Mathf.RoundToInt(b.FurnaceCycleProgress * 100f)}%"
-                                                 : "Idle: it only works with a baker (Work the furnace, or the Baking work type).");
+                GUILayout.Label(b.FurnaceWorking ? $"Bir fırıncı çalışıyor: {b.CurrentRecipe?.name} %{Mathf.RoundToInt(b.FurnaceCycleProgress * 100f)}"
+                                                 : "Boşta: yalnızca bir fırıncıyla çalışır (Fırında çalış ya da Fırıncılık işi).");
             }
 
             var selection = SelectionManager.Instance != null ? SelectionManager.Instance.Selected : null;
             bool hasUnits = selection != null && selection.Count > 0;
             inventoryScroll = GUILayout.BeginScrollView(inventoryScroll, GUILayout.MaxHeight(320f));
-            if (inventory.UsedSlots == 0) GUILayout.Label("Empty.");
+            if (inventory.UsedSlots == 0) GUILayout.Label("Boş.");
             foreach (var slot in new List<InventorySlot>(inventory.Slots))
             {
                 if (slot == null || slot.item == null) continue;
                 using (new GUILayout.HorizontalScope())
                 {
                     BuildMenuController.DrawItem(GUILayoutUtility.GetRect(24f, 24f, GUILayout.Width(24f)), slot.item);
-                    GUILayout.Label($"{slot.item.DisplayName}: {slot.count}/{inventory.SlotCapacity}");
+                    float days = slot.SoonestDays;
+                    string fresh = days < 0f ? "" : days <= 0f ? " · bozuk" : $" · {days:0.#} gün taze";
+                    GUILayout.Label($"{slot.item.DisplayName}: {slot.count}/{inventory.SlotCapacity}{fresh}");
                     GUI.enabled = hasUnits && b.IsUsable;
-                    if (GUILayout.Button(new GUIContent("Take out", "A selected character carries it out as loot"), GUILayout.Width(80f)))
+                    if (GUILayout.Button(new GUIContent("Çıkar", "Seçili bir köylü ganimet olarak dışarı taşır"), GUILayout.Width(64f)))
                         TakeOut(b, slot.item, selection);
                     GUI.enabled = true;
                 }
             }
             GUILayout.EndScrollView();
-            if (!hasUnits && inventory.UsedSlots > 0) GUILayout.Label("Select a character to take items out.");
-            if (GUILayout.Button("Close")) inventoryOf = null;
+            if (!hasUnits && inventory.UsedSlots > 0) GUILayout.Label("Eşya çıkarmak için bir köylü seç.");
+            if (GUILayout.Button("Kapat")) inventoryOf = null;
             GUI.DragWindow();
         }
 

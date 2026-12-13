@@ -81,7 +81,7 @@ TextureImporter:
     heightScale: 0.25
     normalMapFilter: 0
     flipGreenChannel: 0
-  isReadable: 0
+  isReadable: 1
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
@@ -103,7 +103,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -170,441 +170,463 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: TNT_Red_0
+      name: TNT_Red_0_0
       rect:
         serializedVersion: 2
-        x: 57
-        y: 440
-        width: 88
-        height: 70
+        x: 0
+        y: 384
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 8d703c3146a6ce710800000000000000
-      internalID: 1723869735436879832
+      spriteID: 903e4d04be8f2be4d905f9d09df3bd97
+      internalID: 1651467270
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: TNT_Red_1
+      name: TNT_Red_0_1
       rect:
         serializedVersion: 2
-        x: 250
-        y: 440
-        width: 85
-        height: 70
+        x: 192
+        y: 384
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 1b8e0c629ebbf70c0800000000000000
-      internalID: -4575732086333183823
+      spriteID: 4d9ca612160ad3247ad39996234f3b51
+      internalID: 120248764
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: TNT_Red_2
+      name: TNT_Red_0_2
       rect:
         serializedVersion: 2
-        x: 443
-        y: 440
-        width: 85
-        height: 70
+        x: 384
+        y: 384
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: c9c4e818494866980800000000000000
-      internalID: -8545997469525324644
+      spriteID: b02949a405dbec9488e9d5a7583d9a29
+      internalID: -541534950
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: TNT_Red_3
+      name: TNT_Red_0_3
       rect:
         serializedVersion: 2
-        x: 634
-        y: 440
-        width: 88
-        height: 68
+        x: 576
+        y: 384
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: d3fe362efddde8600800000000000000
-      internalID: 472558964566126397
+      spriteID: 4708bfbb8aae6df47a6a4ebc5bf204d7
+      internalID: -2122103542
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: TNT_Red_4
+      name: TNT_Red_0_4
       rect:
         serializedVersion: 2
-        x: 824
-        y: 440
-        width: 88
-        height: 67
+        x: 768
+        y: 384
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 76bcc2c709b7592d0800000000000000
-      internalID: -3272573693725979801
+      spriteID: e2ed6da51a7f2fe439f122248187f859
+      internalID: -154027616
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: TNT_Red_5
+      name: TNT_Red_0_5
       rect:
         serializedVersion: 2
-        x: 1016
-        y: 440
-        width: 84
-        height: 68
+        x: 960
+        y: 384
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 79f101b6b71c88830800000000000000
-      internalID: 4073718598777970583
+      spriteID: 8511a2b490b81ec468f3d73f5052fc57
+      internalID: -1572047110
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: TNT_Red_6
+      name: TNT_Red_0_6
       rect:
         serializedVersion: 2
-        x: 1099
-        y: 487
-        width: 6
-        height: 6
+        x: 1152
+        y: 384
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 471668854ed6356e0800000000000000
-      internalID: -1850014194413969036
+      spriteID: c915093411051d2418a48f015d22e28d
+      internalID: 259792941
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: TNT_Red_7
+      name: TNT_Red_1_0
       rect:
         serializedVersion: 2
-        x: 59
-        y: 250
-        width: 82
-        height: 66
+        x: 0
+        y: 192
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 6b6b890f846b8a060800000000000000
-      internalID: 6965017248118912694
+      spriteID: 7d6c31fdda45fc94d968a06e68f7d9ac
+      internalID: 134114417
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: TNT_Red_8
+      name: TNT_Red_1_1
       rect:
         serializedVersion: 2
-        x: 252
-        y: 250
-        width: 82
-        height: 69
+        x: 192
+        y: 192
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: ca3bb3528c1526fc0800000000000000
-      internalID: -3503147640080845908
+      spriteID: c02a03a6e700d20408ddfa2a32f2c068
+      internalID: -888827503
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: TNT_Red_9
+      name: TNT_Red_1_2
       rect:
         serializedVersion: 2
-        x: 443
-        y: 250
-        width: 85
-        height: 62
+        x: 384
+        y: 192
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 9547e4fce83c88820800000000000000
-      internalID: 2920799376480564313
+      spriteID: 58d9e18a5dfba1f4e9b90cc692dd8f79
+      internalID: -1024914565
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: TNT_Red_10
+      name: TNT_Red_1_3
       rect:
         serializedVersion: 2
-        x: 633
-        y: 250
-        width: 87
-        height: 66
+        x: 576
+        y: 192
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 1143cc49d804477b0800000000000000
-      internalID: -5227482290639326191
+      spriteID: b486ba4dd7ac1a34c9281d67fe54e4f4
+      internalID: 2127991537
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: TNT_Red_11
+      name: TNT_Red_1_4
       rect:
         serializedVersion: 2
-        x: 824
-        y: 250
-        width: 84
-        height: 69
+        x: 768
+        y: 192
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: b98aa25c9bed76950800000000000000
-      internalID: 6442362681435007131
+      spriteID: 2950e9c8421094143bfd0fa4390d19f0
+      internalID: -1715034990
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: TNT_Red_12
+      name: TNT_Red_1_5
       rect:
         serializedVersion: 2
-        x: 1017
-        y: 250
-        width: 82
-        height: 62
+        x: 960
+        y: 192
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: e8b02193b916c5280800000000000000
-      internalID: -9053253831616230514
+      spriteID: 97f97632dcc9fbf4eb427651698acf0d
+      internalID: 636029160
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: TNT_Red_13
+      name: TNT_Red_1_6
       rect:
         serializedVersion: 2
-        x: 54
-        y: 56
-        width: 79
-        height: 74
+        x: 1152
+        y: 192
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 9ccf2f078b0f0fb80800000000000000
-      internalID: -8362919833067389751
+      spriteID: fc3d00ead37b8184cb0b60d45b0eaa65
+      internalID: -1751530137
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: TNT_Red_14
+      name: TNT_Red_2_0
       rect:
         serializedVersion: 2
-        x: 242
-        y: 56
-        width: 78
-        height: 77
+        x: 0
+        y: 0
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 714b4ebb6c9c3ce80800000000000000
-      internalID: -8159456244472171497
+      spriteID: dabf0c139b9149440b854db7f4a944a3
+      internalID: 1247629007
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: TNT_Red_15
+      name: TNT_Red_2_1
       rect:
         serializedVersion: 2
-        x: 439
-        y: 56
-        width: 77
-        height: 62
+        x: 192
+        y: 0
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 7ceb6e309722d9270800000000000000
-      internalID: 8258795194819198663
+      spriteID: e4f8920bf60b5e14d8a9497a506a9290
+      internalID: 1710637613
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: TNT_Red_16
+      name: TNT_Red_2_2
       rect:
         serializedVersion: 2
-        x: 633
-        y: 56
-        width: 76
-        height: 65
+        x: 384
+        y: 0
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: a6423b210ae71fe20800000000000000
-      internalID: 3382624021105550442
+      spriteID: c07d7bdf36663c64094590ddb6dcd17f
+      internalID: 1138051948
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: TNT_Red_17
+      name: TNT_Red_2_3
       rect:
         serializedVersion: 2
-        x: 824
-        y: 56
-        width: 75
-        height: 70
+        x: 576
+        y: 0
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: d8b1b70624d914810800000000000000
-      internalID: 1747851038808546189
+      spriteID: cc89b7238323c5148a4b5b72ea43a48e
+      internalID: 855058466
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: TNT_Red_18
+      name: TNT_Red_2_4
       rect:
         serializedVersion: 2
-        x: 1014
-        y: 56
-        width: 66
-        height: 83
+        x: 768
+        y: 0
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 0d4d2923e84d290f0800000000000000
-      internalID: -1111592450808163120
+      spriteID: 05545953564346c4bb6674340f162a37
+      internalID: -531483470
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: TNT_Red_19
+      name: TNT_Red_2_5
       rect:
         serializedVersion: 2
-        x: 1210
-        y: 56
-        width: 68
-        height: 74
+        x: 960
+        y: 0
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 2d18a89a120186b30800000000000000
-      internalID: 4280689182580048338
+      spriteID: 8335d0475d23f4e44b78d24f695910aa
+      internalID: 1254532847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TNT_Red_2_6
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 0
+        width: 192
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63707f95f88855843aec7752a875ceee
+      internalID: 178277196
       vertices: []
       indices: 
       edges: []
@@ -622,7 +644,28 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      TNT_Red_0_0: 1651467270
+      TNT_Red_0_1: 120248764
+      TNT_Red_0_2: -541534950
+      TNT_Red_0_3: -2122103542
+      TNT_Red_0_4: -154027616
+      TNT_Red_0_5: -1572047110
+      TNT_Red_0_6: 259792941
+      TNT_Red_1_0: 134114417
+      TNT_Red_1_1: -888827503
+      TNT_Red_1_2: -1024914565
+      TNT_Red_1_3: 2127991537
+      TNT_Red_1_4: -1715034990
+      TNT_Red_1_5: 636029160
+      TNT_Red_1_6: -1751530137
+      TNT_Red_2_0: 1247629007
+      TNT_Red_2_1: 1710637613
+      TNT_Red_2_2: 1138051948
+      TNT_Red_2_3: 855058466
+      TNT_Red_2_4: -531483470
+      TNT_Red_2_5: 1254532847
+      TNT_Red_2_6: 178277196
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

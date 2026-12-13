@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cc00b9b52253603449d73501ff072d07, type: 3}
   m_Name: School
   m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.World.BuildingDefinition
-  displayName: School
+  displayName: Okul
   kind: 16
   frames:
   - {fileID: 21300000, guid: 4140465d2d71b4a6a83a1be32f0a9880, type: 3}
@@ -42,10 +42,23 @@ MonoBehaviour:
   stump: {fileID: 0}
   foodValue: 0
   rawFood: 0
+  cookedEquivalent: 0
+  freshDays: 0
+  placeholderId: 
+  healthDice:
+    count: 0
+    sides: 0
+    bonus: 0
+  flammable: 1
   buildingType: 1
-  description: 'Barracks: villagers train their work stats here (paid from its own
-    storage).'
+  description: "K\xF6yl\xFCler burada statlar\u0131n\u0131 e\u011Fitir (Okul, Barracks)."
   menuIcon: {fileID: 0}
+  colorSprites:
+  - {fileID: 21300000, guid: 4140465d2d71b4a6a83a1be32f0a9880, type: 3}
+  - {fileID: 21300000, guid: 2c44e74a256b04ce7961e81d0cae29e5, type: 3}
+  - {fileID: 21300000, guid: 4662086ff40e74adaae2e3b21872ada7, type: 3}
+  - {fileID: 21300000, guid: 1afe493e049254cfc884ffa58152ca50, type: 3}
+  - {fileID: 21300000, guid: e39c44d354e0a47ec89630128209e801, type: 3}
   finishedScale: 1
   centerOnFootprint: 0
   drawUnderCharacters: 0
@@ -84,7 +97,7 @@ MonoBehaviour:
   inventorySlots: 6
   slotCapacity: 100
   perchOffset: {x: 0, y: 2.3}
-  mannedHealthBonus: 100
+  mannedHealthBonus: 20
   archerRangeMultiplier: 2
   archeryBonusPerStep: 1
   archeryBonusMax: 5
@@ -114,4 +127,4 @@ MonoBehaviour:
   mineOutput: {fileID: 0}
   mineInterval: 5
   mineReserve: 500
-  buildingDataVersion: 4
+  buildingDataVersion: 15

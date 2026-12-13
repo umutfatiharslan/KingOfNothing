@@ -1,0 +1,119 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc00b9b52253603449d73501ff072d07, type: 3}
+  m_Name: Storage
+  m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.World.BuildingDefinition
+  displayName: Depo
+  kind: 16
+  frames: []
+  animate: 0
+  animationFps: 10
+  prefabOverride: {fileID: 0}
+  visualScale: 1
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  footprint: {x: 2, y: 2}
+  groundInset: 0.2
+  blocksBuilding: 1
+  walkThrough: 0
+  walkThroughSpeed: 1
+  hitboxSize: {x: 1.7, y: 1.4}
+  hitboxOffset: {x: 0, y: -0.15}
+  fadeWhenHidingCharacter: 1
+  movementConfigured: 1
+  resourceType: 0
+  maxHealth: 600
+  yieldAmount: 0
+  drops: []
+  stackSize: 1
+  damagedFrames: []
+  movableByCharacters: 0
+  interactionTool: 0
+  dataVersion: 2
+  stump: {fileID: 0}
+  foodValue: 0
+  rawFood: 0
+  cookedEquivalent: 0
+  freshDays: 0
+  placeholderId: bld_storage
+  healthDice:
+    count: 0
+    sides: 0
+    bonus: 0
+  flammable: 1
+  buildingType: 12
+  description: Erzak ve malzeme deposu.
+  menuIcon: {fileID: 0}
+  colorSprites:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  finishedScale: 1
+  centerOnFootprint: 0
+  drawUnderCharacters: 0
+  constructionStages: []
+  destroyedStages: []
+  destroyedHealth: 200
+  spawnDestroyed: 0
+  activeSprite: {fileID: 0}
+  tileStart: {fileID: 0}
+  tileMiddle: {fileID: 0}
+  tileEnd: {fileID: 0}
+  maxCount: -1
+  buildCost:
+  - item: {fileID: 11400000, guid: 84b4c11467022ff4896d4d95d158e3b3, type: 2}
+    amount: 40
+    chance: 1
+  - item: {fileID: 11400000, guid: 7159892eb7cf8fa41892075218a83164, type: 2}
+    amount: 10
+    chance: 1
+  gameOverWhenDestroyed: 0
+  capacity: 0
+  villagersCanEnter: 1
+  soldiersCanEnter: 1
+  priestsCanEnter: 1
+  doorOffset: {x: 0, y: -0.35}
+  inventorySlots: 8
+  slotCapacity: 100
+  perchOffset: {x: 0, y: 2.3}
+  mannedHealthBonus: 500
+  archerRangeMultiplier: 2
+  archeryBonusPerStep: 1
+  archeryBonusMax: 5
+  archeryBonusInterval: 60
+  healCost: 20
+  indulgenceCost: 10
+  randomSkillCost: 1000
+  unlocksPriest: 0
+  healAmount: 20
+  allowsClassChange: 0
+  privateStorage: 0
+  furnaceInputA: {fileID: 0}
+  furnaceInputAAmount: 1
+  furnaceInputB: {fileID: 0}
+  furnaceInputBAmount: 3
+  furnaceOutput: {fileID: 0}
+  furnaceOutputAmount: 1
+  furnaceSeconds: 8
+  furnaceRecipes: []
+  smokeFrames: []
+  smokeHeight: 3
+  smokeOffset: {x: 0.2, y: 1.4}
+  smokeInterval: 0.35
+  smokeLifetime: 2.4
+  smokeScale: 0.8
+  isBridge: 0
+  mineOutput: {fileID: 0}
+  mineInterval: 5
+  mineReserve: 500
+  buildingDataVersion: 15

@@ -1,12 +1,14 @@
 using System.Collections.Generic;
+using KingOfNothing.Core;
 using KingOfNothing.Units;
+using KingOfNothing.Visuals;
 using KingOfNothing.World;
 using KingOfNothing.World.Buildings;
+using KingOfNothing.World.Climate;
 using UnityEngine;
 
 namespace KingOfNothing.Characters
 {
-    /// <summary>What a character is doing (character list, bio).</summary>
     public enum Activity
     {
         Idle,
@@ -18,17 +20,21 @@ namespace KingOfNothing.Characters
         Recreation,
         Patrol,
         Training,
-        ScarecrowTraining,
-        Hospital,
+        DummyTraining,
+        Resting,
         Healing,
+        Warming,
+        Playing,
+        Equipping,
+        Captive,
     }
 
     /// <summary>
-    /// The daily routine of a character (RimWorld style): it follows its day plan (Schedule: work / recreation /
-    /// sleep per hour) and its work priorities (Work panel), eats when hungry, goes to its training, to the church
-    /// when an army training hurt it, sleeps in its home. Soldiers train on scarecrows during work hours and patrol
-    /// around the settlement in their recreation hours. Player orders always win: after a work order the routine
-    /// comes back, after a plain move order the character holds its place until "Resume routine" or sleeping time.
+    /// The daily routine of a villager when the player gives no order: the day plan (work 06-18, free time 18-22,
+    /// sleep 22-06 by default), needs first (a freezing villager walks to the nearest heat source, a hungry one eats,
+    /// a wounded one rests in the church: health never comes back by itself), then the block of the plan. Soldiers
+    /// guard in work hours and hit the dummy in their free time; priests heal; Ozan only plays. A villager whose mood
+    /// collapsed leaves work and sits.
     /// </summary>
     [DisallowMultipleComponent]
     public class CharacterBrain : MonoBehaviour
@@ -39,22 +45,24 @@ namespace KingOfNothing.Characters
         UnitJob assigned;
         Activity assignedActivity;
         float nextThink;
-        bool needsHospital;
         float noFoodUntil;
         float noWorkUntil;
+        float noRestUntil;
         Building routineHost;
         string doing = "";
         Activity activity;
         int lastHour = -1;
-        float trainingLossCarry;
+        StatType? currentWorkStat;
 
         public Activity Activity => activity;
-        /// <summary>Text for the character list ("Chopping Tree 2", "Sleeping in House 1").</summary>
         public string Doing => doing;
         public bool IsSleeping => activity == Activity.Sleeping;
+        /// <summary>A point a villager on his routine stops to watch (the Smiling Knight's duel), or null.</summary>
+        public static System.Func<Villager, Vector2?> Spectacle;
+        /// <summary>The work stat of the routine job being done (favourite work mood, title counters).</summary>
+        public StatType? CurrentWorkStat => activity == Activity.Working ? currentWorkStat : null;
 
         static CharacterSettings C => CharacterSettings.Current;
-        static StatSettings S => StatSettings.Current;
 
         void Awake()
         {
@@ -81,7 +89,6 @@ namespace KingOfNothing.Characters
             {
                 if (state == JobState.Failed && job.TargetObject != null) JobTargets.MarkFailed(job.TargetObject, 45f);
                 if (job is EatJob && state == JobState.Failed) noFoodUntil = Time.time + 20f;
-                if (job is HospitalJob) needsHospital = false;
                 if (job is EnterBuildingJob enter && state == JobState.Done) routineHost = unit.Host as Building;
                 if (job is SleepJob && state == JobState.Done) routineHost = unit.Host as Building;
                 nextThink = Mathf.Min(nextThink, Time.time + 0.1f);
@@ -94,85 +101,120 @@ namespace KingOfNothing.Characters
         // ------------------------------------------------------------------ player orders
 
         /// <summary>
-        /// The player gave an order (SelectionManager / actions menu). A plain move holds the character at its spot;
-        /// any order stops the training (it can be resumed in the building's training window).
+        /// Will the villager follow an order? A collapsed mood refuses half of them (head shake); captives cannot.
+        /// Ozan does no work at all.
         /// </summary>
+        public bool AcceptOrder(bool isWork)
+        {
+            if (villager == null || villager.IsDead) return false;
+            if (villager.IsCaptive || villager.IsEquipping) return false;
+            if (villager.IsBard && isWork)
+            {
+                Refuse();
+                return false;
+            }
+            if (villager.MoodBand == MoodBand.Collapse && Dice.Chance(C.collapseRefusal))
+            {
+                Refuse();
+                villager.AddJournal(JournalLines.Refused);
+                return false;
+            }
+            if (isWork && villager.Memory.revoltDay == GameCalendar.Day)
+            {
+                Refuse();
+                return false;
+            }
+            return true;
+        }
+
+        void Refuse()
+        {
+            BodyLanguage.Play(villager, BodyCue.HeadShake, -1f, true);
+        }
+
         public void OnPlayerOrder(bool moveOnly)
         {
             if (villager == null) return;
-            villager.OnPlayerOrder();
+            villager.Memory.commandBoostUntil = Time.time + StatSettings.Current.agileSeconds;
             villager.Memory.manualHold = moveOnly;
             if (villager.Training.active && !TrainingInside())
             {
                 villager.Training.Stop();
-                villager.AddJournal("Training interrupted by an order.");
             }
-            needsHospital = false;
             assigned = null;
             routineHost = null;
         }
 
-        /// <summary>Back to the day plan.</summary>
+        /// <summary>Runs somewhere on his own (a revolt, a flight): a routine walk the player can stop.</summary>
+        public void RunTo(Vector2 point)
+        {
+            Assign(new WalkToJob(point, "Kaçıyor"), Activity.Holding);
+        }
+
         public void ResumeRoutine()
         {
             villager.Memory.manualHold = false;
             nextThink = Time.time;
         }
 
-        // ------------------------------------------------------------------ every frame: needs of the current activity
+        // ------------------------------------------------------------------ decisions
 
         void Update()
         {
-            if (villager == null || unit == null) return;
-            float hours = GameClock.HoursFromSeconds(Time.deltaTime);
-            ApplyActivityEffects(hours);
-            if (activity == Activity.Training) TickTraining(hours);
+            if (villager == null || unit == null || villager.IsDead) return;
             int hour = GameClock.CurrentHour;
             if (hour != lastHour)
             {
                 lastHour = hour;
                 nextThink = Time.time; // a new hour may be a new block of the plan
             }
+            if (activity == Activity.Training) TickTraining(GameClock.HoursFromSeconds(Time.deltaTime));
             if (Time.time < nextThink) return;
             nextThink = Time.time + C.thinkInterval;
             Think();
         }
 
-        void ApplyActivityEffects(float hours)
-        {
-            var c = C;
-            var needs = villager.Needs;
-            switch (activity)
-            {
-                case Activity.Sleeping:
-                    bool inBed = unit.Host != null;
-                    villager.Heal((inBed ? c.sleepRegenInBed : c.sleepRegenOnGround) * hours, null, false);
-                    needs.Morale.Change(c.sleepMoralePerHour * hours);
-                    break;
-                case Activity.Recreation:
-                    needs.Morale.Change(c.recreationMoralePerHour * hours);
-                    break;
-                case Activity.Working:
-                case Activity.Training:
-                case Activity.ScarecrowTraining:
-                case Activity.Healing:
-                    needs.Morale.Change(-c.workMoraleLossPerHour * hours);
-                    break;
-            }
-        }
-
-        // ------------------------------------------------------------------ decisions
-
         void Think()
         {
-            if (unit.IsStunned) return;
+            var status = villager.Status;
+            if (status != null && (status.Disabled || status.IsImmobile)) return;
+            if (villager.IsCaptive)
+            {
+                if (worker != null && worker.Current != null) worker.ClearJobs();
+                unit.Stop();
+                Set(Activity.Captive, "Esir");
+                return;
+            }
+            if (villager.IsEquipping)
+            {
+                Set(Activity.Equipping, "Kuşanıyor");
+                return;
+            }
             var current = worker != null ? worker.Current : null;
-
+            // A revolting slave runs for the edge of the map; caught, he idles the day away
+            if (villager.Memory.revoltDay == GameCalendar.Day && (current == null || current.IsRoutine))
+            {
+                Set(Activity.Holding, "İsyan ediyor");
+                return;
+            }
             // A player job is running
             if (current != null && !current.IsRoutine)
             {
                 Set(Activity.PlayerOrder, current.Activity);
                 return;
+            }
+            // Something worth watching (the Smiling Knight's duel): villagers on their routine stop and look
+            if (Spectacle != null)
+            {
+                var look = Spectacle(villager);
+                if (look.HasValue)
+                {
+                    if (current != null) worker.ClearJobs();
+                    unit.Stop();
+                    unit.Face(look.Value - villager.GroundPoint);
+                    Set(Activity.Holding, "Düelloyu izliyor");
+                    return;
+                }
             }
             var block = villager.BlockAt(GameClock.CurrentHour);
             var memory = villager.Memory;
@@ -180,7 +222,7 @@ namespace KingOfNothing.Characters
             {
                 if (block != ScheduleBlock.Sleep)
                 {
-                    Set(Activity.Holding, unit.Host is Building h ? $"Staying in {h.DisplayName}" : "Holding position");
+                    Set(Activity.Holding, unit.Host is Building h ? $"{h.DisplayName} içinde bekliyor" : "Yerinde bekliyor");
                     return;
                 }
                 memory.manualHold = false;
@@ -189,20 +231,19 @@ namespace KingOfNothing.Characters
             // Inside a building for the routine: stay or come out
             if (unit.Host is Building host && StayInside(host, block)) return;
 
-            // Needs first
-            if (needsHospital && !(current is HospitalJob))
+            // Needs first: cold, hunger, wounds
+            if (villager.Climate.cold >= WorldRules.Current.freezingAt)
             {
-                var church = NearestChurch();
-                if (church != null)
+                if (Keep(current, Activity.Warming)) return;
+                var heat = HeatSource.Nearest(villager.GroundPoint, C.heatSeekRadius);
+                if (heat != null)
                 {
-                    Assign(new HospitalJob(church), Activity.Hospital);
+                    if (heat.interior != null && heat.interior.Accepts(unit, out _)) Assign(new EnterBuildingJob(heat.interior, false), Activity.Warming);
+                    else Assign(new WalkToJob(heat.Point + Random.insideUnitCircle * Mathf.Max(0.5f, heat.radius * 0.6f), "Isınmaya gidiyor"), Activity.Warming);
                     return;
                 }
-                needsHospital = false;
             }
-            if (current is HospitalJob) { Set(Activity.Hospital, current.Activity); return; }
-
-            if (villager.Needs.Satiety.current < C.eatThreshold && Time.time >= noFoodUntil)
+            if (villager.IsHungry && Time.time >= noFoodUntil)
             {
                 if (current is EatJob) { Set(Activity.Eating, current.Activity); return; }
                 if (FoodSources.Find(villager, out _, out _, out _))
@@ -211,30 +252,55 @@ namespace KingOfNothing.Characters
                     return;
                 }
                 noFoodUntil = Time.time + 20f;
+                villager.Say(PH.Bread, 0.3f);
             }
             if (current is EatJob) { Set(Activity.Eating, current.Activity); return; }
+            if (NeedsRest(block) && Time.time >= noRestUntil)
+            {
+                var church = NearestChurch();
+                if (church != null && church.Accepts(unit, out _))
+                {
+                    Assign(new EnterBuildingJob(church, false), Activity.Resting);
+                    return;
+                }
+                noRestUntil = Time.time + 30f;
+            }
+
+            if (villager.IsBard)
+            {
+                if (block == ScheduleBlock.Sleep) Sleep(current);
+                else Play(current);
+                return;
+            }
 
             switch (block)
             {
                 case ScheduleBlock.Sleep: Sleep(current); break;
                 case ScheduleBlock.Recreation:
                     if (TrainingWanted(true)) GoTrain(current);
-                    else if (VillagerRoles.IsSoldier(villager.Role)) Patrol(current);
+                    else if (villager.IsSoldier || villager.Origin == VillagerOrigin.Mercenary) DummyOrPatrol(current);
                     else Recreate(current, false);
                     break;
                 default: Work(current); break;
             }
         }
 
-        /// <summary>Keeps a routine character inside (sleeping, mining, training) or lets it out. True = it stays.</summary>
+        bool NeedsRest(ScheduleBlock block)
+        {
+            float hp = villager.Needs.Health.Normalized;
+            if (block == ScheduleBlock.Sleep) return false;
+            if (block == ScheduleBlock.Recreation) return hp < 0.75f;
+            return hp < 0.35f;
+        }
+
         bool StayInside(Building host, ScheduleBlock block)
         {
-            bool hungry = villager.Needs.Satiety.current < C.eatThreshold && Time.time >= noFoodUntil;
+            bool hungry = villager.IsHungry && Time.time >= noFoodUntil;
             var training = villager.Training;
-            // Training inside its building
+            // Training in the school
             if (training.active && host.Uid == training.buildingUid)
             {
-                if (block == ScheduleBlock.Sleep || !TrainingEligible(out _))
+                if (block == ScheduleBlock.Sleep || !TrainingService.Eligible(villager, out _))
                 {
                     host.Release(unit);
                     return false;
@@ -242,23 +308,37 @@ namespace KingOfNothing.Characters
                 if (hungry && FoodSources.Find(villager, out _, out _, out _))
                 {
                     training.resumeAfterMeal = true;
-                    villager.AddJournal("Left the training to eat.");
                     host.Release(unit);
                     return false;
                 }
-                Set(Activity.Training, $"Training {StatInfo.Name(training.stat)} in {host.DisplayName}");
+                Set(Activity.Training, $"{StatInfo.Name(training.stat)} eğitimi");
                 return true;
             }
             // Sleeping at home
-            if (block == ScheduleBlock.Sleep && (host == routineHost || host.Uid == villager.Memory.homeUid || host.Type == BuildingType.Castle))
+            if (block == ScheduleBlock.Sleep && (host == routineHost || host.Uid == villager.Memory.homeUid || host.Type == BuildingType.Castle || host.Type == BuildingType.House))
             {
-                Set(Activity.Sleeping, $"Sleeping in {host.DisplayName}");
+                Set(Activity.Sleeping, $"{host.DisplayName} içinde uyuyor");
+                return true;
+            }
+            // Resting in the church while wounded
+            if (host.Type == BuildingType.Church && villager.Needs.Health.Normalized < 0.98f && !hungry && block != ScheduleBlock.Sleep
+                && (block == ScheduleBlock.Recreation || villager.Needs.Health.Normalized < 0.6f))
+            {
+                Set(Activity.Resting, "Kilisede dinleniyor");
+                return true;
+            }
+            // Warming up in a warm house
+            if (villager.Climate.cold > 30f && GameCalendar.IsWinterLike && !hungry && host.GetComponent<HeatSource>() != null && host.GetComponent<HeatSource>().lit
+                && villager.Climate.cold >= WorldRules.Current.shiveringAt)
+            {
+                Set(Activity.Warming, $"{host.DisplayName} içinde ısınıyor");
                 return true;
             }
             // Mining inside a gold mine during work hours
             if (block == ScheduleBlock.Work && host.Info != null && host.Info.IsMine && !hungry && villager.PriorityOf(StatType.Mining) > 0)
             {
-                Set(Activity.Working, $"Mining in {host.DisplayName}");
+                currentWorkStat = StatType.Mining;
+                Set(Activity.Working, $"{host.DisplayName} içinde kazıyor");
                 return true;
             }
             host.Release(unit);
@@ -272,7 +352,6 @@ namespace KingOfNothing.Characters
             doing = text;
         }
 
-        /// <summary>Gives the character a routine job (replacing whatever routine job it had).</summary>
         void Assign(UnitJob job, Activity a)
         {
             job.IsRoutine = true;
@@ -282,7 +361,6 @@ namespace KingOfNothing.Characters
             Set(a, job.Activity);
         }
 
-        /// <summary>The routine job of this activity keeps running (true), or the old one is dropped.</summary>
         bool Keep(UnitJob current, Activity a)
         {
             if (current != null && current.IsRoutine && current == assigned && assignedActivity == a)
@@ -300,7 +378,11 @@ namespace KingOfNothing.Characters
         {
             if (Keep(current, Activity.Sleeping))
             {
-                if (current is SleepJob s && s.AsleepOnGround) Set(Activity.Sleeping, "Sleeping on the ground");
+                if (current is SleepJob s && s.AsleepOnGround)
+                {
+                    Set(Activity.Sleeping, "Yerde uyuyor");
+                    villager.Memory.sleptUnderLantern = LightSource.IsLitAt(villager.GroundPoint) && KingOfNothing.World.Nature.NightLantern.IsNear(villager.GroundPoint);
+                }
                 return;
             }
             var bed = Housing.BedFor(villager);
@@ -322,6 +404,25 @@ namespace KingOfNothing.Characters
             Assign(new PatrolJob(Settlement.Center), Activity.Patrol);
         }
 
+        void Play(UnitJob current)
+        {
+            if (Keep(current, Activity.Playing)) return;
+            Assign(new RecreationJob(Settlement.Center, C.recreationRadius * 0.6f, true), Activity.Playing);
+        }
+
+        /// <summary>Soldiers' free time: hitting the dummy (deathless learning), else patrolling.</summary>
+        void DummyOrPatrol(UnitJob current)
+        {
+            if (Keep(current, Activity.DummyTraining)) return;
+            var dummy = WorkGivers.FreeDummy(villager);
+            if (dummy != null)
+            {
+                Assign(new AttackJob(new List<ICombatTarget> { dummy }, true), Activity.DummyTraining);
+                return;
+            }
+            Patrol(current);
+        }
+
         void Work(UnitJob current)
         {
             if (TrainingWanted(false))
@@ -329,15 +430,15 @@ namespace KingOfNothing.Characters
                 GoTrain(current);
                 return;
             }
-            if (VillagerRoles.IsSoldier(villager.Role))
+            // Mood collapsed: leaves work and sits
+            if (villager.MoodBand == MoodBand.Collapse)
             {
-                if (Keep(current, Activity.ScarecrowTraining)) return;
-                var scarecrow = WorkGivers.FreeScarecrow(villager);
-                if (scarecrow != null)
-                {
-                    Assign(new AttackJob(new List<ICombatTarget> { scarecrow }, true), Activity.ScarecrowTraining);
-                    return;
-                }
+                Recreate(current, true);
+                Set(Activity.Recreation, "Oturuyor");
+                return;
+            }
+            if (villager.IsSoldier || villager.Origin == VillagerOrigin.Mercenary)
+            {
                 Patrol(current);
                 return;
             }
@@ -345,9 +446,10 @@ namespace KingOfNothing.Characters
             if (Keep(current, workActivity)) return;
             if (Time.time >= noWorkUntil)
             {
-                var job = NextWork();
+                var job = NextWork(out var stat);
                 if (job != null)
                 {
+                    currentWorkStat = stat;
                     Assign(job, workActivity);
                     return;
                 }
@@ -356,20 +458,23 @@ namespace KingOfNothing.Characters
             Recreate(current, true);
         }
 
-        /// <summary>Work types by priority (1 first), ties in the Work panel's column order.</summary>
-        UnitJob NextWork()
+        UnitJob NextWork(out StatType stat)
         {
             for (int priority = 1; priority <= 5; priority++)
                 foreach (var work in WorkTypes.All)
                 {
                     if (villager.PriorityOf(work) != priority) continue;
                     var job = WorkGivers.Find(villager, work);
-                    if (job != null) return job;
+                    if (job == null) continue;
+                    stat = work;
+                    return job;
                 }
+            // Aptitude: in free moments the villager goes to that tool by himself
+            stat = StatType.Building;
             return null;
         }
 
-        // ------------------------------------------------------------------ training
+        // ------------------------------------------------------------------ school
 
         bool TrainingInside()
         {
@@ -377,101 +482,31 @@ namespace KingOfNothing.Characters
             return t.active && unit.Host is Building b && b.Uid == t.buildingUid;
         }
 
-        Building TrainingBuilding()
-        {
-            var map = MapData.Instance;
-            var t = villager.Training;
-            return map != null && t.buildingUid > 0 ? map.FindObject(t.buildingUid) as Building : null;
-        }
-
-        /// <summary>The training can go on (building usable, not finished, health for an army training).</summary>
-        public bool TrainingEligible(out string reason)
-        {
-            reason = null;
-            var t = villager.Training;
-            if (!t.active) { reason = "No training"; return false; }
-            var b = TrainingBuilding();
-            if (b == null || !b.IsUsable) { reason = "The building is gone"; t.Stop(); return false; }
-            var stats = villager.Stats;
-            if (!stats.CanDo(t.stat) || stats.Base(t.stat) >= StatBlock.MaxLevel || stats.IsTrained(t.stat)) { reason = "Nothing to train"; t.Stop(); return false; }
-            if (b.Type == BuildingType.ArmyHouse && villager.Needs.Health.Normalized < S.trainingMinHealth) { reason = "Too hurt"; return false; }
-            return true;
-        }
-
-        /// <summary>Go (back) to the training: during work hours, or right after a meal (not at sleeping time).</summary>
         bool TrainingWanted(bool recreationBlock)
         {
             var t = villager.Training;
             if (!t.active || (recreationBlock && !t.resumeAfterMeal)) return false;
-            return TrainingEligible(out _);
+            return TrainingService.Eligible(villager, out _);
         }
 
         void GoTrain(UnitJob current)
         {
             if (Keep(current, Activity.Training)) return;
-            var b = TrainingBuilding();
+            var b = TrainingService.SchoolOf(villager);
             if (b == null || JobTargets.RecentlyFailed(b)) return;
             villager.Training.resumeAfterMeal = false;
             Assign(new EnterBuildingJob(b, false), Activity.Training);
         }
 
-        /// <summary>
-        /// Training progress while inside: game hours add up; an army house training hurts now and then (chance per
-        /// game hour to lose "target level" health, never below 1); below 25% health the character goes to the church.
-        /// </summary>
         void TickTraining(float hours)
         {
             if (!TrainingInside() || hours <= 0f) return;
-            var t = villager.Training;
-            var p = villager.Stats.Progress(t.stat);
-            int level = p.level;
-            if (p.trainingLevel != level)
+            if (TrainingService.Tick(villager, hours))
             {
-                p.trainingLevel = level;
-                p.trainingHours = 0f;
+                var b = TrainingService.SchoolOf(villager);
+                if (b != null) b.Release(unit);
+                nextThink = Time.time;
             }
-            p.trainingHours += hours;
-            var b = TrainingBuilding();
-            if (b != null && b.Type == BuildingType.ArmyHouse)
-            {
-                trainingLossCarry += hours;
-                while (trainingLossCarry >= 1f)
-                {
-                    trainingLossCarry -= 1f;
-                    if (Random.value < S.armyHealthLossChance)
-                    {
-                        int loss = level + 1;
-                        villager.LoseHealth(loss);
-                        FloatingText.Show(villager.transform, $"-{loss} health (training)", new Color(1f, 0.45f, 0.4f));
-                    }
-                }
-                if (villager.Needs.Health.Normalized < S.trainingMinHealth)
-                {
-                    villager.AddJournal($"Hurt in the {StatInfo.Name(t.stat)} training: going to the church.");
-                    b.Release(unit);
-                    needsHospital = true;
-                    activity = Activity.Hospital;
-                    nextThink = Time.time;
-                    return;
-                }
-            }
-            if (p.trainingHours >= S.TrainingHoursFor(level)) CompleteTraining(p);
-        }
-
-        void CompleteTraining(StatProgress p)
-        {
-            var t = villager.Training;
-            p.trainedLevel = p.level;
-            p.trainingLevel = -1;
-            p.trainingHours = 0f;
-            p.trainingPaid = false;
-            t.Stop();
-            float multiplier = S.TrainingMultiplier(p.level);
-            villager.AddJournal($"Finished the {StatInfo.Name(p.type)} training of level {p.level}: XP x{multiplier:0.0#} until level {p.level + 1}.");
-            FloatingText.Show(villager.transform, $"{StatInfo.Name(p.type)} trained: XP x{multiplier:0.0#}", C.levelUpColor, C.xpArrow);
-            var b = TrainingBuilding();
-            if (b != null) b.Release(unit);
-            nextThink = Time.time;
         }
 
         Building NearestChurch()
@@ -485,6 +520,37 @@ namespace KingOfNothing.Characters
                 if (d < bestDistance) { bestDistance = d; best = b; }
             }
             return best;
+        }
+    }
+
+    /// <summary>Walks to a point (warming up at a fire, going somewhere for the routine).</summary>
+    public sealed class WalkToJob : UnitJob
+    {
+        readonly Vector2 point;
+        readonly string label;
+        bool started;
+
+        public WalkToJob(Vector2 point, string label)
+        {
+            this.point = point;
+            this.label = label;
+        }
+
+        public override string Label => label;
+
+        public override void Begin(Unit unit)
+        {
+            unit.ClearWorkAnimation();
+            unit.MoveTo(point);
+            started = true;
+        }
+
+        public override JobState Tick(Unit unit, float deltaTime)
+        {
+            if (!started) Begin(unit);
+            if (unit.IsMoving) return JobState.Running;
+            // Stays at the spot until the routine decides otherwise
+            return JobState.Running;
         }
     }
 }

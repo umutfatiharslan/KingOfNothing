@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cc00b9b52253603449d73501ff072d07, type: 3}
   m_Name: BridgeVertical
   m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.World.BuildingDefinition
-  displayName: Bridge (vertical)
+  displayName: "K\xF6pr\xFC (dikey)"
   kind: 16
   frames:
   - {fileID: 1431257208, guid: df29ec13a8374d543bef09c5bc411ea5, type: 3}
@@ -42,10 +42,23 @@ MonoBehaviour:
   stump: {fileID: 0}
   foodValue: 0
   rawFood: 0
+  cookedEquivalent: 0
+  freshDays: 0
+  placeholderId: 
+  healthDice:
+    count: 0
+    sides: 0
+    bonus: 0
+  flammable: 1
   buildingType: 6
-  description: Makes water walkable. Joins other bridges end to end. Three building
-    / destroyed stages of 500 health.
+  description: "Suyu y\xFCr\xFCn\xFCr k\u0131lar; k\xF6pr\xFCler u\xE7 uca eklenir."
   menuIcon: {fileID: 0}
+  colorSprites:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
   finishedScale: 1
   centerOnFootprint: 1
   drawUnderCharacters: 1
@@ -101,7 +114,7 @@ MonoBehaviour:
   inventorySlots: 0
   slotCapacity: 100
   perchOffset: {x: 0, y: 2.3}
-  mannedHealthBonus: 100
+  mannedHealthBonus: 20
   archerRangeMultiplier: 2
   archeryBonusPerStep: 1
   archeryBonusMax: 5
@@ -131,4 +144,4 @@ MonoBehaviour:
   mineOutput: {fileID: 0}
   mineInterval: 5
   mineReserve: 500
-  buildingDataVersion: 4
+  buildingDataVersion: 15

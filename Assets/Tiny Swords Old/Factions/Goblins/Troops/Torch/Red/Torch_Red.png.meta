@@ -246,7 +246,7 @@ TextureImporter:
     heightScale: 0.25
     normalMapFilter: 0
     flipGreenChannel: 0
-  isReadable: 0
+  isReadable: 1
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
@@ -268,7 +268,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -335,1651 +335,771 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Torch_Red_0
+      name: Torch_Red_0_0
       rect:
         serializedVersion: 2
-        x: 52
-        y: 826
-        width: 76
-        height: 81
+        x: 0
+        y: 768
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 92698d6b1b06b45c0800000000000000
-      internalID: -4230181108591323607
+      spriteID: 536cbe41613cf514d8736a04dd64495f
+      internalID: -1407817821
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_1
+      name: Torch_Red_0_1
       rect:
         serializedVersion: 2
-        x: 242
-        y: 826
-        width: 77
-        height: 84
+        x: 192
+        y: 768
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 5c15c4c1da556b110800000000000000
-      internalID: 1276301746398581189
+      spriteID: b4b0164072cb58d4ca66201ddc6e73f3
+      internalID: -987624103
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_2
+      name: Torch_Red_0_2
       rect:
         serializedVersion: 2
-        x: 435
-        y: 826
-        width: 76
-        height: 84
+        x: 384
+        y: 768
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 9d88366fa18eb9570800000000000000
-      internalID: 8474622326328232153
+      spriteID: c33bba88615b5c54383d1238c9e61c41
+      internalID: 1485659265
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_3
+      name: Torch_Red_0_3
       rect:
         serializedVersion: 2
-        x: 450
-        y: 904
-        width: 10
-        height: 7
+        x: 576
+        y: 768
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 4344e281579af77c0800000000000000
-      internalID: -4071349217737685964
+      spriteID: 1996b4958f8054b45985f3e125431bb0
+      internalID: -1834825674
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_4
+      name: Torch_Red_0_4
       rect:
         serializedVersion: 2
-        x: 629
-        y: 826
-        width: 74
-        height: 86
+        x: 768
+        y: 768
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 3737e34ccbd9bb990800000000000000
-      internalID: -7369122931189845133
+      spriteID: 5772cf45fcc2c1b4a9d6f1f517c97a6c
+      internalID: -1453175683
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_5
+      name: Torch_Red_0_5
       rect:
         serializedVersion: 2
-        x: 630
-        y: 902
-        width: 11
-        height: 9
+        x: 960
+        y: 768
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: cf0e00ef71b40bc00800000000000000
-      internalID: 914313290774012156
+      spriteID: 4dafe8a767818414f872a09ca6470737
+      internalID: -1950509269
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_6
+      name: Torch_Red_0_6
       rect:
         serializedVersion: 2
-        x: 822
-        y: 897
-        width: 9
-        height: 17
+        x: 1152
+        y: 768
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 35743a0ebca724d90800000000000000
-      internalID: -7114989445226215597
+      spriteID: 6610d1fe84aa4034e869a34d13bceef6
+      internalID: 570579473
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_7
+      name: Torch_Red_1_0
       rect:
         serializedVersion: 2
-        x: 828
-        y: 826
-        width: 67
-        height: 81
+        x: 0
+        y: 576
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 9af307af2fef78260800000000000000
-      internalID: 7099923657110077353
+      spriteID: 9237d653f17ad874ab3f820e556256fe
+      internalID: 311008013
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_8
+      name: Torch_Red_1_1
       rect:
         serializedVersion: 2
-        x: 1014
-        y: 903
-        width: 8
-        height: 13
+        x: 192
+        y: 576
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 3582f80f7485c19e0800000000000000
-      internalID: -1649346297522608045
+      spriteID: 064d1caa9f346bb46a2b33da01a0cb8a
+      internalID: -16945513
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_9
+      name: Torch_Red_1_2
       rect:
         serializedVersion: 2
-        x: 1018
-        y: 826
-        width: 69
-        height: 83
+        x: 384
+        y: 576
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 4e10c4f48889c3e90800000000000000
-      internalID: -7044588005900942876
+      spriteID: 7a9898b211bb4b2458a45420efa3ec70
+      internalID: -104234683
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_10
+      name: Torch_Red_1_3
       rect:
         serializedVersion: 2
-        x: 1207
-        y: 826
-        width: 73
-        height: 91
+        x: 576
+        y: 576
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 92c42dbbfeb8f5b90800000000000000
-      internalID: -7250923013278643159
+      spriteID: d826960b48638b445a62bdf12a2abee6
+      internalID: -1489350946
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_11
+      name: Torch_Red_1_4
       rect:
         serializedVersion: 2
-        x: 18
-        y: 697
-        width: 6
-        height: 6
+        x: 768
+        y: 576
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 70b429451f3b475f0800000000000000
-      internalID: -759784588031407353
+      spriteID: a1079f9c2c333d14582930b8d2d482f0
+      internalID: 491993980
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_12
+      name: Torch_Red_1_5
       rect:
         serializedVersion: 2
-        x: 27
-        y: 634
-        width: 101
-        height: 75
+        x: 960
+        y: 576
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 8bc50b950170599f0800000000000000
-      internalID: -462455619930006344
+      spriteID: 696525e6f9ee12040b8f6f9fd4b3ff6d
+      internalID: -1515872044
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_13
+      name: Torch_Red_1_6
       rect:
         serializedVersion: 2
-        x: 219
-        y: 696
-        width: 8
-        height: 8
+        x: 1152
+        y: 576
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: e7a51a51d0ac9d7c0800000000000000
-      internalID: -4045980632669398402
+      spriteID: 79918ddf581a81149b40fd013af4f756
+      internalID: -1359738752
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_14
+      name: Torch_Red_2_0
       rect:
         serializedVersion: 2
-        x: 224
-        y: 634
-        width: 96
-        height: 78
+        x: 0
+        y: 384
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 59887f38f31b15120800000000000000
-      internalID: 2400894962720278677
+      spriteID: 3e178b765a4ed1c41b55866776e69d42
+      internalID: -1979406616
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_15
+      name: Torch_Red_2_1
       rect:
         serializedVersion: 2
-        x: 403
-        y: 694
-        width: 8
-        height: 7
+        x: 192
+        y: 384
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 46532fbcda6a84b20800000000000000
-      internalID: 3118926007335269732
+      spriteID: 9d734d9879c80524bb8ee817642c42b7
+      internalID: 1376915931
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_16
+      name: Torch_Red_2_2
       rect:
         serializedVersion: 2
-        x: 416
-        y: 634
-        width: 94
-        height: 75
+        x: 384
+        y: 384
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 749b0b68d7d2a7e70800000000000000
-      internalID: 9113646813091510599
+      spriteID: d72dd40eb882108419e44048dafe79ec
+      internalID: -1566128558
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_17
+      name: Torch_Red_2_3
       rect:
         serializedVersion: 2
-        x: 594
-        y: 697
-        width: 6
-        height: 6
+        x: 576
+        y: 384
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 4fb19c9802a26b650800000000000000
-      internalID: 6248227852262120436
+      spriteID: 3429e5d27db54d94ca39a81f03bea9fd
+      internalID: 1215939356
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_18
+      name: Torch_Red_2_4
       rect:
         serializedVersion: 2
-        x: 603
-        y: 634
-        width: 104
-        height: 75
+        x: 768
+        y: 384
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: b4884cbcd949f6450800000000000000
-      internalID: 6084245027050260555
+      spriteID: fcb8d16d7168c2342a83b3eaa68b455d
+      internalID: -1126581756
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_19
+      name: Torch_Red_2_5
       rect:
         serializedVersion: 2
-        x: 795
-        y: 696
-        width: 8
-        height: 8
+        x: 960
+        y: 384
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 0c328ccdac91766d0800000000000000
-      internalID: -2997398667913583680
+      spriteID: ede32f0535f8a8f43b6d851e674972c2
+      internalID: -1327179828
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_20
+      name: Torch_Red_2_6
       rect:
         serializedVersion: 2
-        x: 800
-        y: 634
-        width: 97
-        height: 78
+        x: 1152
+        y: 384
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 383cef20b53cc6ea0800000000000000
-      internalID: -5878108617965649021
+      spriteID: 68d66763207135e4b94322b50248be36
+      internalID: 439207867
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_21
+      name: Torch_Red_3_0
       rect:
         serializedVersion: 2
-        x: 979
-        y: 694
-        width: 8
-        height: 7
+        x: 0
+        y: 192
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 0d2f30dc110ea8c30800000000000000
-      internalID: 4362545556120400592
+      spriteID: 20f43a36cc671024e824eb95841758e8
+      internalID: 1323470936
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_22
+      name: Torch_Red_3_1
       rect:
         serializedVersion: 2
-        x: 992
-        y: 634
-        width: 94
-        height: 75
+        x: 192
+        y: 192
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 8dec5299d2c2c6150800000000000000
-      internalID: 5867112988911455960
+      spriteID: da788f32ba27bb64a8cf6edf58921b4f
+      internalID: 1588052661
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_23
+      name: Torch_Red_3_2
       rect:
         serializedVersion: 2
-        x: 230
-        y: 442
-        width: 88
-        height: 104
+        x: 384
+        y: 192
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 01c82e473afd28ad0800000000000000
-      internalID: -2701350933335208944
+      spriteID: c867409733e5814448929207fcd17f8b
+      internalID: -25739660
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_24
+      name: Torch_Red_3_3
       rect:
         serializedVersion: 2
-        x: 418
-        y: 442
-        width: 92
-        height: 111
+        x: 576
+        y: 192
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 4671cd038db5ac1a0800000000000000
-      internalID: -6788512504216807580
+      spriteID: a8dc2df367067324ea519f4044ed38b2
+      internalID: 606844806
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_25
+      name: Torch_Red_3_4
       rect:
         serializedVersion: 2
-        x: 614
-        y: 532
-        width: 17
-        height: 17
+        x: 768
+        y: 192
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 23eda0351137f9aa0800000000000000
-      internalID: -6152072047719948750
+      spriteID: 612b50428eb35f641bcc205a96fb3e63
+      internalID: -1793168790
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_26
+      name: Torch_Red_3_5
       rect:
         serializedVersion: 2
-        x: 807
-        y: 541
-        width: 12
-        height: 8
+        x: 960
+        y: 192
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 88e547e840e85b190800000000000000
-      internalID: -7947289817204367736
+      spriteID: 0bd2ced1ba828054cbd29c5f20903865
+      internalID: 1138671301
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_27
+      name: Torch_Red_3_6
       rect:
         serializedVersion: 2
-        x: 1002
-        y: 546
-        width: 7
-        height: 6
+        x: 1152
+        y: 192
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 5df2f12b0ee5b6950800000000000000
-      internalID: 6443348011037700053
+      spriteID: 2f9e199a35f84d5499a81e48519b8445
+      internalID: -583053127
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_28
+      name: Torch_Red_4_0
       rect:
         serializedVersion: 2
-        x: 43
-        y: 442
-        width: 82
-        height: 96
+        x: 0
+        y: 0
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 5fa0257f02cc576c0800000000000000
-      internalID: -4146183439964304651
+      spriteID: d29f2e5306323714b9cb3b53f6755ab2
+      internalID: 1829068889
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_29
+      name: Torch_Red_4_1
       rect:
         serializedVersion: 2
-        x: 62
-        y: 532
-        width: 8
-        height: 8
+        x: 192
+        y: 0
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: e43471941efabad70800000000000000
-      internalID: 9055524857887277902
+      spriteID: ae5ef74fa7d0fdc40b70ea24db345d35
+      internalID: 1502736853
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_30
+      name: Torch_Red_4_2
       rect:
         serializedVersion: 2
-        x: 623
-        y: 521
-        width: 26
-        height: 19
+        x: 384
+        y: 0
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 30b037d767c1fd570800000000000000
-      internalID: 8493538717480454915
+      spriteID: 345a5a86a5ae95f4f8df42fc03de84b9
+      internalID: -135999570
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_31
+      name: Torch_Red_4_3
       rect:
         serializedVersion: 2
-        x: 630
-        y: 441
-        width: 123
-        height: 101
+        x: 576
+        y: 0
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 00b533b006a5ffbb0800000000000000
-      internalID: -4900098501004535040
+      spriteID: e1b97bc287d70874da4f9b952ea2c615
+      internalID: 1686960045
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_32
+      name: Torch_Red_4_4
       rect:
         serializedVersion: 2
-        x: 818
-        y: 527
-        width: 12
-        height: 9
+        x: 768
+        y: 0
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 652bc7dbec6c8f3c0800000000000000
-      internalID: -4325488850844732842
+      spriteID: 5a5e3f6eaa0585440b7a08b321bff7df
+      internalID: 520243553
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_33
+      name: Torch_Red_4_5
       rect:
         serializedVersion: 2
-        x: 837
-        y: 529
-        width: 27
-        height: 9
+        x: 960
+        y: 0
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 7dfa67226e76db1c0800000000000000
-      internalID: -4486315415672803369
+      spriteID: 092a4371b8e196e489703bf4e0a66abd
+      internalID: -1129318955
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Torch_Red_34
+      name: Torch_Red_4_6
       rect:
         serializedVersion: 2
-        x: 865
-        y: 525
-        width: 39
-        height: 14
+        x: 1152
+        y: 0
+        width: 192
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 56b59829b923dbb70800000000000000
-      internalID: 8916338481023245157
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_35
-      rect:
-        serializedVersion: 2
-        x: 1032
-        y: 530
-        width: 20
-        height: 9
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 71931a2e32e3bbf30800000000000000
-      internalID: 4592332568881346839
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_36
-      rect:
-        serializedVersion: 2
-        x: 1070
-        y: 529
-        width: 11
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 904e89d97c9e648e0800000000000000
-      internalID: -1709421964988718071
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_37
-      rect:
-        serializedVersion: 2
-        x: 904
-        y: 514
-        width: 16
-        height: 13
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 11f023b81a743b020800000000000000
-      internalID: 2356305789195521809
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_38
-      rect:
-        serializedVersion: 2
-        x: 839
-        y: 440
-        width: 105
-        height: 70
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: c0f60c2a147fba700800000000000000
-      internalID: 552807240558472972
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_39
-      rect:
-        serializedVersion: 2
-        x: 1030
-        y: 442
-        width: 83
-        height: 70
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 407216c8188b627f0800000000000000
-      internalID: -637619430680877308
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_40
-      rect:
-        serializedVersion: 2
-        x: 1119
-        y: 478
-        width: 7
-        height: 11
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 46c851a21949f3a40800000000000000
-      internalID: 5350158233536662628
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_41
-      rect:
-        serializedVersion: 2
-        x: 1103
-        y: 444
-        width: 21
-        height: 15
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 636c42acd09966540800000000000000
-      internalID: 5000852720746546742
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_42
-      rect:
-        serializedVersion: 2
-        x: 1118
-        y: 458
-        width: 9
-        height: 9
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: d068d8f18df4507a0800000000000000
-      internalID: -6411630704831134195
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_43
-      rect:
-        serializedVersion: 2
-        x: 46
-        y: 250
-        width: 81
-        height: 82
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 58cd2097fc6b58ed0800000000000000
-      internalID: -2412321023182316411
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_44
-      rect:
-        serializedVersion: 2
-        x: 232
-        y: 250
-        width: 88
-        height: 86
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: f70c5fb4ba1177570800000000000000
-      internalID: 8464253452077613183
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_45
-      rect:
-        serializedVersion: 2
-        x: 421
-        y: 250
-        width: 91
-        height: 90
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 6c3c7f36c973475d0800000000000000
-      internalID: -3065764301500857402
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_46
-      rect:
-        serializedVersion: 2
-        x: 617
-        y: 323
-        width: 11
-        height: 12
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 22e3d689ff10de470800000000000000
-      internalID: 8425392675165650466
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_47
-      rect:
-        serializedVersion: 2
-        x: 620
-        y: 319
-        width: 8
-        height: 9
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 1789a670a1af51d00800000000000000
-      internalID: 942934686704506993
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_48
-      rect:
-        serializedVersion: 2
-        x: 810
-        y: 325
-        width: 7
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: f3de417fa60bfbd90800000000000000
-      internalID: -7079746115744764609
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_49
-      rect:
-        serializedVersion: 2
-        x: 612
-        y: 268
-        width: 15
-        height: 51
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: c8d05bb51b3b51960800000000000000
-      internalID: 7572155922822532492
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_50
-      rect:
-        serializedVersion: 2
-        x: 617
-        y: 220
-        width: 113
-        height: 97
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 25eb3a6041744e2e0800000000000000
-      internalID: -2097473375111496110
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_51
-      rect:
-        serializedVersion: 2
-        x: 807
-        y: 301
-        width: 9
-        height: 12
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: f4a6954002aff62e0800000000000000
-      internalID: -2130209083304089009
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_52
-      rect:
-        serializedVersion: 2
-        x: 819
-        y: 214
-        width: 107
-        height: 103
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 0c221b99e4c8fbaf0800000000000000
-      internalID: -378429574461971776
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_53
-      rect:
-        serializedVersion: 2
-        x: 1026
-        y: 244
-        width: 93
-        height: 76
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 64390d3bf3ae76140800000000000000
-      internalID: 4712993094387143494
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_54
-      rect:
-        serializedVersion: 2
-        x: 805
-        y: 280
-        width: 6
-        height: 9
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 8f64f09975e786880800000000000000
-      internalID: -8617498972278274312
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_55
-      rect:
-        serializedVersion: 2
-        x: 816
-        y: 259
-        width: 6
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 32f56f3fe92aa4870800000000000000
-      internalID: 8667919236409483043
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_56
-      rect:
-        serializedVersion: 2
-        x: 1015
-        y: 241
-        width: 6
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 96db1c265ca4eea40800000000000000
-      internalID: 5399335214889680233
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_57
-      rect:
-        serializedVersion: 2
-        x: 1098
-        y: 236
-        width: 15
-        height: 17
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 518c071ca25ad1ac0800000000000000
-      internalID: -3882765700670896107
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_58
-      rect:
-        serializedVersion: 2
-        x: 1026
-        y: 224
-        width: 17
-        height: 11
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 74cd8d83a774272a0800000000000000
-      internalID: -6741247101954892729
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_59
-      rect:
-        serializedVersion: 2
-        x: 1053
-        y: 218
-        width: 24
-        height: 11
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: a124186f9caf7db60800000000000000
-      internalID: 7770955427382116890
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_60
-      rect:
-        serializedVersion: 2
-        x: 1087
-        y: 224
-        width: 14
-        height: 10
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 660f986b8fbf98db0800000000000000
-      internalID: -4789019683098857370
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_61
-      rect:
-        serializedVersion: 2
-        x: 588
-        y: 60
-        width: 141
-        height: 94
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: a7d4278d22cf45800800000000000000
-      internalID: 600381876937575802
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_62
-      rect:
-        serializedVersion: 2
-        x: 780
-        y: 59
-        width: 109
-        height: 98
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: ec79e7061d5b771d0800000000000000
-      internalID: -3353011486682343474
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_63
-      rect:
-        serializedVersion: 2
-        x: 1003
-        y: 141
-        width: 18
-        height: 10
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 8f6b116aa417a3d90800000000000000
-      internalID: -7117251695677950216
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_64
-      rect:
-        serializedVersion: 2
-        x: 1020
-        y: 145
-        width: 26
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: efa8c619394d58550800000000000000
-      internalID: 6162565395391482622
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_65
-      rect:
-        serializedVersion: 2
-        x: 1055
-        y: 142
-        width: 12
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: c7637839cf958c6e0800000000000000
-      internalID: -1817103508302252420
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_66
-      rect:
-        serializedVersion: 2
-        x: 67
-        y: 58
-        width: 93
-        height: 77
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 343f627d40442ef30800000000000000
-      internalID: 4603316556706280259
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_67
-      rect:
-        serializedVersion: 2
-        x: 256
-        y: 43
-        width: 96
-        height: 93
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 5e3b3bb86f7e63e50800000000000000
-      internalID: 6788868534399382501
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_68
-      rect:
-        serializedVersion: 2
-        x: 448
-        y: 40
-        width: 93
-        height: 96
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 1c75e106b18e63750800000000000000
-      internalID: 6284465534316468161
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_69
-      rect:
-        serializedVersion: 2
-        x: 872
-        y: 119
-        width: 25
-        height: 19
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 9a4179df142e944f0800000000000000
-      internalID: -843894682099968855
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_70
-      rect:
-        serializedVersion: 2
-        x: 974
-        y: 58
-        width: 118
-        height: 84
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 305ad1ab56dbd6400800000000000000
-      internalID: 319119393225024771
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_71
-      rect:
-        serializedVersion: 2
-        x: 902
-        y: 107
-        width: 6
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 4accca78ef3953e70800000000000000
-      internalID: 9094337743951809700
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_72
-      rect:
-        serializedVersion: 2
-        x: 912
-        y: 71
-        width: 7
-        height: 21
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: a6dc20df53e251290800000000000000
-      internalID: -7920373560248185494
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_73
-      rect:
-        serializedVersion: 2
-        x: 713
-        y: 46
-        width: 17
-        height: 13
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: c5e34a2b436bdfde0800000000000000
-      internalID: -1297680780161171876
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Torch_Red_74
-      rect:
-        serializedVersion: 2
-        x: 911
-        y: 50
-        width: 8
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 732708a155f6bc6f0800000000000000
-      internalID: -663314108799487433
+      spriteID: 117da0bddaa64b34ea72a03bdcaf2346
+      internalID: -8216629
       vertices: []
       indices: 
       edges: []
@@ -1997,7 +1117,42 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Torch_Red_0_0: -1407817821
+      Torch_Red_0_1: -987624103
+      Torch_Red_0_2: 1485659265
+      Torch_Red_0_3: -1834825674
+      Torch_Red_0_4: -1453175683
+      Torch_Red_0_5: -1950509269
+      Torch_Red_0_6: 570579473
+      Torch_Red_1_0: 311008013
+      Torch_Red_1_1: -16945513
+      Torch_Red_1_2: -104234683
+      Torch_Red_1_3: -1489350946
+      Torch_Red_1_4: 491993980
+      Torch_Red_1_5: -1515872044
+      Torch_Red_1_6: -1359738752
+      Torch_Red_2_0: -1979406616
+      Torch_Red_2_1: 1376915931
+      Torch_Red_2_2: -1566128558
+      Torch_Red_2_3: 1215939356
+      Torch_Red_2_4: -1126581756
+      Torch_Red_2_5: -1327179828
+      Torch_Red_2_6: 439207867
+      Torch_Red_3_0: 1323470936
+      Torch_Red_3_1: 1588052661
+      Torch_Red_3_2: -25739660
+      Torch_Red_3_3: 606844806
+      Torch_Red_3_4: -1793168790
+      Torch_Red_3_5: 1138671301
+      Torch_Red_3_6: -583053127
+      Torch_Red_4_0: 1829068889
+      Torch_Red_4_1: 1502736853
+      Torch_Red_4_2: -135999570
+      Torch_Red_4_3: 1686960045
+      Torch_Red_4_4: 520243553
+      Torch_Red_4_5: -1129318955
+      Torch_Red_4_6: -8216629
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

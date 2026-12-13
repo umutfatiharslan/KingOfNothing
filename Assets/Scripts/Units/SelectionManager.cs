@@ -73,6 +73,13 @@ namespace KingOfNothing.Units
             // Developer tools / the actions menu / panels own the mouse
             bool blocked = DevInteractionController.CapturesMouse || ObjectCommandController.CapturesMouse || BuildMenuController.CapturesMouse ||
                            (GameModeManager.IsDeveloperMode && ctrl) || ScreenUi.IsPointerOver(screen);
+            // Silence's word: no unit can be selected and no order given (only the settings menu opens)
+            if (KingOfNothing.Special.Silence.OrdersSilenced)
+            {
+                if (selected.Count > 0) ClearSelection();
+                leftPressing = rightPressing = leftDragging = rightDragging = false;
+                return;
+            }
 
             UpdateLeft(mouse, screen, shift, blocked);
             UpdateRight(mouse, screen, blocked);
@@ -105,6 +112,10 @@ namespace KingOfNothing.Units
         {
             Vector2 world = cam.ScreenToWorldPoint(screen);
             var unit = UnitAt(world);
+            // A book of something from outside the kingdom opens: the selection stays (its orders use it)
+            if (unit == null && KingOfNothing.Special.BookSubjects.At(world) != null) return;
+            // A reading screen opened by this click (Goblin Card, shop): the selection stays too
+            if (unit == null && KingOfNothing.Core.TimeControl.IsReading) return;
             WorldObject o = unit == null ? ObjectPicker.Pick(MapData.Instance, world) : null;
 
             if (!additive)
@@ -214,6 +225,25 @@ namespace KingOfNothing.Units
             }
 
             Vector2 world = cam.ScreenToWorldPoint(screen);
+            // An enemy under the cursor (goblin, goblin house or tower, special being): the selected fighters attack it
+            var enemy = EnemyAt(world);
+            if (enemy != null && selected.Count > 0)
+            {
+                var targets = new List<ICombatTarget> { enemy };
+                bool any = false;
+                foreach (var u in selected)
+                {
+                    if (u == null || !AttackJob.CanAttack(u)) continue;
+                    if (!UnitWorker.Hears(u))
+                    {
+                        u.Villager?.Say(KingOfNothing.Visuals.PH.SymQuestion, 1f, true);
+                        continue;
+                    }
+                    u.Worker?.Assign(new AttackJob(targets));
+                    any = true;
+                }
+                if (any) return;
+            }
             // Characters and sheep have their own menus
             var clickedUnit = UnitAt(world);
             if (clickedUnit != null && commands.OpenUnitMenu(clickedUnit, screen, selected)) return;
@@ -231,6 +261,23 @@ namespace KingOfNothing.Units
                 return;
             }
             if (selected.Count > 0) IssueMove(world);
+        }
+
+        /// <summary>A visible enemy at the point (goblins, special beings, goblin houses and towers).</summary>
+        static ICombatTarget EnemyAt(Vector2 world)
+        {
+            foreach (var t in CombatTargets.Enemies)
+            {
+                if (!CombatTargets.Valid(t) || KingOfNothing.Visuals.FogOfWar.IsHidden(t.GroundPoint)) continue;
+                if (t is KingOfNothing.Special.SmilingKnight) continue;
+                var box = t.Hitbox;
+                box.xMin -= 0.15f;
+                box.xMax += 0.15f;
+                if (box.Contains(world)) return t;
+            }
+            foreach (var s in KingOfNothing.Goblins.GoblinStructure.All)
+                if (s != null && s.IsAlive && !KingOfNothing.Visuals.FogOfWar.IsHidden(s.GroundPoint) && s.Hitbox.Contains(world)) return s;
+            return null;
         }
 
         static KingOfNothing.Animals.Sheep SheepAt(Vector2 world)
@@ -253,7 +300,7 @@ namespace KingOfNothing.Units
 
         void IssueMove(Vector2 target)
         {
-            // Unreachable targets (deep water...) are fine: the pathfinder stops at the closest reachable point
+            // Units walk straight and stop at the edge of what they cannot cross (deep water...)
             // Several units stand in a square formation around the target
             int count = selected.Count;
             int cols = Mathf.CeilToInt(Mathf.Sqrt(count));
@@ -262,6 +309,11 @@ namespace KingOfNothing.Units
             {
                 var offset = new Vector2(i % cols - (cols - 1) / 2f, -(i / cols) + (rows - 1) / 2f) * formationSpacing;
                 var spot = target + offset;
+                if (!UnitWorker.Hears(selected[i]))
+                {
+                    selected[i].Villager?.Say(KingOfNothing.Visuals.PH.SymQuestion, 1f, true);
+                    continue;
+                }
                 selected[i].Worker?.ClearJobs();
                 selected[i].ClearWorkAnimation(); // plain move: Pawn_Run / Pawn_Idle
                 selected[i].MoveTo(IsWalkable(spot) ? spot : target);
@@ -309,6 +361,11 @@ namespace KingOfNothing.Units
             units.Sort((a, b) => Vector2.Dot(a.transform.position, direction).CompareTo(Vector2.Dot(b.transform.position, direction)));
             for (int i = 0; i < units.Count && i < formationSpots.Count; i++)
             {
+                if (!UnitWorker.Hears(units[i]))
+                {
+                    units[i].Villager?.Say(KingOfNothing.Visuals.PH.SymQuestion, 1f, true);
+                    continue;
+                }
                 units[i].Worker?.ClearJobs();
                 units[i].ClearWorkAnimation();
                 units[i].MoveTo(formationSpots[i]);
@@ -332,7 +389,7 @@ namespace KingOfNothing.Units
                 if (v.Stats.Has(KingOfNothing.Characters.StatType.WalkSpeed, 20) && (leader == null || u.CurrentSpeed > leader.CurrentSpeed)) leader = u;
             }
             if (leader == null || units.Count < 2) return;
-            float speed = leader.CurrentSpeed * (1f + KingOfNothing.Characters.StatSettings.Current.leaderBonus20);
+            float speed = leader.CurrentSpeed * (1f + KingOfNothing.Characters.StatSettings.Current.pathfinderBonus);
             foreach (var u in units) if (u != null && u.IsMoving) u.SpeedOverride = speed;
         }
 

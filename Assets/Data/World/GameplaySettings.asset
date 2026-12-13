@@ -19,19 +19,25 @@ MonoBehaviour:
   constructionStartHealth: 1
   templateAlpha: 0.75
   constructionSalvageShare: 0.5
-  decayPerDay: 1
   buildMenu:
   - {fileID: 11400000, guid: 2d5634aa2cd851f4ba9c78ffe6f5464b, type: 2}
-  - {fileID: 11400000, guid: 07b72b153e045d84b88e9c11b7d06c76, type: 2}
-  - {fileID: 11400000, guid: dc083abb5b43d4d4d921178e24717993, type: 2}
-  - {fileID: 11400000, guid: 19bb6546d3065b146a4e412c4f26a141, type: 2}
   - {fileID: 11400000, guid: 297bf4c1a4a5e6347a7957ba00e2ac3c, type: 2}
   - {fileID: 11400000, guid: e33ff0c03e8c9a94badf4d3c62293cbe, type: 2}
   - {fileID: 11400000, guid: 82b31b895f8e5834e8e8abb6c4c96134, type: 2}
+  - {fileID: 11400000, guid: cdc590a17a8c7674eb4c75b1e00bb6e8, type: 2}
+  - {fileID: 11400000, guid: e4d64c94608fde44487886a0d9f03693, type: 2}
+  - {fileID: 11400000, guid: 52d28d3a785f0184bbb3a3e3b7a4171e, type: 2}
+  - {fileID: 11400000, guid: 64cbfdf0ba3778448b9b1bf67c8e3635, type: 2}
+  - {fileID: 11400000, guid: 07b72b153e045d84b88e9c11b7d06c76, type: 2}
+  - {fileID: 11400000, guid: dc083abb5b43d4d4d921178e24717993, type: 2}
+  - {fileID: 11400000, guid: 19bb6546d3065b146a4e412c4f26a141, type: 2}
   - {fileID: 11400000, guid: 6aa6dfc155d19ab4a9e40b837eafb498, type: 2}
+  - {fileID: 11400000, guid: c9e824a3982f1b44fa77d2a4e4918f1f, type: 2}
+  - {fileID: 11400000, guid: 0773692125f9aae48b0269123a5db603, type: 2}
+  - {fileID: 11400000, guid: 86f628ab867e4a041b43df9f63e05763, type: 2}
+  - {fileID: 11400000, guid: 64924eb4a6decb841843deb5af465035, type: 2}
   - {fileID: 11400000, guid: 26910606cd11e024d920a4e8a3d40524, type: 2}
   - {fileID: 11400000, guid: 1b7dae601d2dce947b72dff25ab17ee8, type: 2}
-  - {fileID: 11400000, guid: 64cbfdf0ba3778448b9b1bf67c8e3635, type: 2}
   - {fileID: 11400000, guid: 01d8ab900bd0c4d4391899771f423d96, type: 2}
   - {fileID: 11400000, guid: c1ffdb9aea6b0df4185493308e15d11e, type: 2}
   placementValidTint: {r: 1, g: 1, b: 1, a: 0.6}
@@ -43,11 +49,43 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7159892eb7cf8fa41892075218a83164, type: 2}
   - {fileID: 11400000, guid: 2c1ee34b62ec06a4b8af6848d378f072, type: 2}
   - {fileID: 11400000, guid: 6669335e14754394cb37c774b5981891, type: 2}
+  - {fileID: 11400000, guid: 72bbd01f3ad2727429a30965946fb44e, type: 2}
   villagerAnimations: {fileID: 11400000, guid: 67d756a3e7220bd4d90e9cd31c34e4df, type: 2}
   warriorAnimations: {fileID: 11400000, guid: 644568e8483ff8345a4e762d1a66532f, type: 2}
   lancerAnimations: {fileID: 11400000, guid: 95e15ed30a145624f81b4232e617612f, type: 2}
   archerAnimations: {fileID: 11400000, guid: 1ed16d4065b99b444b0ff8ebbba25641, type: 2}
   priestAnimations: {fileID: 11400000, guid: 187fb23b828f81f40a5f76eff4c02d06, type: 2}
+  colorAnimations:
+  - color: 0
+    villager: {fileID: 11400000, guid: 67d756a3e7220bd4d90e9cd31c34e4df, type: 2}
+    warrior: {fileID: 11400000, guid: 644568e8483ff8345a4e762d1a66532f, type: 2}
+    lancer: {fileID: 11400000, guid: 95e15ed30a145624f81b4232e617612f, type: 2}
+    archer: {fileID: 11400000, guid: 1ed16d4065b99b444b0ff8ebbba25641, type: 2}
+    priest: {fileID: 11400000, guid: 187fb23b828f81f40a5f76eff4c02d06, type: 2}
+  - color: 1
+    villager: {fileID: 11400000, guid: 28998b44732259045b8c5cff532ad732, type: 2}
+    warrior: {fileID: 11400000, guid: 162d9d8441077b946963c0c1a9417af1, type: 2}
+    lancer: {fileID: 11400000, guid: c697150cc2139b44591dbbb43ded2ac9, type: 2}
+    archer: {fileID: 11400000, guid: 7d0e2765c172bbf4485d34362b03257c, type: 2}
+    priest: {fileID: 11400000, guid: c78eca3e1aa2c7c4c98921a05f1db724, type: 2}
+  - color: 2
+    villager: {fileID: 11400000, guid: 5e5f9fa15cc26fa48b39b806922c6647, type: 2}
+    warrior: {fileID: 11400000, guid: b0d40dac0d796d746bf882f86621123a, type: 2}
+    lancer: {fileID: 11400000, guid: 9001cf730fe26f448af53b1f4402148a, type: 2}
+    archer: {fileID: 11400000, guid: 89910a5154a3c984b94d7166e96a0f63, type: 2}
+    priest: {fileID: 11400000, guid: 0d7fe1382c021324a805f56beadefb66, type: 2}
+  - color: 3
+    villager: {fileID: 11400000, guid: e6d9f0d6b9d64384dac73b575624dabd, type: 2}
+    warrior: {fileID: 11400000, guid: c54193687af8b7d45a744ad4e7703ca1, type: 2}
+    lancer: {fileID: 11400000, guid: 0977cc8fa3b2d054cac44083e984cc52, type: 2}
+    archer: {fileID: 11400000, guid: 9809eee0948183b48842d3a9757a90a0, type: 2}
+    priest: {fileID: 11400000, guid: 15e8ada7112f74340aaf585e37f57eb4, type: 2}
+  - color: 4
+    villager: {fileID: 11400000, guid: 566b0143523804142a30cd0ded947dde, type: 2}
+    warrior: {fileID: 11400000, guid: f17f8b41634087543b62049deb2ac58e, type: 2}
+    lancer: {fileID: 11400000, guid: 8aab5c1bc5e80354e8cb53db0944ff14, type: 2}
+    archer: {fileID: 11400000, guid: 3e3c3dec54511f548a5f71527d9824da, type: 2}
+    priest: {fileID: 11400000, guid: ff71632bbf4ffcc4ead647f149ef69e6, type: 2}
   warriorDamage: 15
   lancerDamage: 20
   archerDamage: 10
@@ -70,5 +108,10 @@ MonoBehaviour:
   stuckArrowGameHours: 3
   stats: {fileID: 11400000, guid: a264e5d573f016a4c94f715ebf4d043c, type: 2}
   characters: {fileID: 11400000, guid: b4175b7ee7eb6174c9aba74cc8fc44d1, type: 2}
+  worldRules: {fileID: 11400000, guid: a3264531fd1606e45afc91389b7ff1d8, type: 2}
+  placeholders: {fileID: 11400000, guid: 17afb8c1b5f7bc0479797ae989660f06, type: 2}
+  effects: {fileID: 11400000, guid: 9de8f826304e1664bb849ec6770cdbea, type: 2}
+  goblins: {fileID: 11400000, guid: 01d6a8f637a593a4e9ce57b492233009, type: 2}
+  special: {fileID: 11400000, guid: 5b7056a75d9ec584fb4a4f31c5c0a98a, type: 2}
   pauseOnGameOver: 1
-  dataVersion: 2
+  dataVersion: 15

@@ -67,7 +67,7 @@ namespace KingOfNothing.Characters
             type == DesignationType.Chop ? StatType.Woodcutting : type == DesignationType.Mine ? StatType.Mining : StatType.Farming;
 
         public static string Verb(DesignationType type) =>
-            type == DesignationType.Chop ? "chopping" : type == DesignationType.Mine ? "mining" : "harvesting";
+            type == DesignationType.Chop ? "kesim" : type == DesignationType.Mine ? "kazı" : "toplama";
 
         public static DesignationType Of(WorldObject o) => o != null && Marks.TryGetValue(o, out var t) ? t : DesignationType.None;
 

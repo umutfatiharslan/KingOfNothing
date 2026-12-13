@@ -17,6 +17,85 @@ namespace KingOfNothing.Utilities
         public static Sprite UpArrow => arrow != null ? arrow : arrow = Make(32, ArrowAlpha);
         public static Sprite Dot => dot != null ? dot : dot = Make(16, (x, y) => (new Vector2(x, y) - new Vector2(0.5f, 0.5f)).magnitude < 0.45f ? 1f : 0f);
 
+        static Sprite square, bottomSquare, bubble, softCircle, streak, ring, wave, shadow;
+
+        /// <summary>White 1x1 cell square, pivot in the centre (placeholders, bars).</summary>
+        public static Sprite Square => square != null ? square : square = MakeSolid(4, new Vector2(0.5f, 0.5f), 4f);
+        /// <summary>White 1x1 cell square standing on its bottom edge (placeholder objects on the ground).</summary>
+        public static Sprite BottomSquare => bottomSquare != null ? bottomSquare : bottomSquare = MakeSolid(4, new Vector2(0.5f, 0f), 4f);
+        /// <summary>Speech bubble: white rounded box with a thin dark frame and a small tail, 1 cell wide.</summary>
+        public static Sprite Bubble => bubble != null ? bubble : bubble = MakeBubble(48);
+        /// <summary>Radial soft disc (light, glow, fog holes), 1 cell across.</summary>
+        public static Sprite SoftCircle => softCircle != null ? softCircle : softCircle = Make(32, (x, y) =>
+        {
+            float d = (new Vector2(x, y) - new Vector2(0.5f, 0.5f)).magnitude * 2f;
+            return Mathf.Clamp01(1f - d * d);
+        });
+        /// <summary>Thin vertical streak (rain).</summary>
+        public static Sprite Streak => streak != null ? streak : streak = Make(16, (x, y) => Mathf.Abs(x - 0.5f) < 0.07f ? 1f : 0f);
+        /// <summary>Ring (water rings, shield waves, burnt camp rings).</summary>
+        public static Sprite Ring => ring != null ? ring : ring = Make(48, (x, y) =>
+        {
+            float d = (new Vector2(x, y) - new Vector2(0.5f, 0.5f)).magnitude;
+            return d < 0.48f && d > 0.4f ? 1f : 0f;
+        });
+        /// <summary>Wavy band (ground vibration of the Deaf Area).</summary>
+        public static Sprite Wave => wave != null ? wave : wave = Make(48, (x, y) =>
+            Mathf.Abs(y - 0.5f - Mathf.Sin(x * Mathf.PI * 4f) * 0.15f) < 0.05f ? 1f : 0f);
+        /// <summary>Soft dark ellipse under big creatures.</summary>
+        public static Sprite Shadow => shadow != null ? shadow : shadow = Make(32, (x, y) =>
+        {
+            var p = new Vector2((x - 0.5f) / 0.5f, (y - 0.5f) / 0.25f);
+            float d = p.magnitude;
+            return d < 1f ? (1f - d) * 0.9f : 0f;
+        });
+
+        static Sprite MakeSolid(int size, Vector2 pivot, float pixelsPerUnit)
+        {
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.DontSave,
+            };
+            var pixels = new Color[size * size];
+            for (int i = 0; i < pixels.Length; i++) pixels[i] = Color.white;
+            texture.SetPixels(pixels);
+            texture.Apply();
+            return Sprite.Create(texture, new Rect(0, 0, size, size), pivot, pixelsPerUnit);
+        }
+
+        static Sprite MakeBubble(int size)
+        {
+            int h = size;
+            var texture = new Texture2D(size, h, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.DontSave,
+            };
+            var pixels = new Color[size * h];
+            var frame = new Color(0.16f, 0.14f, 0.13f, 1f);
+            float radius = 0.18f;
+            for (int y = 0; y < h; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float u = (x + 0.5f) / size, v = (y + 0.5f) / h;
+                // Body: rounded box from v 0.2 to 1; tail: small triangle under the middle
+                float bx = Mathf.Clamp(u, radius, 1f - radius), by = Mathf.Clamp(v, 0.2f + radius, 1f - radius);
+                float d = (new Vector2(u, v) - new Vector2(bx, by)).magnitude;
+                bool body = v >= 0.2f && d <= radius;
+                bool tail = v < 0.22f && v > 0.02f && Mathf.Abs(u - 0.5f) < (v - 0.02f) * 0.6f;
+                if (!body && !tail) { pixels[y * size + x] = Color.clear; continue; }
+                bool edge = body ? d > radius - 0.045f || v < 0.245f && !tail && Mathf.Abs(u - 0.5f) > 0.12f
+                                 : Mathf.Abs(Mathf.Abs(u - 0.5f) - (v - 0.02f) * 0.6f) < 0.04f;
+                pixels[y * size + x] = edge ? frame : Color.white;
+            }
+            texture.SetPixels(pixels);
+            texture.Apply();
+            return Sprite.Create(texture, new Rect(0, 0, size, h), new Vector2(0.5f, 0f), size);
+        }
+
         delegate float AlphaAt(float x, float y);
 
         static Sprite Make(int size, AlphaAt alpha)

@@ -18,7 +18,7 @@ namespace KingOfNothing.Units
 
         public override object TargetObject => currentTarget;
 
-        public override string Label => $"{verb} ({group.Remaining} left{(group.Together ? ", together" : "")})";
+        public override string Label => $"{verb} ({group.Remaining} kaldı{(group.Together ? ", birlikte" : "")})";
 
         public override JobState Tick(Unit unit, float deltaTime)
         {

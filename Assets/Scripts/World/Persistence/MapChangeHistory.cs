@@ -86,7 +86,7 @@ namespace KingOfNothing.World.Persistence
         /// <returns>Short description for the log.</returns>
         public string LoadAndApply()
         {
-            string result = "no edited map file (original map)";
+            string result = "düzenlenmiş harita dosyası yok (orijinal harita)";
             var saved = setup.File.Read();
             if (saved != null)
             {
@@ -97,7 +97,7 @@ namespace KingOfNothing.World.Persistence
                     string archived = setup.File.Archive("outdated");
                     Debug.LogWarning("[MapChangeHistory] The edited map file belongs to another original map; it was not applied" +
                                      (archived != null ? $" and was kept as {archived}" : "") + ".");
-                    result = "edited map file was outdated (archived)";
+                    result = "düzenlenmiş harita dosyası eskiydi (arşivlendi)";
                 }
                 else
                 {
@@ -123,9 +123,9 @@ namespace KingOfNothing.World.Persistence
                             var o = kept != null ? setup.Map.FindObject(kept.uid) : null;
                             if (o != null) o.LoadKeptState(kept.state);
                         }
-                    result = $"edited map loaded: {data.appliedCount} actions" +
-                             (data.history.Count > data.appliedCount ? $" (+{data.history.Count - data.appliedCount} undone)" : "") +
-                             (failed > 0 ? $", {failed} changes could not be applied" : "");
+                    result = $"düzenlenmiş harita yüklendi: {data.appliedCount} işlem" +
+                             (data.history.Count > data.appliedCount ? $" (+{data.history.Count - data.appliedCount} geri alınmış)" : "") +
+                             (failed > 0 ? $", {failed} değişiklik uygulanamadı" : "");
                     if (failed > 0) Debug.LogWarning($"[MapChangeHistory] {failed} saved changes could not be applied (objects removed from the settings?).");
                 }
             }
@@ -168,13 +168,13 @@ namespace KingOfNothing.World.Persistence
         void OnCreated(WorldObject o)
         {
             if (!Tracks(o)) return;
-            Add(Snapshot(MapChangeType.Created, o), $"{o.DisplayName} appeared");
+            Add(Snapshot(MapChangeType.Created, o), $"{o.DisplayName} belirdi");
         }
 
         void OnRemoving(WorldObject o)
         {
             if (!Tracks(o)) return;
-            Add(Snapshot(MapChangeType.Removed, o), $"{o.DisplayName} removed");
+            Add(Snapshot(MapChangeType.Removed, o), $"{o.DisplayName} kaldırıldı");
         }
 
         void OnMoved(WorldObject o, Vector2Int from, Vector2Int to)
@@ -183,7 +183,7 @@ namespace KingOfNothing.World.Persistence
             var change = Snapshot(MapChangeType.Moved, o);
             change.cell = from;
             change.targetCell = to;
-            Add(change, $"{o.DisplayName} moved");
+            Add(change, $"{o.DisplayName} taşındı");
         }
 
         void OnAmountChanged(WorldObject o, int before, int after)
@@ -192,7 +192,7 @@ namespace KingOfNothing.World.Persistence
             var change = Snapshot(MapChangeType.Amount, o);
             change.previousAmount = before;
             change.amount = after;
-            Add(change, $"{o.DisplayName} pile");
+            Add(change, $"{o.DisplayName} yığını");
         }
 
         void OnHealthChanged(ResourceNode node, int before, int after)
@@ -202,7 +202,7 @@ namespace KingOfNothing.World.Persistence
             change.previousHealth = before;
             change.health = after;
             bool building = node.Definition is BuildingDefinition;
-            string label = building ? (after > before ? $"Build {node.DisplayName}" : $"Damage {node.DisplayName}") : $"Hit {node.DisplayName}";
+            string label = building ? (after > before ? $"İnşa: {node.DisplayName}" : $"Hasar: {node.DisplayName}") : $"Vuruş: {node.DisplayName}";
             Add(change, label, node.Uid);
         }
 
@@ -219,7 +219,7 @@ namespace KingOfNothing.World.Persistence
             var change = Snapshot(MapChangeType.State, o);
             change.previousState = before;
             change.state = after;
-            Add(change, $"{o.DisplayName} changed", o.Uid);
+            Add(change, $"{o.DisplayName} değişti", o.Uid);
         }
 
         static MapChange Snapshot(MapChangeType type, WorldObject o)
@@ -308,8 +308,8 @@ namespace KingOfNothing.World.Persistence
                 foreach (var change in action.changes) AppendCompact(previous.changes, change);
                 previous.time = action.time;
                 if (previous.changes.Exists(c => c.type == MapChangeType.Removed && c.uid == action.mergeKey) &&
-                    !previous.label.EndsWith("(cut down)"))
-                    previous.label += " (cut down)";
+                    !previous.label.EndsWith("(kesildi)"))
+                    previous.label += " (kesildi)";
             }
             else
             {

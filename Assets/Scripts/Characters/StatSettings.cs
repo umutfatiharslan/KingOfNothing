@@ -1,297 +1,404 @@
 using System;
 using System.Collections.Generic;
+using KingOfNothing.Core;
 using KingOfNothing.World;
 using UnityEngine;
 
 namespace KingOfNothing.Characters
 {
-    /// <summary>One material of a training (amount = base + per level x current level).</summary>
+    /// <summary>School cost of one stat (first tier; every further tier doubles it).</summary>
     [Serializable]
-    public class TrainingMaterial
-    {
-        public SpawnableDefinition item;
-        [Min(0)] public int baseAmount = 5;
-        [Min(0)] public int perLevel = 5;
-
-        public TrainingMaterial() { }
-
-        public TrainingMaterial(SpawnableDefinition item, int baseAmount, int perLevel)
-        {
-            this.item = item;
-            this.baseAmount = baseAmount;
-            this.perLevel = perLevel;
-        }
-    }
-
-    /// <summary>Where a stat is trained and what one level of training costs (taken from that building's storage).</summary>
-    [Serializable]
-    public class StatTraining
+    public class SchoolCost
     {
         public StatType stat;
-        [Tooltip("School: work stats. Army House: war stats (health loss risk). Church: healing (priests).")]
-        public BuildingType building = BuildingType.School;
-        [Tooltip("Gold coins of the training L -> L+1 = base + per level x L.")]
-        [Min(0)] public int coinBase = 2;
-        [Min(0)] public int coinPerLevel = 2;
-        public List<TrainingMaterial> materials = new List<TrainingMaterial>();
-
-        public StatTraining() { }
-
-        public StatTraining(StatType stat, BuildingType building)
-        {
-            this.stat = stat;
-            this.building = building;
-        }
+        public int gold = 15;
+        public int wood;
+        public int stone;
+        [Tooltip("Product of the stat (harvest, raw meat, raw fish, bread...).")]
+        public int product;
     }
 
     /// <summary>
-    /// Everything about stats: experience curve, experience per action, the level effects (stat table v3), the
-    /// milestone abilities and the school / army / church trainings. An asset (Assets/Data/Characters/StatSettings),
-    /// so every number can be changed in the Inspector, also during Play mode.
+    /// Every number of the stat table (Stat Tablosu v5): experience curve and sources, the XP multiplier stack, the
+    /// school, the roll of new villagers and aptitudes, the level effects of every stat and the milestone numbers.
+    /// Asset: Assets/Data/Characters/StatSettings.asset (all values can be tuned in the Inspector).
     /// </summary>
     [CreateAssetMenu(fileName = "StatSettings", menuName = "King of Nothing/Characters/Stat Settings")]
     public class StatSettings : ScriptableObject
     {
         public const string DefaultPath = "Assets/Data/Characters/StatSettings.asset";
 
-        [Header("Experience (level L -> L+1 needs first + (L-1) x step: 1->2 = 200 ... 19->20 = 2000)")]
-        [Min(1f)] public float xpFirstLevel = 200f;
-        [Min(0f)] public float xpPerLevel = 100f;
-        [Tooltip("XP multiplier after the training of a level: 1 + this x level (level 1: x1.1, level 2: x1.2 ...).")]
-        [Min(0f)] public float trainingMultiplierPerLevel = 0.1f;
+        [Header("Experience curve: XP to next = base * (L + offset) * growth^(L-1), ones digit rounded")]
+        public float xpBase = 500f;
+        public float xpOffset = 3f;
+        public float xpGrowth = 1.15f;
 
-        [Header("Experience per action")]
-        public float buildHitXp = 2f;
-        public float buildCompleteXp = 20f;
-        public float chopHitXp = 2f;
-        public float treeFelledXp = 10f;
-        public float mineHitXp = 2f;
-        public float mineGoldXp = 5f;
-        public float harvestHitXp = 2f;
-        public float harvestDoneXp = 5f;
-        public float huntHitXp = 3f;
-        public float huntKillXp = 10f;
-        public float furnaceCycleXp = 10f;
-        [Tooltip("Efficiency: per item delivered to a template, a store or a training storage.")]
-        public float deliveredItemXp = 1f;
-        public float arrowXp = 2f;
-        public float arrowHitXp = 2f;
-        [Tooltip("Sword / spear (and tool fights): per hit.")]
-        public float meleeHitXp = 2f;
-        [Tooltip("Defense: XP per point of damage taken (0.2 = 1 XP per 5 damage).")]
-        public float defenseXpPerDamage = 0.2f;
-        [Tooltip("Defense: scarecrow hits for 1 XP.")]
-        [Min(1)] public int defenseTrainingHits = 4;
-        [Tooltip("Health: XP per point of health lost or regained (0.2 = 1 XP per 5).")]
-        public float healthXpPerPoint = 0.2f;
-        [Tooltip("Healing: XP per point healed.")]
-        public float healingXpPerPoint = 1f;
-        [Tooltip("Walk speed: cells walked for 1 XP.")]
-        [Min(0.1f)] public float walkCellsPerXp = 10f;
-        public float mealXp = 5f;
+        [Header("Speed curve H(s) = base + perLevel * s (stat 10 = x1.0)")]
+        public float speedBase = 0.7f;
+        public float speedPerLevel = 0.03f;
+        [Tooltip("Seconds of one work hit, the same for everyone (stats change the damage of a hit, not the speed).")]
+        [Min(0.1f)] public float workHitSeconds = 0.9f;
 
-        [Header("Level effects: work")]
-        [Tooltip("Health a hammer swing adds = this x building level.")]
-        [Min(0)] public int buildPowerPerLevel = 1;
-        [Tooltip("Daily decay x (1 - this x level of the best builder of the building).")]
-        public float decayReductionPerLevel = 0.025f;
-        [Tooltip("Mining: chance of +1 resource when a stone breaks = this x level.")]
-        public float miningExtraChancePerLevel = 0.05f;
-        [Tooltip("Gold mine: seconds per gold of one miner = base - per level x level (stat table: 120 s at 1, 25 s at 20).")]
-        public float mineSecondsBase = 125f;
-        public float mineSecondsPerLevel = 5f;
-        [Min(0.5f)] public float mineSecondsMin = 5f;
-        [Tooltip("Farming: harvest bonus per level (+1.5%).")]
-        public float farmingBonusPerLevel = 0.015f;
-        [Tooltip("Hunting: meat bonus per level (+1.5%).")]
-        public float huntingBonusPerLevel = 0.015f;
-        [Tooltip("Hunting: an animal flees when the hunter is closer than base - per level x level cells.")]
-        public float fleeDistanceBase = 5f;
-        public float fleeDistancePerLevel = 0.2f;
-        [Tooltip("Baking: furnace speed x (base + per level x level).")]
-        public float bakingSpeedBase = 0.7f;
-        public float bakingSpeedPerLevel = 0.03f;
-        [Tooltip("Baking: chance per wood to save it.")]
-        public float bakingFuelSavingPerLevel = 0.015f;
-        [Tooltip("Baking: chance of one extra portion when cooking (stands for the +1% satiety per level).")]
-        public float bakingSatietyPerLevel = 0.01f;
-        [Tooltip("Efficiency: material saving of the templates the character supplies (best supplier counts).")]
-        public float efficiencySavingPerLevel = 0.015f;
+        [Header("XP sources")]
+        [Tooltip("Builder: XP per build point; the top builder gets this share of the building's HP when it is finished.")]
+        public float buildXpPerPoint = 1f;
+        [Range(0f, 1f)] public float buildFinishShare = 0.25f;
+        [Tooltip("Mining: XP for every gold ore brought out of a gold mine.")]
+        public float goldOreXp = 100f;
+        [Tooltip("Farming: XP per watering, per harvested product.")]
+        public float wateringXp = 20f;
+        public float harvestXpPerProduct = 30f;
+        [Tooltip("Fishing: XP per cast, per fish, per item.")]
+        public float fishCastXp = 10f;
+        public float fishCatchXp = 100f;
+        public float fishItemXp = 150f;
+        [Tooltip("Baking: XP per furnace cycle, per satiety point of produced food (x2), per gold coin.")]
+        public float bakeCycleXp = 40f;
+        public float bakeSatietyXp = 2f;
+        public float bakeCoinXp = 60f;
+        [Tooltip("Efficiency: XP per material carried; template finished: per material spent.")]
+        public float carryXpPerItem = 10f;
+        public float templateXpPerMaterial = 2.5f;
+        [Tooltip("Defense: XP per hit taken, per point blocked, per point of cold/heat/wet prevented.")]
+        public float defenseHitXp = 20f;
+        public float defenseBlockXp = 1f;
+        public float defenseWeatherXp = 5f;
+        [Tooltip("Walk Speed: XP per cell walked.")]
+        public float walkXpPerCell = 5f;
+        [Tooltip("Healing: XP per HP healed; restoring someone below 25% to full.")]
+        public float healXpPerPoint = 1f;
+        public float healFullRestoreXp = 50f;
+        [Tooltip("Music: XP per game hour played, per listening villager, per enemy put to sleep by the Lullaby.")]
+        public float musicHourXp = 300f;
+        public float musicListenerXp = 30f;
+        public float lullabyXp = 50f;
 
-        [Header("Level effects: war")]
-        public float archeryAccuracyBase = 40f;
-        public float archeryAccuracyPerLevel = 3f;
-        public float archeryAccuracyMax = 95f;
-        public float archerySpeedBase = 0.7f;
-        public float archerySpeedPerLevel = 0.03f;
-        public float archeryRangeBase = 4f;
-        public float archeryRangePerLevel = 0.4f;
-        [Tooltip("Friendly fire % = base - level (archers and lancers).")]
-        public float friendlyFireBase = 20f;
-        public float swordSpeedBase = 0.7f;
-        public float swordSpeedPerLevel = 0.03f;
-        public float spearReachBase = 1f;
-        public float spearReachPerLevel = 0.1f;
-        public float spearBlockPerLevel = 0.02f;
-        [Tooltip("Damage taken - this x defense level.")]
-        public float defenseReductionPerLevel = 0.01f;
-        public float healthBase = 100f;
-        public float healthPerLevel = 5f;
+        [Tooltip("Dummy (Kukla): swings are this much slower than in a real fight; it stands again after these game hours.")]
+        public float dummyIntervalMultiplier = 1.5f;
+        public float dummyRebuildHours = 1f;
 
-        [Header("Level effects: support and life")]
-        public float healingRadiusBase = 1f;
-        public float healingRadiusPerLevel = 0.1f;
-        [Tooltip("Seconds between two healing waves of a priest.")]
-        [Min(0.2f)] public float healingInterval = 2f;
-        public float walkSpeedBase = 0.7f;
-        public float walkSpeedPerLevel = 0.03f;
-        public float hungerRateBase = 1.5f;
-        public float hungerRatePerLevel = 0.05f;
+        [Header("XP multiplier stack (total = (1 + permanent) * temporary, clamped)")]
+        public float multiplierMin = 0.5f;
+        public float multiplierMax = 3f;
+        public float schoolPerTraining = 0.2f;
+        public float aptitudeBonus = 0.25f;
+        public float giantBoneBonus = 0.2f;
+        public int giantBoneMax = 3;
+        [Tooltip("A giant skull / giant bone pile teaches this many times the Health experience of a small bone of the same health.")]
+        [Min(1f)] public float giantBoneXpMultiplier = 5f;
+        [Tooltip("Share of that experience the other helpers of a giant bone get (the one who hit most gets it all).")]
+        [Range(0f, 1f)] public float giantBoneHelperShare = 0.5f;
+        public float titleBonus = 0.15f;
+        public float witnessBonus = 0.05f;
+        [Tooltip("Every reader of an Ancient Inscription: permanent XP multiplier bonus in its stat.")]
+        public float inscriptionBonus = 0.15f;
+        [Tooltip("Every reader of the First Silence: permanent XP multiplier bonus on every improvable stat, and the mood cap lost.")]
+        public float firstSilenceBonus = 0.15f;
+        public float firstSilenceMoodCap = 20f;
+        public float hillBonus = 0.1f;
+        public float hearthMeatMultiplier = 2f;
+        public float hearthMeatDays = 2f;
+        public int hearthMeatStats = 3;
+        public float knowledgeNectarMultiplier = 1.5f;
 
-        [Header("Milestones: Building")]
-        [Tooltip("Sturdy Foundation (5): bonus health of a finished building = this x level of the best builder.")]
-        public int foundationHealthPerLevel = 100;
-        [Tooltip("Master Hand (10): build speed multiplier and critical chance (a critical swing counts twice).")]
-        public float masterSpeedMultiplier = 2f;
-        public float critChance10 = 0.2f;
-        [Tooltip("Foreman (15): critical chance, speed bonus of the other builders of the site, health of a restored ruin.")]
-        public float critChance15 = 0.6f;
-        public float foremanSpeedBonus = 0.25f;
-        public float foremanRestoreShare = 0.1f;
-        [Tooltip("War Hammer (20): damage multiplier against buildings / bridges, salvage share of his Destroy, stun.")]
-        public float hammerStructureMultiplier = 2f;
-        public float hammerSalvageShare = 0.75f;
+        [Header("School (Barracks.png)")]
+        [Tooltip("Days of the 1st, 2nd, 3rd and 4th (aptitude) training of a stat.")]
+        public float[] trainingDays = { 5f, 10f, 15f, 15f };
+        public int maxTrainings = 3;
+        public int maxTrainingsAptitude = 4;
+        [Tooltip("A finished training gives this share of the XP needed for the next level.")]
+        [Range(0f, 1f)] public float trainingXpShare = 0.2f;
+        [Tooltip("Costs of the first training; the second costs x2, the third x4, the fourth x8.")]
+        public List<SchoolCost> schoolCosts = DefaultSchoolCosts();
+
+        [Header("New villager roll (all villagers: starting, migrants, slaves, joined)")]
+        [Range(0f, 1f)] public float zeroChance = 0.25f;
+        public DiceSpec workRoll = new DiceSpec(1, 5, 0);
+        public DiceSpec aptitudeExtra = new DiceSpec(1, 4, 0);
+        public DiceSpec defenseRoll = new DiceSpec(1, 5, 0);
+        public DiceSpec walkRoll = new DiceSpec(1, 6, 2);
+        [Tooltip("Health and innate stats: d100 table upper bounds and the level ranges (55% 1-4, 25% 5-8, 10% 9-12, 7% 13-16, 3% 17-20).")]
+        public int[] innateTableMax = { 55, 80, 90, 97, 100 };
+        [Tooltip("Aptitude count by d20: up to 8 none, up to 15 one, up to 19 two, 20 three.")]
+        public int[] aptitudeTableMax = { 8, 15, 19, 20 };
+
+        [Header("Dice of the level values (rolled once per level)")]
+        public int toolDieSides = 4;
+        public int archeryDieSides = 6;
+        public int swordDieSides = 8;
+        public int spearDieSides = 6;
+        public int healingDieSides = 4;
+
+        [Header("Builder")]
+        [Tooltip("Building wear x (1 - value * builder level).")]
+        public float wearReductionPerLevel = 0.02f;
+        [Tooltip("Sturdy Foundation (5): building HP +value% x stat at completion.")]
+        public float foundationPerLevel = 0.02f;
+        [Tooltip("Master Hand (10): building hits x value stronger; crit chance (crit counts double).")]
+        public float masterHandSpeed = 1.5f;
+        [Range(0f, 1f)] public float masterHandCrit = 0.2f;
+        [Tooltip("Foreman (15): crit chance; other builders on the site +25%; a wreck repair restores this share of HP per hit.")]
+        [Range(0f, 1f)] public float foremanCrit = 0.35f;
+        public float foremanSiteBonus = 0.25f;
+        [Range(0f, 1f)] public float foremanWreckShare = 0.1f;
+        [Tooltip("War Hammer (20): damage x vs buildings; stun seconds / cooldown; destroy salvage share.")]
+        public float warHammerStructureMultiplier = 2f;
         public float stunSeconds = 1.5f;
         public float stunCooldown = 10f;
+        [Range(0f, 1f)] public float salvageShare = 0.5f;
+        [Range(0f, 1f)] public float salvageShareMilestone = 0.7f;
 
-        [Header("Milestones: Woodcutting")]
-        public float extraWoodChance5 = 0.3f;
-        [Tooltip("Wood Pile (5) / Full Arms (Efficiency 5): extra pile size while carrying.")]
+        [Header("Woodcutting")]
+        [Tooltip("Wood Pile (5): chance of +1 wood; carry bonus.")]
+        [Range(0f, 1f)] public float woodPileChance = 0.3f;
         public int carryBonus5 = 5;
-        public float regrowChance10 = 0.4f;
-        public float regrowChance15 = 0.6f;
-        public float regrowChance20 = 0.8f;
-        [Tooltip("Game hours until a stump grows back into a tree.")]
-        public float regrowHours = 12f;
-        [Tooltip("Fallen Giant (15): a falling tree hits one tree within this many cells.")]
-        public float fallRadius15 = 2f;
-        [Tooltip("Forest Keeper (20): regrown trees grow this many times faster and give this much more wood on the first chop.")]
-        public float regrowSpeed20 = 2f;
-        public float firstChopBonus20 = 0.5f;
-        [Tooltip("Forest Keeper (20): trees cut in a day to plant a sapling at the end of the day.")]
-        [Min(1)] public int saplingTreesPerDay = 5;
-        [Tooltip("Axe fights: bleeding damage per game hour and in total.")]
-        public int bleedPerHour = 10;
-        public int bleedTotal = 50;
+        [Tooltip("Sprout chance of a stump at 10 / 15 / 20; days to grow back (Forest Guardian twice as fast).")]
+        [Range(0f, 1f)] public float sprout10 = 0.4f;
+        [Range(0f, 1f)] public float sprout15 = 0.6f;
+        [Range(0f, 1f)] public float sprout20 = 0.8f;
+        public float sproutDays = 2f;
+        [Tooltip("Falling Giant (15): the falling tree hits trees within this many cells.")]
+        public float fallingGiantRadius = 2f;
+        [Tooltip("Forest Guardian (20): first cut extra wood; bleed per hour and hours.")]
+        [Range(0f, 2f)] public float guardianFirstCutBonus = 0.5f;
+        public int bleedPerHour = 6;
+        public int bleedHours = 5;
+        [Tooltip("Resource yield per hit bonus cap (+100%).")]
+        public float yieldCap = 1f;
 
-        [Header("Milestones: Mining")]
-        public float ruinSalvageShare5 = 0.25f;
-        public int mineCapacityBonus10 = 1;
-        public float reserveKeepChance15 = 0.25f;
-        [Tooltip("Pickaxe Blow (20): defense points broken per hit, maximum hits, game hours until it comes back.")]
-        public int armorBreakPerHit = 1;
-        public int armorBreakMaxHits = 10;
+        [Header("Mining")]
+        [Tooltip("Extra resource chance per level.")]
+        public float extraResourcePerLevel = 0.025f;
+        [Tooltip("Game minutes for one gold ore at H = 1 (30 / H(s)).")]
+        public float goldOreMinutes = 30f;
+        [Tooltip("Vein Eye (5): scrap share of a wreck; vein chance; deep mine d100 (bone, skull, scroll) bounds.")]
+        [Range(0f, 1f)] public float scrapShare = 0.25f;
+        [Range(0f, 1f)] public float veinChance = 0.1f;
+        public int deepBoneMax = 8;
+        public int deepSkullMax = 11;
+        public int deepScrollMax = 12;
+        [Tooltip("Mine Chief (10): mine capacity, other miners bonus.")]
+        public int mineChiefCapacity = 3;
+        public float mineChiefBonus = 0.15f;
+        [Tooltip("Reserve Keeper (15): share of ore that does not lower the reserve; stone carry bonus; collapse damage cut.")]
+        [Range(0f, 1f)] public float reserveKeeperShare = 0.25f;
+        public int stoneCarry15 = 5;
+        [Tooltip("Pickaxe Blow (20): Defense lost per hit (max), hours; building damage +1% per hit (max).")]
+        public int armorBreakMax = 10;
         public float armorBreakHours = 1f;
-        [Tooltip("Pickaxe Blow (20) on buildings: extra damage per hit (+1% x hits, up to the maximum).")]
-        public float armorBreakBuildingBonus = 0.01f;
+        public float pickaxeBuildingPerHit = 0.01f;
+        public float pickaxeBuildingMax = 0.1f;
 
-        [Header("Milestones: Hunting")]
-        public float curiousStopSeconds10 = 3f;
-        public float huntingPartyBonus15 = 0.5f;
-        public float huntingPartyRadius = 2f;
-        [Tooltip("Knife Master (20): damage multiplier of the double strike.")]
-        public float knifeDoubleStrike = 2f;
+        [Header("Farming")]
+        [Tooltip("Growth multiplier x(base + perLevel * s); harvest bonus per level.")]
+        public float growthBase = 0.85f;
+        public float growthPerLevel = 0.015f;
+        public float harvestPerLevel = 0.015f;
+        [Tooltip("Soil Feeder (10): next planting of his harvested field grows faster.")]
+        public float soilFeederBonus = 0.25f;
+        [Tooltip("Abundant Ear (15): chance of double products.")]
+        [Range(0f, 1f)] public float abundantChance = 0.2f;
+        [Tooltip("Mother Earth (20): fertile areas (size, growth bonus, max areas); instant ripening area; Harvest Bow.")]
+        public int fertileSize = 3;
+        public float fertileBonus = 0.2f;
+        public int fertileMax = 3;
+        public int ripenSize = 2;
+        public float harvestBowSeconds = 8f;
+        public int harvestBowDie = 6;
 
-        [Header("Milestones: Baking")]
-        [Tooltip("Fire Keeper (5): wood saved per furnace cycle.")]
-        public int woodSaving5 = 1;
-        public float extraCoinChance10 = 0.2f;
-        public float feastMorale15 = 5f;
-        public float feastWorkBonus15 = 0.1f;
-        public float feastHours15 = 1f;
-        [Tooltip("Hearth Master (20): special meals per day; the eater gets XP (share of the next level) and an XP multiplier for a while.")]
-        [Min(0)] public int masterMealsPerDay = 3;
-        public float masterXpShare = 0.5f;
-        public float masterXpMultiplier = 2f;
-        public float masterHours = 24f;
+        [Header("Hunting")]
+        public float lootPerLevel = 0.015f;
+        public float fleeBase = 5f;
+        public float fleePerLevel = 0.2f;
+        [Tooltip("Curious Prey (5): the prey stops and looks back after these seconds.")]
+        public float curiousSeconds = 3f;
+        [Tooltip("Shepherd (10): sheep herded at once.")]
+        public int shepherdMax = 6;
+        [Tooltip("Hunting Party (15): radius, damage bonus to the pointed animal.")]
+        public float huntingPartyRadius = 3f;
+        public float huntingPartyBonus = 0.5f;
 
-        [Header("Milestones: Efficiency")]
-        public float discount10 = 0.1f;
-        public float salvageShare15 = 0.8f;
-        [Tooltip("Master's Secret (20): every n-th template supplied gets its most expensive material for free.")]
-        [Min(1)] public int freeMaterialEvery20 = 5;
+        [Header("Fishing")]
+        public float catchBase = 0.2f;
+        public float catchPerLevel = 0.015f;
+        [Range(0f, 1f)] public float catchMax = 0.95f;
+        public float castSecondsBase = 8f;
+        public float castSecondsPerLevel = 0.2f;
+        [Tooltip("Patient Rod (5): mood per hour while fishing.")]
+        public float patientRodMood = 1f;
+        [Tooltip("Bridge Fisherman (10): bonus on a bridge; per cell from the shore (max cells); bone / skull d100 bounds.")]
+        public float bridgeBonus = 0.1f;
+        public float shoreCellBonus = 0.02f;
+        public int shoreCellsMax = 5;
+        public int fishBoneMax = 4;
+        public int fishSkullMax = 6;
+        [Tooltip("Precious Catch (15): item instead of fish; scroll share of the items.")]
+        [Range(0f, 1f)] public float preciousChance = 0.1f;
+        [Range(0f, 1f)] public float preciousScrollShare = 0.1f;
+        [Tooltip("Net and Hook (20): wood per net, fish per net, nets per fisher; Rod Hook range, pull cells, interval.")]
+        public int netWood = 2;
+        public int netFish = 5;
+        public int netsMax = 2;
+        public float rodHookRange = 4f;
+        public float rodHookPull = 2f;
+        public float rodHookSeconds = 10f;
 
-        [Header("Milestones: Archery")]
-        public float doubleShotChance10 = 0.25f;
-        public float pierceDamage15 = 0.5f;
-        public float pierceRadius15 = 3f;
-        public float eagleRangeBonus20 = 5f;
-        public float eagleFirstShotMultiplier20 = 3f;
+        [Header("Baking")]
+        [Tooltip("Fuel saving per level; satiety bonus per level.")]
+        public float fuelSavingPerLevel = 0.015f;
+        public float satietyPerLevel = 0.01f;
+        [Tooltip("Wood per bakery cycle (Fire Keeper: the second value).")]
+        public int cycleWood = 3;
+        public int cycleWoodFireKeeper = 2;
+        [Tooltip("Perfect Cast (10): extra coin chance; freshness +days; satiety bonus.")]
+        [Range(0f, 1f)] public float perfectCastChance = 0.2f;
+        public float freshness10 = 1f;
+        public float satiety10 = 0.1f;
+        [Tooltip("Feast Table (15): freshness +days; satiety bonus; eater mood.")]
+        public float freshness15 = 2f;
+        public float satiety15 = 0.2f;
+        public float feastMood = 5f;
+        [Tooltip("Hearth Master (20): special meats per day.")]
+        public int hearthMeatsPerDay = 3;
 
-        [Header("Milestones: Sword")]
-        public float blockChance5 = 0.3f;
-        public float comboBonus10 = 0.5f;
-        public float cleaveDamage15 = 0.5f;
-        public float cleaveRadius15 = 1.2f;
-        public float lastStandMultiplier20 = 2f;
-        public float lastStandThreshold20 = 0.25f;
+        [Header("Efficiency (carry capacity base 10)")]
+        public int carryBase = 10;
+        public int carry5 = 5;
+        public int carry10 = 10;
+        public int carry15 = 15;
+        public int carry20 = 20;
+        public float materialSavingPerLevel = 0.015f;
+        [Range(0f, 1f)] public float materialSavingCap = 0.4f;
+        public float calculatingMasterSaving = 0.1f;
+        public int masterSecretEvery = 5;
 
-        [Header("Milestones: Spear")]
-        public float spearWallReduction10 = 0.1f;
-        public float spearWallRadius10 = 1.2f;
-        public float pierceCells15 = 2f;
-        public float whirlwindInterval20 = 12f;
-        public float whirlwindRadius20 = 2f;
+        [Header("Archery")]
+        public float arrowSecondsBase = 1.2f;
+        public float archeryRangeBase = 4f;
+        public float archeryRangePerLevel = 0.4f;
+        public float friendlyFireBase = 0.2f;
+        [Tooltip("Tower: temporary Archery bonus; Wind Reader extra range in a tower.")]
+        public int towerArcheryBonus = 5;
+        public float windReaderTowerRange = 2f;
+        [Range(0f, 1f)] public float doubleArrowChance = 0.25f;
+        [Tooltip("Flaming Arrows (15): building ignition chance.")]
+        [Range(0f, 1f)] public float flamingBuildingChance = 0.1f;
+        [Tooltip("Arrow Rain (20): interval, arrows (3x3).")]
+        public float arrowRainSeconds = 20f;
+        public int arrowRainCount = 9;
 
-        [Header("Milestones: Defense")]
-        public float firstHitReduction5 = 0.25f;
-        public float firstHitReduction15 = 0.5f;
-        public float coverReduction10 = 0.1f;
-        public float coverRadius10 = 2f;
-        public float knockbackChance15 = 0.2f;
+        [Header("Sword")]
+        public float swordSecondsBase = 0.8f;
+        [Range(0f, 1f)] public float shieldBlock5 = 0.2f;
+        public float afterBlockBonus = 0.3f;
+        public float comboStep = 0.1f;
+        public float comboMax = 0.3f;
+        [Range(0f, 1f)] public float cleaveChance = 0.5f;
+        public float lungeSeconds = 15f;
+        public float lungeCells = 3f;
+        [Range(0f, 1f)] public float lastWordThreshold = 0.25f;
+        public float lastWordDamage = 1.5f;
+        public float lastWordSpeed = 0.25f;
 
-        [Header("Milestones: Health")]
-        public float secondWindThreshold = 0.3f;
-        public float secondWindHeal = 0.1f;
+        [Header("Spear")]
+        public float spearReachBase = 1f;
+        public float spearReachPerLevel = 0.1f;
+        public float spearBlockPerLevel = 0.015f;
+        public float distanceKeeperBonus = 0.25f;
+        public float impaleSecond = 0.75f;
+        public float whirlwindSeconds = 12f;
+        public float whirlwindRadius = 2f;
+        public int formationBonusMax = 5;
+
+        [Header("Defense")]
+        public float damageReductionPerLevel = 0.015f;
+        [Tooltip("Total damage reduction cap (-60%).")]
+        [Range(0f, 1f)] public float reductionCap = 0.6f;
+        public float thickSkin = 0.3f;
+        public float cover10 = 0.1f;
+        public float coverRadius = 2f;
+        [Range(0f, 1f)] public float pushBackChance = 0.2f;
+        public float pushBackFirstHit = 0.5f;
+        [Tooltip("Soldier armor: temporary Defense of sword, spear and bow soldiers.")]
+        public int armorSword = 2;
+        public int armorSpear = 2;
+        public int armorArcher = 1;
+
+        [Header("Healing (priest)")]
+        public float healWaveSeconds = 3f;
+        public float healRadiusBase = 1f;
+        public float healRadiusPerLevel = 0.1f;
+        public float prayerSeconds = 10f;
+        public float prayerMood = 5f;
+        public float purificationAdvantageHours = 1f;
+        public float purificationScreamCut = 0.25f;
+        [Tooltip("Miracle (20): days back a villager may be revived; share of mood the priest loses.")]
+        public int miracleDays = 3;
+        [Range(0f, 1f)] public float miracleMoodCost = 0.5f;
+        [Tooltip("Church rest: HP per game hour.")]
+        public float churchRestPerHour = 3f;
+
+        [Header("Walk Speed")]
+        public float agileBonus = 0.5f;
+        public float agileSeconds = 2f;
+        [Range(0f, 1f)] public float messengerThreshold = 0.3f;
+        public float messengerBonus = 0.4f;
+        public float swimmerSpeed = 0.6f;
+        public int swimmerCells = 5;
+        [Range(0f, 1f)] public float swimmerDodge = 0.1f;
+        public float pathfinderBonus = 0.1f;
+
+        [Header("Music Mastery (Ozan)")]
+        public float breathHoursBase = 3f;
+        public float breathHoursPerLevel = 21f / 19f;
+        public float melodyBase = 1f;
+        public float melodyPerLevel = 0.1f;
+        public float melodyRadius = 5f;
+        public float melodyRadius5 = 7f;
+        [Tooltip("Listeners' natural mood drop multiplier (Soothing Melody 5: the second value).")]
+        public float listenerDrop = 0.7f;
+        public float listenerDrop5 = 0.6f;
+        [Tooltip("Area walk & work bonus at 5 / 10 / 15 / 20.")]
+        public float[] areaSpeed = { 0.05f, 0.1f, 0.15f, 0.2f };
+        public float lullabySeconds = 30f;
+        public float lullabyRadius = 4f;
+        public float lullabySleep = 6f;
+        public float warMarchRadius = 6f;
+        public float warMarchAttackSpeed = 0.15f;
+        public float warMarchDamage = 0.1f;
+        public float endlessHeal = 20f;
+        public float endlessRadius = 7f;
+
+        [Header("Health")]
+        public float healthBase = 45f;
+        public float healthPerLevel = 5f;
+        [Range(0f, 1f)] public float secondWindThreshold = 0.3f;
+        [Range(0f, 1f)] public float secondWindHeal = 0.1f;
         public float secondWindSeconds = 5f;
-        public float morningHeal10 = 0.05f;
-        public float ironBodyShield15 = 0.15f;
-        public float ironBodySeconds15 = 30f;
-        [Min(1)] public int immortalWillDays20 = 5;
+        public float freshAwakening = 10f;
+        [Range(0f, 1f)] public float ironBodyShield = 0.1f;
+        public float ironBodySeconds = 30f;
+        [Range(0f, 1f)] public float ironBodyDotCut = 0.25f;
+        public int immortalWillDays = 7;
+        [Range(0f, 1f)] public float immortalWillHealth = 0.1f;
+        public float invulnerableSeconds = 3f;
 
-        [Header("Milestones: Healing")]
-        [Tooltip("Prayer (5): extra healing over this many seconds (same amount as the wave).")]
-        public float prayerSeconds = 5f;
+        [Header("Hunger")]
+        public float hungerIntervalBase = 4f;
+        public float hungerIntervalPerLevel = 0.8f;
+        public float nightFullness = 0.5f;
+        [Range(0f, 1f)] public float ironStomachShare = 0.6f;
+        [Range(0f, 1f)] public float hungryWolfThreshold = 0.25f;
+        public float hungryWolfBonus = 0.15f;
+        [Range(0f, 1f)] public float fullBellyThreshold = 0.8f;
+        public int fullBellyMax = 3;
 
-        [Header("Milestones: Walk speed")]
-        public float commandBoost5 = 0.5f;
-        public float commandBoostSeconds5 = 2f;
-        public float lowHealthBoost10 = 0.4f;
-        public float lowHealthThreshold10 = 0.3f;
-        [Tooltip("Escape (15): chance to dodge a hit completely.")]
-        public float dodgeArrow15 = 0.15f;
-        public float dodgeSword15 = 0.1f;
-        public float dodgeSpear15 = 0.08f;
-        public float dodgeTool15 = 0.1f;
-        public float dodgeCollapse15 = 0.3f;
-        public float leaderBonus20 = 0.1f;
-
-        [Header("Milestones: Hunger")]
-        public float insideHungerRate5 = 0.5f;
-        public float rawFoodShare10 = 0.25f;
-        public float hungryThreshold15 = 25f;
-        public float hungryBonus15 = 0.15f;
-        public int overeatHealth20 = 5;
-        public int overeatMaxHealth20 = 200;
-
-        [Header("Training (school, army house, church)")]
-        [Tooltip("Game hours of the training L -> L+1 (index = L; 1 game hour = 1 real minute with a 24 minute day).")]
-        public float[] trainingHours = { 0f, 2f, 3f, 3f, 4f, 5f, 7f, 9f, 11f, 14f, 18f, 24f, 30f, 38f, 49f, 63f, 80f, 103f, 131f, 168f };
-        [Tooltip("A character needs at least this share of its health to start / go on with an army house training.")]
-        [Range(0f, 1f)] public float trainingMinHealth = 0.25f;
-        [Tooltip("Army house: chance per game hour of training to lose (target level) health.")]
-        [Range(0f, 1f)] public float armyHealthLossChance = 0.2f;
-        public List<StatTraining> trainings = new List<StatTraining>();
+        [Header("Mood stats")]
+        public float moodCapBase = 40f;
+        public float moodCapPerLevel = 3f;
+        public float negativeBase = 1.25f;
+        public float positiveBase = 0.75f;
+        public float moodFactorStep = 0.025f;
 
         [SerializeField, HideInInspector] int dataVersion;
 
@@ -306,13 +413,11 @@ namespace KingOfNothing.Characters
                     fallback = CreateInstance<StatSettings>();
                     fallback.name = "StatSettings (defaults)";
                     fallback.hideFlags = HideFlags.DontSave;
-                    fallback.trainings = DefaultTrainings(null, null, null, null, null, null, null, null);
                 }
                 return fallback;
             }
         }
 
-        /// <summary>The asset in use (from GameplaySettings), never null.</summary>
         public static StatSettings Current
         {
             get
@@ -323,66 +428,81 @@ namespace KingOfNothing.Characters
             }
         }
 
-        public float XpToNext(int level) => xpFirstLevel + Mathf.Max(0, level - 1) * xpPerLevel;
+        // ------------------------------------------------------------------ formulas
 
-        public float TrainingMultiplier(int level) => 1f + trainingMultiplierPerLevel * Mathf.Max(0, level);
-
-        public float TrainingHoursFor(int level)
+        /// <summary>Experience needed from level L to L+1 (2000 at 1, 136130 at 19).</summary>
+        public float XpToNext(int level)
         {
-            if (trainingHours == null || trainingHours.Length == 0) return 1f;
-            return Mathf.Max(0.05f, trainingHours[Mathf.Clamp(level, 0, trainingHours.Length - 1)]);
+            int l = Mathf.Max(1, level);
+            float raw = xpBase * (l + xpOffset) * Mathf.Pow(xpGrowth, l - 1);
+            return Mathf.Round(raw / 10f) * 10f;
         }
 
-        public StatTraining TrainingFor(StatType stat)
+        /// <summary>The speed curve H(s) = 0.7 + 0.03 s.</summary>
+        public float Speed(int level) => speedBase + speedPerLevel * level;
+
+        public float TrainingDays(int tier) => trainingDays == null || trainingDays.Length == 0 ? 5f
+            : trainingDays[Mathf.Clamp(tier, 0, trainingDays.Length - 1)];
+
+        public SchoolCost CostOf(StatType stat)
         {
-            foreach (var t in trainings) if (t != null && t.stat == stat) return t;
-            return null;
+            if (schoolCosts != null)
+                foreach (var c in schoolCosts) if (c != null && c.stat == stat) return c;
+            return new SchoolCost { stat = stat, gold = 25 };
         }
 
-        /// <summary>What the training L -> L+1 costs (coins + materials).</summary>
-        public List<DropEntry> TrainingCost(StatType stat, int level, SpawnableDefinition coin)
+        static List<SchoolCost> DefaultSchoolCosts() => new List<SchoolCost>
         {
-            var list = new List<DropEntry>();
-            var t = TrainingFor(stat);
-            if (t == null) return list;
-            int coins = t.coinBase + t.coinPerLevel * level;
-            if (coin != null && coins > 0) list.Add(new DropEntry(coin, coins));
-            foreach (var m in t.materials)
+            new SchoolCost { stat = StatType.Building, gold = 15, wood = 10, stone = 10 },
+            new SchoolCost { stat = StatType.Woodcutting, gold = 15, wood = 20 },
+            new SchoolCost { stat = StatType.Mining, gold = 15, stone = 20 },
+            new SchoolCost { stat = StatType.Farming, gold = 15, product = 10 },
+            new SchoolCost { stat = StatType.Hunting, gold = 15, product = 5 },
+            new SchoolCost { stat = StatType.Fishing, gold = 15, product = 5 },
+            new SchoolCost { stat = StatType.Baking, gold = 15, wood = 10, product = 5 },
+            new SchoolCost { stat = StatType.Efficiency, gold = 15, wood = 10, stone = 10 },
+            new SchoolCost { stat = StatType.Archery, gold = 20, wood = 15 },
+            new SchoolCost { stat = StatType.Sword, gold = 20, wood = 15 },
+            new SchoolCost { stat = StatType.Spear, gold = 20, wood = 15 },
+            new SchoolCost { stat = StatType.Defense, gold = 20, wood = 15 },
+            new SchoolCost { stat = StatType.WalkSpeed, gold = 25 },
+            new SchoolCost { stat = StatType.Healing, gold = 25 },
+            new SchoolCost { stat = StatType.MusicMastery, gold = 25 },
+        };
+
+        /// <summary>Rolls the fixed values of one stat level (Stat Tablosu summary).</summary>
+        public void RollLevel(StatProgress p)
+        {
+            int s = p.level;
+            p.rolled = 0;
+            p.rolled2 = 0;
+            if (s <= 0) return;
+            switch (p.type)
             {
-                if (m == null || m.item == null) continue;
-                int amount = m.baseAmount + m.perLevel * level;
-                if (amount > 0) list.Add(new DropEntry(m.item, amount));
+                case StatType.Building:
+                case StatType.Woodcutting:
+                case StatType.Mining:
+                case StatType.Hunting:
+                    p.rolled = Dice.Roll(1, toolDieSides, s);
+                    break;
+                case StatType.Farming:
+                    p.rolled = Dice.Roll(1, toolDieSides, s);
+                    // Harvest Bow (Farming 20): 1d6 + stat
+                    p.rolled2 = Dice.Roll(1, harvestBowDie, s);
+                    break;
+                case StatType.Fishing:
+                    // Rod Hook (Fishing 20): 1d4 + stat
+                    p.rolled = Dice.Roll(1, toolDieSides, s);
+                    break;
+                case StatType.Archery: p.rolled = Dice.Roll(1, archeryDieSides, s); break;
+                case StatType.Sword: p.rolled = Dice.Roll(1, swordDieSides, s); break;
+                case StatType.Spear: p.rolled = Dice.Roll(1, spearDieSides, s); break;
+                case StatType.Healing:
+                    p.rolled = Dice.Roll(1, healingDieSides, s);
+                    // Sacrifice cost: 1d4 + floor(s / 5)
+                    p.rolled2 = Dice.Roll(1, 4, s / 5);
+                    break;
             }
-            return list;
-        }
-
-        /// <summary>Default trainings (stat table + the agreed materials).</summary>
-        public static List<StatTraining> DefaultTrainings(SpawnableDefinition wood, SpawnableDefinition stone, SpawnableDefinition gold,
-            SpawnableDefinition bush, SpawnableDefinition mushroom, SpawnableDefinition meat, SpawnableDefinition pumpkin, SpawnableDefinition unused)
-        {
-            StatTraining T(StatType stat, BuildingType building, params SpawnableDefinition[] items)
-            {
-                var t = new StatTraining(stat, building);
-                foreach (var i in items) t.materials.Add(new TrainingMaterial(i, 5, 5));
-                return t;
-            }
-            return new List<StatTraining>
-            {
-                T(StatType.Building, BuildingType.School, wood, stone),
-                T(StatType.Woodcutting, BuildingType.School, wood),
-                T(StatType.Mining, BuildingType.School, stone),
-                T(StatType.Farming, BuildingType.School, bush, mushroom),
-                T(StatType.Hunting, BuildingType.School, meat),
-                T(StatType.Fishing, BuildingType.School, wood),
-                T(StatType.Baking, BuildingType.School, gold),
-                T(StatType.Efficiency, BuildingType.School, stone, wood),
-                T(StatType.Archery, BuildingType.ArmyHouse, wood),
-                T(StatType.Sword, BuildingType.ArmyHouse, gold),
-                T(StatType.Spear, BuildingType.ArmyHouse, wood),
-                T(StatType.Defense, BuildingType.ArmyHouse, stone),
-                T(StatType.Health, BuildingType.ArmyHouse, pumpkin),
-                T(StatType.Healing, BuildingType.Church, mushroom),
-            };
         }
 
 #if UNITY_EDITOR
@@ -399,11 +519,6 @@ namespace KingOfNothing.Characters
             if (!UnityEditor.AssetDatabase.IsValidFolder("Assets/Data")) UnityEditor.AssetDatabase.CreateFolder("Assets", "Data");
             if (!UnityEditor.AssetDatabase.IsValidFolder("Assets/Data/Characters")) UnityEditor.AssetDatabase.CreateFolder("Assets/Data", "Characters");
             asset = CreateInstance<StatSettings>();
-            // The default trainings with the items of the default map assets (the builder fills them again)
-            SpawnableDefinition Item(string file) =>
-                UnityEditor.AssetDatabase.LoadAssetAtPath<SpawnableDefinition>($"Assets/Data/World/Spawnables/{file}.asset");
-            asset.trainings = DefaultTrainings(Item("WoodResource"), Item("Rock"), Item("GoldResource"), Item("BushBranch"), Item("Mushroom1"),
-                Item("RawMeat"), Item("PumpkinItem"), null);
             UnityEditor.AssetDatabase.CreateAsset(asset, DefaultPath);
             UnityEditor.AssetDatabase.SaveAssets();
             return asset;

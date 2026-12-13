@@ -24,6 +24,10 @@ namespace KingOfNothing.World.Objects
         Grass,
         /// <summary>Built by the player (castle, houses, tower, bridge, furnace...). See BuildingDefinition.</summary>
         Building,
+        /// <summary>Night Lantern flower (Gece Kandili): glows at night, its essence is picked.</summary>
+        NightLantern,
+        /// <summary>A scroll lying on the ground.</summary>
+        Scroll,
     }
 
     /// <summary>Tool a pawn works an object with (decides the animation). Auto = chosen from the object kind.</summary>

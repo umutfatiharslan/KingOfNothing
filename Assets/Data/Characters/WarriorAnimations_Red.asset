@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2cf45faf275e6814980a0b3fd997feb6, type: 3}
+  m_Name: WarriorAnimations_Red
+  m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.Units.PawnAnimationSet
+  idle:
+  - {fileID: 7384290322352760091, guid: f9330e5de94a14c6ba6583d83d65ef08, type: 3}
+  - {fileID: 5558041129755138300, guid: f9330e5de94a14c6ba6583d83d65ef08, type: 3}
+  - {fileID: 5494728702781700201, guid: f9330e5de94a14c6ba6583d83d65ef08, type: 3}
+  - {fileID: 855971943943930739, guid: f9330e5de94a14c6ba6583d83d65ef08, type: 3}
+  - {fileID: 8590257050535953886, guid: f9330e5de94a14c6ba6583d83d65ef08, type: 3}
+  - {fileID: -1175184007495930954, guid: f9330e5de94a14c6ba6583d83d65ef08, type: 3}
+  - {fileID: -4675935811743254547, guid: f9330e5de94a14c6ba6583d83d65ef08, type: 3}
+  - {fileID: 1839488653993705794, guid: f9330e5de94a14c6ba6583d83d65ef08, type: 3}
+  run:
+  - {fileID: -432731726981308715, guid: 6b2e019703e7240758b08a18f0d6c3e7, type: 3}
+  - {fileID: 8551124423323264409, guid: 6b2e019703e7240758b08a18f0d6c3e7, type: 3}
+  - {fileID: -8600065048725663906, guid: 6b2e019703e7240758b08a18f0d6c3e7, type: 3}
+  - {fileID: 3241423924572654580, guid: 6b2e019703e7240758b08a18f0d6c3e7, type: 3}
+  - {fileID: -5828329696384875631, guid: 6b2e019703e7240758b08a18f0d6c3e7, type: 3}
+  - {fileID: 2022560608615539102, guid: 6b2e019703e7240758b08a18f0d6c3e7, type: 3}
+  framesPerSecond: 10
+  tools:
+  - tool: 5
+    idle:
+    - {fileID: 7384290322352760091, guid: f9330e5de94a14c6ba6583d83d65ef08, type: 3}
+    - {fileID: 5558041129755138300, guid: f9330e5de94a14c6ba6583d83d65ef08, type: 3}
+    - {fileID: 5494728702781700201, guid: f9330e5de94a14c6ba6583d83d65ef08, type: 3}
+    - {fileID: 855971943943930739, guid: f9330e5de94a14c6ba6583d83d65ef08, type: 3}
+    - {fileID: 8590257050535953886, guid: f9330e5de94a14c6ba6583d83d65ef08, type: 3}
+    - {fileID: -1175184007495930954, guid: f9330e5de94a14c6ba6583d83d65ef08, type: 3}
+    - {fileID: -4675935811743254547, guid: f9330e5de94a14c6ba6583d83d65ef08, type: 3}
+    - {fileID: 1839488653993705794, guid: f9330e5de94a14c6ba6583d83d65ef08, type: 3}
+    run:
+    - {fileID: -432731726981308715, guid: 6b2e019703e7240758b08a18f0d6c3e7, type: 3}
+    - {fileID: 8551124423323264409, guid: 6b2e019703e7240758b08a18f0d6c3e7, type: 3}
+    - {fileID: -8600065048725663906, guid: 6b2e019703e7240758b08a18f0d6c3e7, type: 3}
+    - {fileID: 3241423924572654580, guid: 6b2e019703e7240758b08a18f0d6c3e7, type: 3}
+    - {fileID: -5828329696384875631, guid: 6b2e019703e7240758b08a18f0d6c3e7, type: 3}
+    - {fileID: 2022560608615539102, guid: 6b2e019703e7240758b08a18f0d6c3e7, type: 3}
+    interact:
+    - {fileID: -3464697531994304634, guid: c5a89d1d641de4f9a94ddbca13c06881, type: 3}
+    - {fileID: 8738852634765236386, guid: c5a89d1d641de4f9a94ddbca13c06881, type: 3}
+    - {fileID: 1435813858662126931, guid: c5a89d1d641de4f9a94ddbca13c06881, type: 3}
+    - {fileID: 2647078634671427691, guid: c5a89d1d641de4f9a94ddbca13c06881, type: 3}
+    interactAlternate:
+    - {fileID: -3424596684861233237, guid: 6f8ff723d07324cb097b6509d12dbdfa, type: 3}
+    - {fileID: 2678504405838677843, guid: 6f8ff723d07324cb097b6509d12dbdfa, type: 3}
+    - {fileID: 3934996648058365938, guid: 6f8ff723d07324cb097b6509d12dbdfa, type: 3}
+    - {fileID: 747109334637763536, guid: 6f8ff723d07324cb097b6509d12dbdfa, type: 3}
+    interactUp: []
+    interactUpSide: []
+    interactDown: []
+    interactDownSide: []
+  guard:
+  - {fileID: -3014082438352978858, guid: aa9b39b5611354edca43d20b0cfa66f4, type: 3}
+  - {fileID: -8379219403140719787, guid: aa9b39b5611354edca43d20b0cfa66f4, type: 3}
+  - {fileID: 9082096816701911304, guid: aa9b39b5611354edca43d20b0cfa66f4, type: 3}
+  - {fileID: -3415142777385630793, guid: aa9b39b5611354edca43d20b0cfa66f4, type: 3}
+  - {fileID: -5672506429785410100, guid: aa9b39b5611354edca43d20b0cfa66f4, type: 3}
+  - {fileID: 2401901321164802203, guid: aa9b39b5611354edca43d20b0cfa66f4, type: 3}
+  idleWood: []
+  runWood: []
+  idleGold: []
+  runGold: []
+  idleMeat: []
+  runMeat: []

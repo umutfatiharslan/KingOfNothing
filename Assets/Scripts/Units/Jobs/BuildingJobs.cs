@@ -24,7 +24,7 @@ namespace KingOfNothing.Units
         public BuildJob(Building target) => this.target = target;
         public override object TargetObject => target;
 
-        public override string Label => $"{(target != null && target.IsComplete ? "Repair" : "Build")} {(target != null ? target.DisplayName : "?")}";
+        public override string Label => $"{(target != null ? target.DisplayName : "?")} {(target != null && target.IsComplete ? "onarıyor" : "inşa ediyor")}";
         public Building Target => target;
 
         public override void Begin(Unit unit)
@@ -42,7 +42,7 @@ namespace KingOfNothing.Units
             {
                 if (other == null || other == unit || other.Worker == null || !(other.Worker.Current is BuildJob job) || job.Target != site) continue;
                 var v = other.Villager;
-                if (v != null && v.Stats.Has(StatType.Building, 15)) return StatSettings.Current.foremanSpeedBonus;
+                if (v != null && v.Stats.Has(StatType.Building, 15)) return StatSettings.Current.foremanSiteBonus;
             }
             return 0f;
         }
@@ -53,7 +53,7 @@ namespace KingOfNothing.Units
             var villager = unit.Villager;
             if (villager != null && !villager.Stats.CanDo(StatType.Building))
             {
-                Debug.Log($"[Buildings] {villager.DisplayName} cannot build (building 0).", unit);
+                villager.Say(KingOfNothing.Visuals.PH.SymQuestion, 0.5f);
                 return JobState.Failed;
             }
             if (!target.NeedsWork) return Finish(unit);
@@ -76,8 +76,8 @@ namespace KingOfNothing.Units
             var map = MapData.Instance;
             var gameplay = map != null ? map.Gameplay : GameplaySettings.Fallback;
             var interaction = map != null ? map.Interaction : InteractionSettings.Fallback;
-            float speed = StatEffects.BuildSpeed(villager) * (1f + ForemanBonus(unit, target)) * (villager != null ? villager.WorkSpeedMultiplier : 1f);
-            float interval = gameplay.buildInterval / Mathf.Max(0.1f, speed);
+            // Work interval: the natural rhythm; a Foreman on the site makes the others' hits 25% stronger
+            float interval = StatEffects.WorkInterval(villager, StatType.Building);
             unit.SetWorkAnimation(InteractionTool.Hammer, true);
             unit.Face(box.center - (Vector2)unit.transform.position);
             if (!swinging)
@@ -91,10 +91,22 @@ namespace KingOfNothing.Units
             if (!impactDone && swingTime >= interval * interaction.hitImpactPoint)
             {
                 impactDone = true;
-                int power = StatEffects.BuildPower(villager);
-                if (villager != null && Random.value < StatEffects.BuildCritChance(villager)) power *= 2;
+                int power = Mathf.RoundToInt(StatEffects.BuildPower(villager) * (1f + ForemanBonus(unit, target)));
+                bool crit = villager != null && Random.value < StatEffects.BuildCritChance(villager);
+                if (crit)
+                {
+                    power *= 2;
+                    // Master Hand: smoke at the hammer's tip on a critical swing
+                    KingOfNothing.Visuals.Effects.Play(KingOfNothing.Visuals.FxKind.Dust, box.center, 0.5f);
+                }
+                int before = target.Health;
                 target.Build(power, villager);
-                if (villager != null) villager.GainXp(StatType.Building, StatSettings.Current.buildHitXp);
+                int built = Mathf.Max(0, target.Health - before);
+                if (villager != null)
+                {
+                    villager.GainXp(StatType.Building, Mathf.Max(1, built) * StatSettings.Current.buildXpPerPoint);
+                    WorkCredit.Add(target, villager, built);
+                }
             }
             if (swingTime >= interval) swinging = false;
             return target.NeedsWork ? JobState.Running : Finish(unit);
@@ -104,9 +116,16 @@ namespace KingOfNothing.Units
         {
             Approach.Release(unit);
             unit.SetWorkAnimation(InteractionTool.Hammer, false);
-            // The builders of a new building get a bonus when it is finished
-            if (startedAsSite && target != null && target.IsComplete && unit.Villager != null)
-                unit.Villager.GainXp(StatType.Building, StatSettings.Current.buildCompleteXp);
+            // The builder who did the most gets 25% of the building's HP when it is finished
+            if (startedAsSite && target != null && target.IsComplete)
+            {
+                var top = WorkCredit.Take(target);
+                if (top != null)
+                {
+                    top.GainXp(StatType.Building, target.MaxHealth * StatSettings.Current.buildFinishShare);
+                    top.CountTitle(TitleCounter.BuildingsBuilt);
+                }
+            }
             startedAsSite = false;
             return JobState.Done;
         }
@@ -131,7 +150,7 @@ namespace KingOfNothing.Units
             this.climb = climb;
         }
 
-        public override string Label => $"{(climb ? "Climb" : "Enter")} {(target != null ? target.DisplayName : "?")}";
+        public override string Label => $"{(target != null ? target.DisplayName : "?")} {(climb ? "üstüne çıkıyor" : "içine giriyor")}";
 
         public override void Begin(Unit unit)
         {
@@ -169,7 +188,7 @@ namespace KingOfNothing.Units
         public CarryLootJob(WorldObject pile) => this.pile = pile;
         public override object TargetObject => pile;
 
-        public override string Label => $"Carry loot {(pile != null ? pile.DisplayName : "?")}";
+        public override string Label => $"Ganimet taşıyor: {(pile != null ? pile.DisplayName : "?")}";
         public override bool KeepsLoot => true;
 
         public override void Begin(Unit unit)
@@ -228,7 +247,7 @@ namespace KingOfNothing.Units
 
         public StockLootJob(Building target) => this.target = target;
 
-        public override string Label => $"Stock loot in {(target != null ? target.DisplayName : "?")}";
+        public override string Label => $"Ganimeti {(target != null ? target.DisplayName : "?")} içine koyuyor";
         public override bool KeepsLoot => true;
 
         public override void Begin(Unit unit) => approach.Reset();
@@ -258,10 +277,10 @@ namespace KingOfNothing.Units
             Approach.Release(unit);
 
             int amount = pile.Amount;
-            int added = target.Stock(item, amount, unit.Villager);
+            int added = target.Stock(item, amount, unit.Villager, KingOfNothing.World.Nature.Spoilage.DaysOf(pile));
             if (added <= 0) return JobState.Failed;
             // Efficiency: every delivered item teaches a little
-            if (unit.Villager != null) unit.Villager.GainXp(StatType.Efficiency, StatSettings.Current.deliveredItemXp * added);
+            if (unit.Villager != null) unit.Villager.GainXp(StatType.Efficiency, StatSettings.Current.carryXpPerItem * added);
             // Put the pile on the map first, so taking it away is recorded like every other change
             var released = unit.Carrier.Release();
             LootCarrier.PutDownNear(released, unit.transform.position);
@@ -294,7 +313,7 @@ namespace KingOfNothing.Units
             this.maxAmount = maxAmount;
         }
 
-        public override string Label => $"Take {(item != null ? item.DisplayName : "?")} from {(target != null ? target.DisplayName : "?")}";
+        public override string Label => $"{(target != null ? target.DisplayName : "?")} içinden {(item != null ? item.DisplayName : "?")} alıyor";
         public override bool KeepsLoot => false;
 
         public override void Begin(Unit unit) => approach.Reset();
@@ -340,7 +359,7 @@ namespace KingOfNothing.Units
         public SupplyJob(Building site) => this.site = site;
         public override object TargetObject => site;
 
-        public override string Label => $"Supply {(site != null ? site.Definition?.DisplayName : "?")} ({(site != null ? site.MaterialsText() : "")})";
+        public override string Label => $"{(site != null ? site.Definition?.DisplayName : "?")} için malzeme taşıyor ({(site != null ? site.MaterialsText() : "")})";
         public override bool KeepsLoot => true;
 
         public override JobState Tick(Unit unit, float deltaTime)

@@ -53,6 +53,7 @@ MonoBehaviour:
     interactUpSide: []
     interactDown: []
     interactDownSide: []
+  guard: []
   idleWood: []
   runWood: []
   idleGold: []
