@@ -26,8 +26,8 @@ namespace KingOfNothing.Characters
         static Milestones()
         {
             Add(StatType.Building, 5, "Sağlam Temel", "Bitirdiği binanın canı stat başına %2 artar (şantiyedeki en iyi inşaatçı sayılır).", "Temeli sağlam atınca bina da ayakta kalıyor.");
-            Add(StatType.Building, 10, "Usta Eli", "İnşa vuruşları 1,5 kat hızlı; vuruşlar %20 kritik olabilir, kritik çift sayılır.", "Çekiç artık elimin bir parçası gibi.");
-            Add(StatType.Building, 15, "Ustabaşı", "Kritik %35; aynı şantiyedekiler %25 hızlı; enkaz tamiri canın %10'unu kaldırır.", "Yanımda çalışanlar da benim gibi çabuk çalışıyor.");
+            Add(StatType.Building, 10, "Usta Eli", "İnşa vuruşları 1,5 kat güçlü; vuruşlar %20 kritik olabilir, kritik çift sayılır.", "Çekiç artık elimin bir parçası gibi.");
+            Add(StatType.Building, 15, "Ustabaşı", "Kritik %35; aynı şantiyedekilerin vuruşu %25 güçlü; enkaz tamiri canın %10'unu kaldırır.", "Yanımda çalışanlar da benim gibi çabuk çalışıyor.");
             Add(StatType.Building, 20, "Savaş Çekici", "Asker olmadan saldırabilir; çekiç canlıları sersemletir, yapılara iki kat vurur; Yıkım Emri'nde kurtarma %70.", "Çekicimle duvar da örerim, kafa da kırarım.");
 
             Add(StatType.Woodcutting, 5, "Odun Yığını", "%30 ihtimalle +1 odun; taşıma yükü +5.", "Devrilen ağaçtan artık daha çok odun çıkarıyorum.");
@@ -42,7 +42,7 @@ namespace KingOfNothing.Characters
 
             Add(StatType.Farming, 5, "Hasat Takvimi", "Tarlanın olgunluğunu bilir, kendiliğinden hasada gider; %10 tohum geri kazanır.", "Toprağın ne zaman hazır olduğunu biliyorum.");
             Add(StatType.Farming, 10, "Toprak Besleyici", "Hasat ettiği tarla sonra %25 hızlı büyür; yalnızca ekerken sular; Gece Kandili özünü toplayabilir.", "Toprağı besleyen el, ondan daha çok alıyor.");
-            Add(StatType.Farming, 15, "Bol Başak", "%20 iki kat ürün; yağmur onu yavaşlatmaz; tarlaları Kış'ta da yarım hızla büyür.", "Başaklar bu yıl ağır, yağmur bile durduramadı.");
+            Add(StatType.Farming, 15, "Bol Başak", "%20 iki kat ürün; ektiği tarlalar %25 hızlı büyür.", "Başaklar bu yıl ağır, tarla bana yetişemiyor.");
             Add(StatType.Farming, 20, "Toprak Ana", "Günde bir alanı kalıcı verimli yapar, bir alanı anında olgunlaştırır; orakla savaşır.", "Toprak artık bana ana gibi davranıyor.");
 
             Add(StatType.Hunting, 5, "Meraklı Av", "Kaçan hayvan üç saniye sonra durup dönüp bakar.", "Kaçan av bile dönüp bana bakıyor.");
@@ -95,9 +95,9 @@ namespace KingOfNothing.Characters
             Add(StatType.Healing, 15, "Arınma", "İyileştirdiğinin bütün durum etkilerini siler; yakındakiler kurtarmalarda avantajlı.", "Dokunduğum yaradan kötülük de akıp gidiyor.");
             Add(StatType.Healing, 20, "Mucize", "Kilisede, haftada bir, son üç günde ölmüş bir köylüyü geri çağırır.", "Ölüm bile bazen duamı duyuyor.");
 
-            Add(StatType.MusicMastery, 5, "Yatıştırıcı Ezgi", "Ezgi yarıçapı yedi; dinleyenlerin ruh hali daha az düşer; alan hızı +%5.", "Ezgim artık daha uzağa ulaşıyor.");
+            Add(StatType.MusicMastery, 5, "Yatıştırıcı Ezgi", "Ezgi yarıçapı yedi; dinleyenlerin ruh hali daha az düşer; çevredekiler %5 hızlı üretir.", "Ezgim artık daha uzağa ulaşıyor.");
             Add(StatType.MusicMastery, 10, "Ninni", "Otuz saniyede bir yakındaki düşmanları altı saniye uyutur.", "Düşmanlar bile ninnimi dinleyip uyuyor.");
-            Add(StatType.MusicMastery, 15, "Savaş Marşı", "Altı hücrede saldırı hızı +%15, hasar +%10.", "Marşım çalınca kollar daha hızlı iniyor.");
+            Add(StatType.MusicMastery, 15, "Savaş Marşı", "Altı hücrede hasar +%25.", "Marşım çalınca kollar daha sert iniyor.");
             Add(StatType.MusicMastery, 20, "Sonsuz Ezgi", "Nefes yirmi dört saat; günde bir kez yedi hücredeki herkese şifa.", "Artık susmak zorunda değilim. Bazen susmayı özlüyorum.");
 
             Add(StatType.Health, 5, "İkinci Nefes", "Günde bir kez can %30 altına inince beş saniyede canın %10'u döner.", "Düşecek gibiyken bedenim kendini topladı.");

@@ -11,9 +11,9 @@ namespace KingOfNothing.Characters
 {
     /// <summary>
     /// A member of the kingdom (Köylüler): identity, class, the 19 stats with experience, mood, health (no natural
-    /// regeneration), satiety, the weather bar (cold / heat / wet), a two-slot inventory and the heavy load, titles,
+    /// regeneration), satiety, a two-slot inventory and the heavy load, titles,
     /// aptitudes, the day plan, work priorities, the journal and school trainings. Movement is the Unit's job,
-    /// the daily routine the CharacterBrain's. Split into partial files: Life (needs, climate, mood flows, death),
+    /// the daily routine the CharacterBrain's. Split into partial files: Life (needs, mood flows, death),
     /// Progress (experience, milestones, titles), Combat (being hit) and Feedback (bubbles, body language, tints).
     /// </summary>
     [RequireComponent(typeof(Unit))]
@@ -29,7 +29,6 @@ namespace KingOfNothing.Characters
         [SerializeField] StatBlock stats = new StatBlock();
         [SerializeField] VillagerNeeds needs = new VillagerNeeds();
         [SerializeField] MoodState mood = new MoodState();
-        [SerializeField] ClimateState climate = new ClimateState();
         [SerializeField] List<InventoryItem> inventory = new List<InventoryItem>();
         [SerializeField] TitleState titles = new TitleState();
         [SerializeField] List<StatType> aptitudes = new List<StatType>();
@@ -75,7 +74,6 @@ namespace KingOfNothing.Characters
         public StatBlock Stats => stats;
         public VillagerNeeds Needs => needs;
         public MoodState Mood => mood;
-        public ClimateState Climate => climate;
         public IReadOnlyList<InventoryItem> Inventory => inventory;
         public TitleState Titles => titles;
         public IReadOnlyList<StatType> Aptitudes => aptitudes;
@@ -179,7 +177,7 @@ namespace KingOfNothing.Characters
             if (nameTag != null) WorldText.SetText(nameTag, FullName);
         }
 
-        public void LoadParts(VillagerIdentity savedIdentity, MoodState savedMood, ClimateState savedClimate, List<InventoryItem> savedInventory,
+        public void LoadParts(VillagerIdentity savedIdentity, MoodState savedMood, List<InventoryItem> savedInventory,
             TitleState savedTitles, List<StatType> savedAptitudes, bool savedWound, int savedWoundHealth)
         {
             if (savedIdentity != null)
@@ -188,7 +186,6 @@ namespace KingOfNothing.Characters
                 ApplyHeight();
             }
             if (savedMood != null) mood = savedMood;
-            if (savedClimate != null) climate = savedClimate;
             inventory.Clear();
             if (savedInventory != null) foreach (var i in savedInventory) if (i != null && !string.IsNullOrEmpty(i.id)) inventory.Add(i.Clone());
             RefreshInventoryCarry();
@@ -212,7 +209,6 @@ namespace KingOfNothing.Characters
         public void SetOrigin(VillagerOrigin newOrigin)
         {
             origin = newOrigin;
-            RefreshStateTints();
         }
 
         public bool HasAptitude(StatType stat) => aptitudes.Contains(stat);
@@ -495,7 +491,6 @@ namespace KingOfNothing.Characters
             var set = map.Gameplay.AnimationsFor(role, KingOfNothing.Game.GameSession.PlayerColor);
             if (set != null) unit.Animations = set;
             unit.ClearWorkAnimation();
-            RefreshStateTints();
         }
 
         /// <summary>Everyone has the same height (older saves with other heights are evened out).</summary>

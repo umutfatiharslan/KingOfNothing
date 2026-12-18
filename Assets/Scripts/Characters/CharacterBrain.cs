@@ -4,7 +4,6 @@ using KingOfNothing.Units;
 using KingOfNothing.Visuals;
 using KingOfNothing.World;
 using KingOfNothing.World.Buildings;
-using KingOfNothing.World.Climate;
 using UnityEngine;
 
 namespace KingOfNothing.Characters
@@ -23,7 +22,6 @@ namespace KingOfNothing.Characters
         DummyTraining,
         Resting,
         Healing,
-        Warming,
         Playing,
         Equipping,
         Captive,
@@ -31,7 +29,7 @@ namespace KingOfNothing.Characters
 
     /// <summary>
     /// The daily routine of a villager when the player gives no order: the day plan (work 06-18, free time 18-22,
-    /// sleep 22-06 by default), needs first (a freezing villager walks to the nearest heat source, a hungry one eats,
+    /// sleep 22-06 by default), needs first (a hungry one eats,
     /// a wounded one rests in the church: health never comes back by itself), then the block of the plan. Soldiers
     /// guard in work hours and hit the dummy in their free time; priests heal; Ozan only plays. A villager whose mood
     /// collapsed leaves work and sits.
@@ -231,18 +229,7 @@ namespace KingOfNothing.Characters
             // Inside a building for the routine: stay or come out
             if (unit.Host is Building host && StayInside(host, block)) return;
 
-            // Needs first: cold, hunger, wounds
-            if (villager.Climate.cold >= WorldRules.Current.freezingAt)
-            {
-                if (Keep(current, Activity.Warming)) return;
-                var heat = HeatSource.Nearest(villager.GroundPoint, C.heatSeekRadius);
-                if (heat != null)
-                {
-                    if (heat.interior != null && heat.interior.Accepts(unit, out _)) Assign(new EnterBuildingJob(heat.interior, false), Activity.Warming);
-                    else Assign(new WalkToJob(heat.Point + Random.insideUnitCircle * Mathf.Max(0.5f, heat.radius * 0.6f), "Isınmaya gidiyor"), Activity.Warming);
-                    return;
-                }
-            }
+            // Needs first: hunger, wounds
             if (villager.IsHungry && Time.time >= noFoodUntil)
             {
                 if (current is EatJob) { Set(Activity.Eating, current.Activity); return; }
@@ -327,13 +314,6 @@ namespace KingOfNothing.Characters
                 Set(Activity.Resting, "Kilisede dinleniyor");
                 return true;
             }
-            // Warming up in a warm house
-            if (villager.Climate.cold > 30f && GameCalendar.IsWinterLike && !hungry && host.GetComponent<HeatSource>() != null && host.GetComponent<HeatSource>().lit
-                && villager.Climate.cold >= WorldRules.Current.shiveringAt)
-            {
-                Set(Activity.Warming, $"{host.DisplayName} içinde ısınıyor");
-                return true;
-            }
             // Mining inside a gold mine during work hours
             if (block == ScheduleBlock.Work && host.Info != null && host.Info.IsMine && !hungry && villager.PriorityOf(StatType.Mining) > 0)
             {
@@ -381,7 +361,7 @@ namespace KingOfNothing.Characters
                 if (current is SleepJob s && s.AsleepOnGround)
                 {
                     Set(Activity.Sleeping, "Yerde uyuyor");
-                    villager.Memory.sleptUnderLantern = LightSource.IsLitAt(villager.GroundPoint) && KingOfNothing.World.Nature.NightLantern.IsNear(villager.GroundPoint);
+                    villager.Memory.sleptUnderLantern = KingOfNothing.World.Nature.NightLantern.IsNear(villager.GroundPoint);
                 }
                 return;
             }

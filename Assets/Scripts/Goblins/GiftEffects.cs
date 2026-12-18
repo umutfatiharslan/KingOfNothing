@@ -271,10 +271,8 @@ namespace KingOfNothing.Goblins
             if (g == null || dealt <= 0) return;
             if (g.Has(Gift.CurseOfHunger) && target.TargetKind != TargetKind.Building && target.TargetKind != TargetKind.Object) g.Heal(dealt * 0.5f);
             if (g.Has(Gift.FleshCleaver) && target is Villager v && !v.ImmuneToStatus) v.AddDefensePenalty(2, 20, 10f);
-            if (g.Has(Gift.AshShackle) && target is WorldObject wo && Dice.Chance(WeatherIsWet ? 0.07f : 0.15f)) FireSystem.Ignite(wo, false);
+            if (g.Has(Gift.AshShackle) && target is WorldObject wo && Dice.Chance(0.15f)) FireSystem.Ignite(wo, false);
         }
-
-        static bool WeatherIsWet => KingOfNothing.World.Weather.WeatherSystem.Falling;
 
         static bool Alone(Goblin g) => FriendsWithin(g, 6f) == 0;
 
@@ -393,7 +391,6 @@ namespace KingOfNothing.Goblins
             {
                 d.frenzyDay = today;
                 d.frenzyUntil = Time.time + 20f;
-                TintController.Set(g, TintKey.HitFlash, new Color(1f, 0.3f, 0.25f), 300, 0.25f, 20f);
             }
             if (g.Has(Gift.CallScream) && share < 0.5f && d.callDay != today)
             {

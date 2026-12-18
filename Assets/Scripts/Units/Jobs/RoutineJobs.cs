@@ -353,9 +353,6 @@ namespace KingOfNothing.Units
 
         void TryChat(Unit unit)
         {
-            // Rain weariness: silence instead of chat
-            var weather = KingOfNothing.World.Weather.WeatherSystem.Instance;
-            if (weather != null && weather.RainWeariness < 0f) return;
             foreach (var other in Unit.All)
             {
                 if (other == null || other == unit || other.IsHidden || other.Worker == null) continue;

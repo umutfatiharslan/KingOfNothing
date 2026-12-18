@@ -60,7 +60,6 @@ namespace KingOfNothing.World.Buildings
         int builderLevel;
         /// <summary>Extra full health from Sturdy Foundation.</summary>
         int foundationBonus;
-        float decayCarry;
         /// <summary>Best efficiency level of the suppliers, Thrifty Master, and the material Master's Secret made free.</summary>
         int supplierLevel;
         bool thrifty;
@@ -619,35 +618,6 @@ namespace KingOfNothing.World.Buildings
         {
             base.ApplyHit(power, instigator);
             if (this == null || IsDepleted) return;
-            RefreshLook(false);
-        }
-
-        /// <summary>
-        /// Weather wear at 00:00 (Zaman: rainy day 1%, snowy winter day 0.5%, White Winter day 3% of max HP), slower for
-        /// buildings of good builders (x (1 - 2% x builder level)); fractions add up over the days. HP 0 = collapse.
-        /// </summary>
-        public void WeatherWear(float share)
-        {
-            if (share <= 0f || IsDepleted || phase != BuildingPhase.Complete) return;
-            decayCarry += MaxHealth * share * KingOfNothing.Characters.StatEffects.DecayMultiplier(builderLevel);
-            int whole = Mathf.FloorToInt(decayCarry);
-            if (whole <= 0) return;
-            decayCarry -= whole;
-            Decay(whole);
-        }
-
-        /// <summary>Loses health by itself (weather wear).</summary>
-        public void Decay(int amount)
-        {
-            if (IsDepleted || amount <= 0) return;
-            int health = Health - amount;
-            if (health <= 0)
-            {
-                SetHealth(0);
-                Deplete(null);
-                return;
-            }
-            SetHealth(health);
             RefreshLook(false);
         }
 

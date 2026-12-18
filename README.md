@@ -5,6 +5,34 @@ Tiny Swords asset'leriyle yapılan 2D krallık kurma + hafif RTS oyunu (bitirme 
 Parşömenler, Tüccarlar ve Ekonomi, Özel Karakterler, Authority, Asset Listesi, Evren Bilgisi. Oyundaki bütün yazılar
 Türkçe; kod ve yorumlar İngilizce.
 
+## kon17 güncellemesinden sonra (bir kez yapılacaklar)
+
+1. Şu dosyaları **.meta dosyalarıyla birlikte** silin (içlerini tek satırlık yoruma çevirdim ki proje derlensin):
+   `Assets/Scripts/World/Weather/WeatherSystem.cs` ve `World/Weather` klasörü, `Assets/Scripts/World/Climate/HeatSource.cs`
+   ve `World/Climate` klasörü, `Assets/Scripts/World/Nature/WhiteWinterEffects.cs`,
+   `Assets/Scripts/World/Buildings/Features/Hearth.cs`, `Assets/Scripts/Visuals/WeatherVisuals.cs`,
+   `Assets/Scripts/Visuals/TintController.cs`, `Assets/Scripts/Visuals/LightingOverlay.cs`. (kon16'dan kalanlar da duruyorsa:
+   `World/Navigation/GridPathfinder.cs`, `Visuals/Footprints.cs`, `Characters/TraitDefinition.cs`.)
+2. **Create Default Map Assets** yeniden gerekmez (yeni ayarlar varsayılan değerleriyle gelir); kon16'nın adımı
+   yapılmadıysa onu yapın.
+
+### kon17'de değişenler
+
+- **Mevsim ve gece etkileri silindi**: saat, gün ve mevsim adları aynı işler; ama karanlık, ışık kaynakları, mevsim /
+  gece renk tonu, hava durumu (yağmur, kar, kuraklık, Beyaz Kış), bina yıpranması, mevsime göre büyüme / bozulma / yangın
+  yok. Ev ocağı, Ateş Taşı ve odun taşıma kalktı; Kamp Ateşi ve Meşale Direği yalnız görüntü.
+- **Sıcaklık silindi**: üşüme, bunaltı, ıslaklık, donma, ısınmaya gitme, hava barı yok.
+- **Renk tonları silindi**: karakterlerin durum tonları, vuruş / kanama parlamaları, sis dışı bütün ekran tonları. Yalnız
+  Ayarlar'daki parlaklık kaldı (Körlük savaşı onu kullanır). Koyun yünü ve goblin teni gibi kendi renkleri duruyor.
+- **Hız**: animasyonlar hep kendi hızında oynar. İş ve saldırı ritmi sabit; stat vuruşun gücünü, üretim (maden, fırın)
+  süresini ve yürüyüşü (yalnız **Yürüme Hızı** statı) değiştirir. Ruh hali, yorgunluk, yara, mevsim yürüyüşü yavaşlatmaz.
+  Son Söz / Aç Kurt / Savaş Marşı artık daha hızlı değil, daha sert vurdurur.
+- **Gece hikâyeleri saate bağlı**: Gece Kandili, Mühürlü Küpler, Koyunun Yakarışı (Kış'ın gece saatleri), Şafağın Gücü.
+- **Goblinler x0.75** (can ve vuruş; `GoblinSettings → Strength`); **ilk 35 gün** (iki mevsim) hiç gezgin grup ve baskın
+  yok (`Peace Days`).
+- **Karakter kitabı düzeltildi**: Unity günlüğünde kitap açıkken her karede "Input class" hatası (eski Input sınıfı) ve
+  İşler penceresinde "Getting control" hatası vardı; ikisi de giderildi. Kitaptaki tıklamalar bir sonraki karede işlenir.
+
 ## kon16 güncellemesinden sonra (bir kez yapılacaklar)
 
 1. Şu dosyaları **.meta dosyalarıyla birlikte** silin: `Assets/Scripts/World/Navigation/GridPathfinder.cs` (ve boş kalan
@@ -93,18 +121,17 @@ Türkçe; kod ve yorumlar İngilizce.
   **Başlangıç Mektubu** (Parşömen 1) açılır. Oyun Sonbahar'ın 1. günü 06:00'da başlar. Dünyanın yerleri (keşif bölgeleri,
   harabeler, goblin kampları, özel varlıklar, dev kemikler...) her yeni oyunda yeni bir seed'le atılır ve oyun kaydıyla
   saklanır; orijinal harita değişmez. Yeni oyun, önceki dünyanın koyduğu harabeleri, kemikleri ve çiçekleri kaldırır.
-- **Üstte ortada (HUD)**: tarih ("Sonbahar, Gün 4" gibi), saat, günün evresi ve hava; **x1 / x2 / x10** (tuş **1 / 2 / 3**;
+- **Üstte ortada (HUD)**: tarih ("Sonbahar, Gün 4" gibi), saat ve günün evresi (yalnızca saatin adı); **x1 / x2 / x10** (tuş **1 / 2 / 3**;
   hız yalnızca gerçek süreyi değiştirir) ve **Duraklat** (**Boşluk**). **Sağ üstte**: **Arşiv** ve **Ayarlar** (parlaklık;
   geliştirici modunda "Savaş sisini gizle"). **Sol üstte** kaynak çubuğu, **sol altta** **Köylüler**, **Gün Planı**,
   **İşler** ve **İnşa (B)**.
-- **1 oyun saati = 1 gerçek dakika** (x1). Okuma ekranları oyunu durdurur: köylü kitabı, parşömen, Arşiv, Goblin Kartı,
-  dükkân, özel varlıkların kitapları, Ayarlar. Duraklatılmış dünya biraz soluk çizilir.
-- **Geri bildirim dili**: Default modda ekranda sayı yok; beden dili, konuşma balonları, renk tonları, efektler ve
+- **1 oyun saati = 1 gerçek dakika** (x1). Okuma ekranları (köylü kitabı, parşömen, Arşiv, Goblin Kartı, dükkân, özel
+  varlıkların kitapları) oyunu durdurmaz; yalnız Boşluk ve Ayarlar durdurur.
+- **Geri bildirim dili**: Default modda ekranda sayı yok; beden dili, konuşma balonları, efektler ve
   köylünün günlüğü anlatır. Hasar / XP / zar sayıları yalnızca **Geliştirici modunda** kafaların üstünde çıkar.
 - **Savaş sisi**: keşfedilmemiş yerler kapalı; köylüler yürüdükçe açar (görüş 9 hücre, kuledeki okçu 14). Mor Taçlı
   Ova'da sis arkadan yeniden kapanır. Default modda açık, geliştirici modunda Ayarlar'dan gizlenebilir.
-- **Gece**: her mevsimin kendi şafak / gündüz / alacakaranlık / gece saatleri var; ışık kaynakları (kamp ateşi, meşale
-  direği, yanan ocak, fırın, Gece Kandili, meşaleli goblin) karanlıkta yumuşak bir delik açar.
+- **Gece ve mevsimler** yalnızca saatin ve takvimin adlarıdır: karanlık, ışık, renk tonu, sıcak, soğuk, hava durumu yok.
 
 ## Harita nasıl üretiliyor
 
@@ -121,7 +148,7 @@ Türkçe; kod ve yorumlar İngilizce.
 |---|---|---|
 | **Orijinal harita** | `Assets/Data/World/OriginalMap` (projede, git'te) | Arazi, biyomlar ve tüm objeler donmuş halde. Oynamak, developer araçları, kod veya ayar değişiklikleri onu **hiç değiştirmez**. |
 | **Düzenlenmiş harita** | Her kişinin kendi bilgisayarında: `<persistentDataPath>/Saves/OriginalMap_edited.json` (git'e girmez) | Orijinalden sonra yapılan **her değişiklik** (Developer ve Default mod): silinen / eklenen / taşınan objeler, kesilen ağaç + kalan kütük, vurulan objelerin kalan canı. Geri al / yinele geçmişi de bu dosyada. |
-| **Oyun kaydı** | Aynı klasörde: `OriginalMap_edited_characters.json` | Köylüler, koyunlar, işaretler, saat ve takvim, hava, savaş sisi, goblinler ve kamplar, dünyanın yerleri, Arşiv, tüccarlar, özel karakterler. 30 sn'de bir ve çıkışta kaydedilir. |
+| **Oyun kaydı** | Aynı klasörde: `OriginalMap_edited_characters.json` | Köylüler, koyunlar, işaretler, saat ve takvim, savaş sisi, goblinler ve kamplar, dünyanın yerleri, Arşiv, tüccarlar, özel karakterler. 30 sn'de bir ve çıkışta kaydedilir. |
 
 - Harita her açılışta: orijinal yüklenir, üstüne düzenlenmiş harita dosyası uygulanır. Değişiklikler birkaç saniyede bir ve
   oyun kapanırken otomatik kaydedilir.
@@ -197,7 +224,7 @@ bedava. **Sol üstteki kaynak çubuğu** depolardaki odun, taş, altın cevheri,
 | Bina | Görsel | Tam can | Yıkık hal canı | Maliyet (Default mod) | Ne işe yarar |
 |---|---|---|---|---|---|
 | Kale (**tek**) | Castle.png (renkli) | 2000 | 800 | 200 odun, 150 taş, 30 altın cevheri | Krallığın kalbi; düşerse oyun biter. Tüccarlar etrafında dolaşır. |
-| Ev 1 / 2 / 3 | House1-3.png (renkli) | 600 | 200 | 30 odun, 10 taş | 2 kişilik ev; **ocağı** kışın geceleri odun yakar ve ısıtır. |
+| Ev 1 / 2 / 3 | House1-3.png (renkli) | 600 | 200 | 30 odun, 10 taş | 2 kişilik ev. |
 | Depo (yeni) | placeholder | 600 | 200 | 40 odun, 10 taş | 8 çeşit x 100 eşya. |
 | Kuyu (yeni) | placeholder | 300 | 100 | 5 odun, 15 taş | Kova: tarla sulama ve yangın söndürme. |
 | Tarla (yeni, 3x3, üstünden yürünür) | placeholder | 150 | - | 5 odun | Tahıl ya da Sebze (tarla başına seçilir). |
@@ -206,8 +233,8 @@ bedava. **Sol üstteki kaynak çubuğu** depolardaki odun, taş, altın cevheri,
 | Kışla | Archery.png (renkli) | 1000 | 400 | 80 odun, 40 taş | Asker teçhizatı kuşanma / çıkarma (içeride 8 sn). |
 | Kilise | Monastery.png (renkli) | 1400 | 400 | 100 odun, 60 taş, 10 altın cevheri | Dinlenen her saat +3 can; rahip olma; Mucize. |
 | Okçu Kulesi | Tower.png (renkli) | 1200 | 600 | 60 odun, 50 taş | Tepede bir okçu: menzil x2, Okçuluk zamanla +5'e kadar, kule +100 can. |
-| Kamp Ateşi (yeni) | placeholder | 40 | - | 3 odun | 3 hücre ışık ve ısı; 4 saatte bir odun. |
-| Meşale Direği (yeni) | placeholder | 40 | - | 1 odun | 3 hücre ışık, 1 hücre ısı; 8 saatte bir odun. |
+| Kamp Ateşi (yeni) | placeholder | 40 | - | 3 odun | Görüntü (alev). |
+| Meşale Direği (yeni) | placeholder | 40 | - | 1 odun | Görüntü (alev). |
 | Çit (yeni) | placeholder | 60 | - | 2 odun | Herkesi durdurur (koyun ağılı). |
 | Kapı (yeni) | placeholder | 80 | - | 3 odun | Köylüler geçer, hayvanlar geçemez. Goblinler çiti ve kapıyı kırar. |
 | Köprü (yatay / dikey) | Bridge_All.png | 400 | 300 | 20 odun | Suyu yürünür kılar; köprüler uç uca eklenir. |
@@ -217,16 +244,14 @@ bedava. **Sol üstteki kaynak çubuğu** depolardaki odun, taş, altın cevheri,
 - **Üç ayrı can**: inşaat (taslak → tam can), **tam hal** ve **yıkık hal**. Tam halin canı bitince bina yıkık görsele geçer,
   yıkık halin canı da bitince kaybolur. Bina tamamen yok olana kadar **Onar** ile tamir edilebilir. Yıkılırken içerideki
   karakterler dışarı çıkar ve canları düşer. **Kale tamamen yok olunca oyun biter** ("Krallık düştü").
-- **Yıpranma**: bitmiş binalar her gece 00:00'da biten günün havasına göre azami canlarının bir payını kaybeder (yağmurlu
-  gün %1, karlı gün %0,5, Beyaz Kış %3; İnşaatçı statı azaltır). Köylüler yerleşimdeki %85 altı binaları kendiliğinden onarır.
-- **Ateş**: ahşap binalar, ağaçlar, çalılar, otlar ve tarlalar yanabilir (Yaz kuraklığında kendiliğinden tutuşma, yayılma).
+- **Onarım**: köylüler yerleşimdeki %85 altı binaları kendiliğinden onarır.
+- **Ateş**: ahşap binalar, ağaçlar, çalılar, otlar ve tarlalar yanabilir (meşaleli goblin, dinamit ya da yanan komşu tutuşturur; kendiliğinden tutuşma yok).
   Yanan objeye köylülerle sağ tık → **Söndür** (kuyudan kova: çalı 1, ağaç 2, bina 3 kova).
 - **Binaya sağ tık menüsü**: **İnşa et / Onar**, **Gir** (kapasiteye ve kimin girebileceğine bakılır), **Köylü listesi**,
   **Envanter**, **Ganimeti depola**, kulede **Kuleye çık / Kuleden in**, fırında **Fırında çalış** ve ürünü almak için **Ekmek al (3)** gibi satırlar,
-  madende **Kaz**, tarlada **Ekin: Tahıl / Sebze**, **Sür**, **Tohum ek**, **Sula**, **Hasat et**, ocakta / ateşte **Odun koy**,
+  madende **Kaz**, tarlada **Ekin: Tahıl / Sebze**, **Sür**, **Tohum ek**, **Sula**, **Hasat et**,
   Kışla'da **Kuşan: Okçu / Kılıç Askeri / Mızrak Askeri** ve **Teçhizatı çıkar**, yıkık binada **Enkazı hurdaya çevir**
-  (Madencilik 5), askerler seçiliyse **Saldır**. Menünün başında binanın kendi bilgileri yazar (ocaktaki odun, tarlanın
-  evresi...). Hiç karakter seçili değilken de binaya sağ tıklanabilir.
+  (Madencilik 5), askerler seçiliyse **Saldır**. Menünün başında binanın kendi bilgileri yazar (tarlanın evresi...). Hiç karakter seçili değilken de binaya sağ tıklanabilir.
 - **Köylü listesi**: herkesin **Çık** ve **Kitap** düğmeleri. Okul: **Eğitim...**. Kışla: teçhizat seçimi (o silahın statı
   0 olan kuşanamaz). Kilise: **Rahip Ol** (iki adımda onay: bütün iş ve silah statları kalıcı olarak 0 olur, Şifa 1'den
   başlar) ve **Mucize** (Şifa 20 rahip, haftada bir: son 3 günde ölen birini kilisenin kapısında geri çağırır). Kule:
@@ -279,58 +304,50 @@ Okçuluk, Kılıçla Dövüş, Mızrakla Dövüş. Beden: Savunma, Yürüme Hız
 - **Ruh hali**: birikmiş değer (Ruh Hali Tavanı'na kadar), saatlik akışlar (uyanıklık, uyku, serbest zaman, sevdiği iş,
   açlık...) Ruh Hali Etkeni ile çarpılır; sürekli etkiler en fazla ±15. Çok düşük ruh hali emirlerin bir kısmını reddettirir
   ve işi yavaşlatır.
-- **Can**: kendiliğinden yenilenmez. Kilisede dinlenen saatte +3, Gece Kandili ışığında uyurken +2; rahipler iyileştirir.
+- **Can**: kendiliğinden yenilenmez. Kilisede dinlenen saatte +3, gece saatlerinde Gece Kandili yanında uyurken +2; rahipler iyileştirir.
   Tokluk 0'da saatte azami canın %3'ü gider.
 - **Tokluk ve yiyecek**: tokluk 50'nin altına inince boş bir anda depodan ya da yerden yer. Yiyecekler (tokluk / taze gün):
   Ekmek 50 / 8, Pişmiş Et 65 / 5, Çiğ Et 20 / 3, Çiğ Balık 14 / 2, Pişmiş Balık 45 / 4, Sebze ve Meyve 25 / 6. Çiğ yemek ruh
   halini düşürür; bozuk yemeği yalnızca Demir Mide yer (yarı tokluk).
-- **Hava barı** (kitapta): **Üşüme** (Kış ve Beyaz Kış; 50'de titreme, 85'te donma ve can kaybı), **Bunaltı** (Yaz),
-  **Islaklık / kırağı**. Ev ocağı, kamp ateşi, meşale direği, fırın ve **Ateş Taşı** (kışın bir köylü elinde meşaleyle
-  çevresini ısıtır) üşümeyi düşürür.
 - **Heybe**: her köylü 2 yuva taşır (parşömen, nektar, kova, tohum, kemik...). Kitaptan **Ver**, **Oku**, **İç**, **Yere koy**.
 - **Unvanlar**: başarılarla kazanılır, biri adın yanında takılır (**Tak / Çıkar**), liste hep kalır.
-- **Günlük**: köylünün kendi sesiyle kısa cümleler (sayı yok). **Konuşma balonları**: simgeler ve eşyalar (sessiz).
+- **Günlük**: şimdilik yazılmıyor (ikinci dönem). **Konuşma balonları**: kısa yüzler (kaomoji).
 - **Kitap**: köylüye sağ tık → **Kitabı aç** (ya da Köylüler listesinde çift tık): statlar, XP barları, kilometre taşları,
-  ihtiyaç barları, heybe, unvanlar, günlük; developer modda +/- ve XP düğmeleri. Kitap oyunu durdurur.
+  ihtiyaç barları, heybe, unvanlar, okunan parşömenler; developer modda +/- ve XP düğmeleri. Kitap oyunu durdurmaz.
 - **Gün Planı**: her köylü için 24 kare **İş / Serbest / Uyku** fırçasıyla boyanır; **Kopyala / Yapıştır**, **Herkese
   varsayılan plan** (06–18 iş, 18–22 serbest, 22–06 uyku). **İşler**: iş türü başına öncelik 1–5 (stat 0 olan iş kapalı).
 - **Rutin**: iş saatinde köylüler önceliklerine göre inşa / onarım, işaretli ağaç / taş / bitki, maden, av, balık,
-  tarla, fırın, taşıma (taslak malzemesi, okul deposu, ocak odunu, yerdeki ganimet) yapar; rahipler yaralıları iyileştirir;
+  tarla, fırın, taşıma (taslak malzemesi, okul deposu, yerdeki ganimet) yapar; rahipler yaralıları iyileştirir;
   askerler nöbet tutar. Serbest zamanda kale çevresinde dolaşma ve sohbet, askerler Kukla'ya vurur. Uyku evde (askerler Kışla'da,
-  rahipler kilisede de uyur; yer yoksa kalede, o da yoksa yerde). Donan bir köylü emir yoksa en yakın ısı kaynağına gider.
+  rahipler kilisede de uyur; yer yoksa kalede, o da yoksa yerde).
 - **Asker olmak**: Kışla'da **Kuşan** (8 sn); **Teçhizatı çıkar** ile köylüye döner. Rahip olmak geri alınamaz.
-- **Koyunlar**: sürüler halinde dolaşır, otlar, kaçar; kuzular doğar (İlkbahar x2, Beyaz Kış'ta yok). Sağ tık → **Avla**,
+- **Koyunlar**: sürüler halinde dolaşır, otlar, kaçar; kuzular doğar. Sağ tık → **Avla**,
   **Av için işaretle**, **Şuraya sür...** (Çoban: Avcılık 10, en fazla 6 koyun). Ölen koyun çiğ et düşürür. Koyunların bazıları Gift taşır.
 
-## Dünya: zaman, hava, ısı, ateş, tarım
+## Dünya: zaman, ateş, tarım
 
 Sayılar `Assets/Data/World/WorldRules` içinde.
-- **Takvim**: yıl 70 gün: Sonbahar 20, Kış 15, İlkbahar 20 (ya da onun yerine **Beyaz Kış**: ilk yıl hiç, iki yıl üst üste
-  asla, %10), Yaz 15. Hafta 7 gün; "günde bir" haklar 06:00'da yenilenir.
-- **Hava**: her gün 05:00'te d20: Sonbahar yağmuru %25, Kış karı %30, İlkbahar yağmuru %60, Beyaz Kış fırtınası %70; Yaz'da
-  sezon başında 0–2 kısa yağmur. Yağmur yürüyüşü ve dışarıdaki işi yavaşlatır, ruh halini düşürür; art arda yağmur
-  yorgunluğu birikir.
-- **Isı kaynakları**: ev ocağı (kışın gece başına 2 odun, Beyaz Kış'ta 4; taşıyıcılar doldurur), Kamp Ateşi, Meşale Direği,
-  çalışan Fırın, yanan ağaç / bina, Ateş Taşı.
-- **Yaz yangınları**: kuraklık sayacı yağmursuz her gün +1; 11:00–17:00 arası köylülerin 30 hücre çevresindeki yanıcı
-  objeler için d20 ≥ 23 − kuraklık (en az 17) → tüter, 1 saat içinde söndürülmezse alev alır ve yayılır.
-- **Bozulma**: yiyecekler her gece tazelik kaybeder (Sonbahar / İlkbahar 1 gün, Kış 0.5, Yaz 1.25, Beyaz Kış 0.25).
+- **Takvim**: yıl 70 gün: Sonbahar 20, Kış 15, İlkbahar 20, Yaz 15. Hafta 7 gün; "günde bir" haklar 06:00'da yenilenir.
+  Mevsimler ve günün evreleri (şafak 05, gündüz 06, alacakaranlık 19, gece 21) yalnızca adlardır: hava durumu, sıcak /
+  soğuk, karanlık, renk tonu, mevsime göre büyüme ya da bozulma yok.
+- **Ateş**: tüten obje 1 saat içinde söndürülmezse alev alır ve komşulara yayılır (d20 ≥ 11). Kendiliğinden yangın çıkmaz.
+- **Bozulma**: yiyecekler her gece bir gün tazelik kaybeder.
 - **Tarım**: başlangıçta tohum yok. Yabani sebze (balkabağı, kırmızı mantar) toplanınca %20 ihtimalle 1 tohum; tüccarlar
-  tohum satar; Hasat Takvimi (Çiftçilik 5) hasatta %10 tohumu geri verir. Tarla: sür → tohum ek (Kış'ta olmaz) → Çiftçilik
-  10'un altındaki ekiciyse 48 saatte bir sula (Yaz'da 24) → olgunlaşınca hasat (~10 ürün). Büyüme 48 saat × ekicinin
-  çarpanı × mevsim (Sonbahar x1, Kış x0, İlkbahar x1.5, Yaz x1.1). Meyve çalıları (Çalı 1 ve 3) ve yabani sebzeler
-  toplanınca 3 günde yeniden büyür.
-- **Beyaz Kış**: her gün her ağaç d20'de 1–2 atarsa canının yarısını kaybeder; dışarıda gece çok tehlikelidir.
-- **Gece Kandili**: her mevsim açan, sökülemeyen çiçek; gece 4 hücre ışık (gece cezası yok, Gece Ağırlığı ve üşüme yarı,
-  uyuyana +2 can). Özünü yalnızca Toprak Besleyici (Çiftçilik 10) toplar (**Çiçek Topla**); içilen nektar 3 gün etki eder.
-- Ayrıca: kıyıda su sıçramaları, ayak izleri, kar / yağmur görselleri, beden dili ve renk tonları (en fazla %30).
+  tohum satar; Hasat Takvimi (Çiftçilik 5) hasatta %10 tohumu geri verir. Tarla: sür → tohum ek (her mevsim) → Çiftçilik
+  10'un altındaki ekiciyse 48 saatte bir sula → olgunlaşınca hasat (~10 ürün). Büyüme 48 saat × ekicinin çarpanı (Bol Başak
+  x1.25). Meyve çalıları (Çalı 1 ve 3) ve yabani sebzeler toplanınca 3 günde yeniden büyür.
+- **Gece Kandili**: sökülemeyen çiçek; gece saatlerinde yanında uyuyana +2 can. Özünü yalnızca Toprak Besleyici
+  (Çiftçilik 10) toplar (**Çiçek Topla**, 06:00–12:00 arası olmaz); içilen nektar 3 gün etki eder.
+- **Kamp Ateşi** ve **Meşale Direği** yalnızca görüntüdür (alev; ısı, ışık, odun yok).
+- Ayrıca: kıyıda su sıçramaları, beden dili.
 
 ## Goblinler
 
 Sayılar `Assets/Data/Goblins/GoblinSettings` içinde. Goblinler normal (yumruklu, placeholder), meşaleli, dinamitli ve
 TNT'li (eski paketin sheet'leri); seviye 1d20 + Zamanın Ağırlığı.
-- **Gezgin gruplar** 3 günde bir (Kış 5, İlkbahar 2) en yakın oyuncu biriminin 40–70 hücre ötesinde doğar; köyü görünce
-  **baskına** döner. Beyaz Kış'ta grup çıkmaz.
+- **Gezgin gruplar** 3 günde bir en yakın oyuncu biriminin 40–70 hücre ötesinde doğar; köyü görünce **baskına** döner.
+  **İlk iki mevsim (35 gün) hiç grup ve baskın yok** (`peaceDays`). Bütün goblinlerin canı ve vuruşu **x0.75**
+  (`strength`).
 - **Kamplar**: Kamp / Oba / Büyük Oba (ev sayısına göre); goblin evi ve gözcü kulesi kırılıp yağmalanır. **Son Yargı** ve
   **Kızıl Gölün Anası** dünyada birer kez.
 - **Gifts of the Gods**: 32 Gift (goblin ve koyun taşıyıcıları); kendini göstermez, yalnızca etkisi görünür. Bir Gift kendi
@@ -366,8 +383,8 @@ Sayılar `Assets/Data/Special/SpecialSettings` (ve olay takvimi `WorldRules → 
   silahlar yerde kalır.
 - **En Eski Masal**: 21. günden sonra bir sabah d20 = 20 ile dünyanın en uzak yerinde belirir; her ölümle güçlenir.
 - **Tanrının Merhameti**: Sessizlik, Körlük, Sağırlık (her biri %10 ihtimalle, dünyanın en uzak çeyreğinde).
-- **Başıboş Savaşçılar** (kamplarına yiyecekle davet edilir), **Göç** (aşağıda), **Kadim Dev Beyaz Koyun**, **Koyunun
-  Yakarışı** (kış geceleri).
+- **Başıboş Savaşçılar** (altınla 1-7 gün kiralanır), **Göç** (aşağıda), **Kadim Dev Beyaz Koyun**, **Koyunun
+  Yakarışı** (Kış'ın gece saatleri).
 - **Keşif yerleri**: Gümüş Söğütlü Pınar, Mor Taçlı Ova, Yaşayanların Tepesi, Mühürlü Küpler Vadisi, İlk Ölümün
   Çığlığı (ortasında İlk Sessizlik parşömeni), Ormanın Kavalcısı; ayrıca harabeler (yıkık binalar ve yağmalanan **Harabe** yerleri),
   dev kafatasları, dev kemik yığınları, Gece Kandili tarhları ve Gruk Sözlüğü.
@@ -411,7 +428,6 @@ eklenir; Inspector'daki değişiklikler korunur.
 |---|---|---|---|---|
 | Olta | `#8B5A2B` | 0,12 × 0,6 | `fishing_rod` | Olta ve balık tutma animasyonu. |
 | Küçük Arp | `#D4AF37` | 0,3 × 0,35 | `small_harp` | Ozan'ın küçük arpı ve çalma animasyonu. |
-| Meşale | `#E07A2A` | 0,12 × 0,45 | `hand_torch` | Ateş Taşıyıcının elindeki meşale. |
 | Su Kovası | `#4A90D9` | 0,22 × 0,26 | `hand_bucket` | Köylünün elindeki kova. |
 
 **Eşyalar** (22)
@@ -449,8 +465,8 @@ eklenir; Inspector'daki değişiklikler korunur.
 | Depo | `#8D6E4C` | 2 × 1,6 | `bld_storage` | Erzak ve malzeme deposu. |
 | Çit | `#A0784A` | 1 × 0,7 | `bld_fence` | Herkesi durdurur; koyun ağılı. |
 | Kapı | `#C49A5A` | 1 × 0,8 | `bld_gate` | Köylüler geçer, hayvanlar geçemez. |
-| Kamp Ateşi | `#C8602A` | 0,9 × 0,5 | `bld_campfire` | 3 hücre ışık ve ısı. |
-| Meşale Direği | `#6B4A2A` | 0,25 × 1,4 | `bld_torch_pole` | 3 hücre ışık, 1 hücre ısı. |
+| Kamp Ateşi | `#C8602A` | 0,9 × 0,5 | `bld_campfire` | Kamp ateşi (görüntü). |
+| Meşale Direği | `#6B4A2A` | 0,25 × 1,4 | `bld_torch_pole` | Meşale direği (görüntü). |
 | Fırın | `#B5651D` | 2 × 1,8 | `bld_bakery` | Ekmek, pişmiş et ve balık, altın eritme; içi ısı kaynağı. |
 | Ağ | `#7A8A9A` | 0,9 × 0,5 | `bld_net` | Ağ ve Kanca (Balıkçılık 20). |
 
@@ -464,11 +480,11 @@ eklenir; Inspector'daki değişiklikler korunur.
 | Yanık Halka | `#2E2A26` | 3 × 0,3 | `burnt_ring` | Yok edilen obanın kalıntısı. |
 | Kızıl Göl | `#7A1E1E` | 6 × 1 | `red_lake` | Bataklığın ortasında kan rengi su. |
 | Yankı | `#6A6A7A` | 1 × 1 | `scream_echo` | İlk Ölümün Çığlığı işareti. |
-| Gece Kandili | `#E2A33B` | 0,35 × 0,5 | `lantern_work` | Çiçek 1 (Çalışma özü rengi); gece parlar. |
-| Gece Kandili | `#7BC67E` | 0,35 × 0,5 | `lantern_step` | Çiçek 2 (Adım özü rengi); gece parlar. |
-| Gece Kandili | `#8FB3D9` | 0,35 × 0,5 | `lantern_defense` | Çiçek 3 (Savunma özü rengi); gece parlar. |
-| Gece Kandili | `#D9534F` | 0,35 × 0,5 | `lantern_attack` | Çiçek 4 (Saldırı özü rengi); gece parlar. |
-| Gece Kandili | `#9B7FD1` | 0,35 × 0,5 | `lantern_knowledge` | Çiçek 5 (Bilgi özü rengi); gece parlar. |
+| Gece Kandili | `#E2A33B` | 0,35 × 0,5 | `lantern_work` | Çiçek 1 (Çalışma özü rengi). |
+| Gece Kandili | `#7BC67E` | 0,35 × 0,5 | `lantern_step` | Çiçek 2 (Adım özü rengi). |
+| Gece Kandili | `#8FB3D9` | 0,35 × 0,5 | `lantern_defense` | Çiçek 3 (Savunma özü rengi). |
+| Gece Kandili | `#D9534F` | 0,35 × 0,5 | `lantern_attack` | Çiçek 4 (Saldırı özü rengi). |
+| Gece Kandili | `#9B7FD1` | 0,35 × 0,5 | `lantern_knowledge` | Çiçek 5 (Bilgi özü rengi). |
 | Meyve | `#E0703A` | 0,25 × 0,25 | `fruit_on_bush` | Olgun meyve çalısının meyveleri. |
 | Dev Kafatası | `#E6DFC8` | 3 × 2,6 | `giant_skull` | 8-10 köylü boyunda kafatası (taşınamaz). |
 | Mühürlü Küp | `#4A3A2A` | 0,7 × 0,9 | `sealed_jar` | Ağzı katranlı koyu toprak küp. |
@@ -494,9 +510,6 @@ eklenir; Inspector'daki değişiklikler korunur.
 | Kara Bulut | `#4A4A5A` | 0,22 × 0,22 | `sym_dark_cloud` | Balon simgesi. |
 | Tik | `#3FAF4F` | 0,22 × 0,22 | `sym_check` | Balon simgesi. |
 | Zzz | `#7F8FBF` | 0,22 × 0,22 | `sym_zzz` | Balon simgesi. |
-| Kar Tanesi | `#BFE3FF` | 0,22 × 0,22 | `sym_snowflake` | Balon simgesi. |
-| Güneş | `#FFB300` | 0,22 × 0,22 | `sym_sun` | Balon simgesi. |
-| Yağmur Damlası | `#4A90D9` | 0,22 × 0,22 | `sym_raindrop` | Balon simgesi. |
 | Ünlem | `#E53935` | 0,22 × 0,22 | `sym_exclamation` | Balon simgesi. |
 | Kalp | `#E0436B` | 0,22 × 0,22 | `sym_heart` | Balon simgesi. |
 | Kırık Kalp | `#9E2F4A` | 0,22 × 0,22 | `sym_broken_heart` | Balon simgesi. |
@@ -521,7 +534,7 @@ belgedeki değere çevrilebilir.
 - **Sağırlık**: oyuncunun saldırı emri, alanda 3 darbe biriktirince tükenir. Emri olmayan birim her dalgada d6 atar: 1–3
   rastgele yürür, 4–5 iki saniye takılır, 6 Sağırlık'a saldırır.
 - **Göç** (belgede sayı yoktu, benim kuralım): 2d6+4 günde bir bakılır; evde boş yatak varsa, köyün ruh hali ortalaması
-  tavanların %50'sinin üstündeyse, Beyaz Kış ve goblin baskını yoksa 1d2 göçmen gelir.
+  tavanların %50'sinin üstündeyse ve goblin baskını yoksa 1d2 göçmen gelir.
 - **Harabeler**: yıkık olanlar gerçek bina (onarılınca krallığın olur; onarım bedeli normal onarımdır, %50 uygulanmadı);
   sağlam olanlar bina değil, bir kez yağmalanan **Harabe** yeridir (%20 parşömen).
 - **Meyve çalıları**: Çalı 1 ve Çalı 3. Balkabağı ve kırmızı mantar yabani sebzedir.
@@ -543,7 +556,7 @@ Neredeyse her şey Inspector'dan değiştirilebilir:
 | `Assets/Data/World/Biomes/*` | Her biyomun zemin tile'ları, hareket hızı (bataklık x0.25), haritadaki payı ve bölge sayısı, referans haritada nasıl yerleşeceği (`Reference Placement`), komşu kuralları, içindeki su, spawn kuralları |
 | `Assets/Data/World/Spawnables/*` | Her objenin sprite'ları (ya da placeholder kimliği), kapladığı hücreler, **can zarı**, verdiği kaynak, yanıcılık, ağacın kütüğü, yiyeceklerin tokluğu ve tazeliği |
 | `Assets/Data/World/MovementSettings` | Su kuralları (karadan itibaren ilk **5 su hücresinde** x0.5), etkileşim yarıçapı, saydamlık |
-| `Assets/Data/World/WorldRules` | Takvim, gün evreleri, hava, üşüme / bunaltı, ısı kaynakları, yangın, bozulma, tarım, yıpranma, Beyaz Kış, olay takvimi, göç |
+| `Assets/Data/World/WorldRules` | Takvim, gün evreleri (yalnız ad), yangın, bozulma, tarım, olay takvimi, göç |
 | `Assets/Data/Goblins/GoblinSettings` | Goblin türleri, seviye, davranış, gruplar, kamplar, Son Yargı, Ana, kart |
 | `Assets/Data/Special/SpecialSettings` | Gülümseyen Şövalye, Tanrının Merhameti, başıboş savaşçılar, dev koyun, keşif yerleri, yeni dünyanın yer sayıları |
 | `Assets/Data/Visuals/PlaceholderCatalog`, `EffectLibrary` | Placeholder kareleri; efekt sheet'leri |
@@ -605,11 +618,10 @@ Bush_Green_Small/Medium/Big, Grass_Green_Small/Big, Pumpkin_Small/Big, Bone1/2, 
 - `World/Runtime`: `MapGenerator`, `TilemapPainter`, `MapObjectSpawner`, `MapPreviewTexture`.
 - `World/Buildings`: `Building` (taslak / inşaat / tam / yıkık evreleri, tamir, hasar, içeridekiler, kule, envanter, fırın,
   maden, renk), `BridgeRules`, `BuildingInventory`, `GameClock`, `SmokeEmitter`; `Features`: binaya takılan davranışlar
-  (`Hearth` ocak, `FieldPlot` tarla, `FencePiece` çit / kapı, `FuelFire` kamp ateşi / meşale direği / fırın ateşi).
+  (`FieldPlot` tarla, `FencePiece` çit / kapı, `FuelFire` kamp ateşi / meşale direği alevi, `BakeryFire` fırın).
 - `World/Objects`: `WorldObject → ResourceNode → TreeResource / StumpObject / GoldMineResource / Building`, `DecorationObject`.
-- `World/Climate`, `World/Weather`, `World/Fire`, `World/Nature`, `World/Features`: ısı, hava (`WeatherSystem`), yangın
-  (`FireSystem`), bozulma (`Spoilage`), toplanabilirler (`Gatherable`), kemikler (`Bones`), Gece Kandili (`NightLantern`),
-  Beyaz Kış (`WhiteWinterEffects`), dünyanın adlı yerleri (`WorldFeatures`).
+- `World/Fire`, `World/Nature`, `World/Features`: yangın (`FireSystem`), bozulma (`Spoilage`), toplanabilirler
+  (`Gatherable`), kemikler (`Bones`), Gece Kandili (`NightLantern`), dünyanın adlı yerleri (`WorldFeatures`).
 - `Core`: `GameModeManager` (Developer / Default mod), `Dice` / `DiceSpec`, `GameCalendar`, `TimeControl` (hız, duraklatma),
   `WorldRules`, `Tr` (Türkçe adlar).
 - `Game`: `GameSystems` (bütün sistemleri başlatır), `GameSession` (renk, dünya seed'i, sayaçlar), `PlayerColor`,

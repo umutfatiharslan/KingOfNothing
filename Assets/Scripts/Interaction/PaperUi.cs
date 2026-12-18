@@ -16,8 +16,6 @@ namespace KingOfNothing.Interaction
         public static readonly Color HealthColor = new Color(0.753f, 0.224f, 0.169f);
         public static readonly Color SatietyColor = new Color(0.788f, 0.541f, 0.239f);
         public static readonly Color MoodColor = new Color(0.306f, 0.604f, 0.416f);
-        public static readonly Color ColdColor = new Color(0.29f, 0.565f, 0.851f);
-        public static readonly Color HeatColor = new Color(0.851f, 0.325f, 0.31f);
         public static readonly Color MildColor = new Color(0.725f, 0.706f, 0.667f);
         public static readonly Color StatColor = new Color(0.831f, 0.686f, 0.216f);
         public static readonly Color BreathColor = new Color(0.749f, 0.843f, 0.918f);

@@ -24,7 +24,6 @@ namespace KingOfNothing.Visuals
         // Things in hands
         public const string FishingRod = "fishing_rod";
         public const string SmallHarp = "small_harp";
-        public const string Torch = "hand_torch";
         // Items
         public const string Bread = "item_bread";
         public const string CookedMeat = "item_cooked_meat";
@@ -99,9 +98,6 @@ namespace KingOfNothing.Visuals
         public const string SymCloud = "sym_dark_cloud";
         public const string SymCheck = "sym_check";
         public const string SymZzz = "sym_zzz";
-        public const string SymSnow = "sym_snowflake";
-        public const string SymSun = "sym_sun";
-        public const string SymRain = "sym_raindrop";
         public const string SymAlert = "sym_exclamation";
         public const string SymHeart = "sym_heart";
         public const string SymBrokenHeart = "sym_broken_heart";
@@ -243,7 +239,6 @@ namespace KingOfNothing.Visuals
             // In hands
             E(PH.FishingRod, "Olta", "#8B5A2B", 0.12f, 0.6f, "Olta ve balık tutma animasyonu."),
             E(PH.SmallHarp, "Küçük Arp", "#D4AF37", 0.3f, 0.35f, "Ozan'ın küçük arpı ve çalma animasyonu."),
-            E(PH.Torch, "Meşale", "#E07A2A", 0.12f, 0.45f, "Ateş Taşıyıcının elindeki meşale."),
             // Items
             E(PH.Bread, "Ekmek", "#D9A05B", 0.45f, 0.3f, "Standart öğün."),
             E(PH.CookedMeat, "Pişmiş Et", "#A0522D", 0.45f, 0.35f, "Fırında pişmiş et."),
@@ -306,9 +301,6 @@ namespace KingOfNothing.Visuals
             E(PH.SymCloud, "Kara Bulut", "#4A4A5A", 0.22f, 0.22f, "Balon simgesi."),
             E(PH.SymCheck, "Tik", "#3FAF4F", 0.22f, 0.22f, "Balon simgesi."),
             E(PH.SymZzz, "Zzz", "#7F8FBF", 0.22f, 0.22f, "Balon simgesi."),
-            E(PH.SymSnow, "Kar Tanesi", "#BFE3FF", 0.22f, 0.22f, "Balon simgesi."),
-            E(PH.SymSun, "Güneş", "#FFB300", 0.22f, 0.22f, "Balon simgesi."),
-            E(PH.SymRain, "Yağmur Damlası", "#4A90D9", 0.22f, 0.22f, "Balon simgesi."),
             E(PH.SymAlert, "Ünlem", "#E53935", 0.22f, 0.22f, "Balon simgesi."),
             E(PH.SymHeart, "Kalp", "#E0436B", 0.22f, 0.22f, "Balon simgesi."),
             E(PH.SymBrokenHeart, "Kırık Kalp", "#9E2F4A", 0.22f, 0.22f, "Balon simgesi."),

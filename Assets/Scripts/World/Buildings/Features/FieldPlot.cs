@@ -4,7 +4,6 @@ using KingOfNothing.Characters;
 using KingOfNothing.Core;
 using KingOfNothing.Visuals;
 using KingOfNothing.World.Objects;
-using KingOfNothing.World.Weather;
 using UnityEngine;
 
 namespace KingOfNothing.World.Buildings
@@ -17,7 +16,7 @@ namespace KingOfNothing.World.Buildings
 
     public enum FieldStage
     {
-        /// <summary>Not tilled yet (or the snow of a White Winter took the crop).</summary>
+        /// <summary>Not tilled yet.</summary>
         Untilled = 0,
         /// <summary>Ready for a seed.</summary>
         Tilled = 1,
@@ -27,11 +26,10 @@ namespace KingOfNothing.World.Buildings
 
     /// <summary>
     /// A field (Tarla; Zaman: crops, Stat Tablosu: Farming). Chosen per field: GRAIN (bread in the bakery) or
-    /// VEGETABLE. Farmers till it (work points), sow one seed from the stores (not in Winter), water it if the sower
-    /// is below Farming 10 (every 48 hours, 24 in Summer; an unwatered crop does not grow but does not die), and
-    /// harvest it when ripe. Growth: 48 hours x the sower's growth multiplier x the season (Autumn x1, Winter x0,
-    /// Spring x1.5, Summer x1.1); a White Winter takes the crop. In a Summer drought of 5+ an unwatered field withers
-    /// (no growth until watered).
+    /// VEGETABLE. Farmers till it (work points), sow one seed from the stores (any time of the year), water it if the
+    /// sower is below Farming 10 (every 48 hours; an unwatered crop does not grow but does not die), and harvest it
+    /// when ripe. Growth: 48 hours x the sower's growth multiplier (Abundant Ear, Farming 15: x1.25). Seasons change
+    /// nothing.
     /// </summary>
     public class FieldPlot : BuildingFeature
     {
@@ -48,8 +46,6 @@ namespace KingOfNothing.World.Buildings
             public bool abundant;
             public bool soilBonus;
             public bool fertile;
-            public bool withered;
-            public int wateredDay = -10;
         }
 
         State st = new State();
@@ -60,7 +56,6 @@ namespace KingOfNothing.World.Buildings
         public override string Key => "field";
         public CropKind Crop => (CropKind)st.crop;
         public FieldStage Stage => (FieldStage)st.stage;
-        public bool Withered => st.withered;
         public bool Fertile => st.fertile;
         public float Ripeness => st.stage == (int)FieldStage.Ripe ? 1f : st.stage == (int)FieldStage.Growing ? Mathf.Clamp01(st.growth / Mathf.Max(1f, st.needHours)) : 0f;
         static WorldRules R => WorldRules.Current;
@@ -72,30 +67,17 @@ namespace KingOfNothing.World.Buildings
         {
             get
             {
-                if (st.withered) return true;
                 if (Stage != FieldStage.Growing || !st.needsWater) return false;
-                float every = GameCalendar.Season == Season.Summer ? R.waterEveryHoursSummer : R.waterEveryHours;
-                return GameClock.Now - st.lastWatered >= every;
+                return GameClock.Now - st.lastWatered >= R.waterEveryHours;
             }
         }
 
-        public bool CanPlantNow => Stage == FieldStage.Tilled && !GameCalendar.IsWinterLike;
+        public bool CanPlantNow => Stage == FieldStage.Tilled;
         public bool NeedsTilling => Stage == FieldStage.Untilled;
         public bool IsRipe => Stage == FieldStage.Ripe;
         public bool Usable => Host != null && Host.IsUsable;
 
-        protected override void OnAttached()
-        {
-            GameCalendar.DayStarted += OnDayStarted;
-            GameCalendar.SeasonStarted += OnSeasonStarted;
-            RefreshVisual();
-        }
-
-        void OnDestroy()
-        {
-            GameCalendar.DayStarted -= OnDayStarted;
-            GameCalendar.SeasonStarted -= OnSeasonStarted;
-        }
+        protected override void OnAttached() => RefreshVisual();
 
         // ------------------------------------------------------------------ work
 
@@ -145,8 +127,6 @@ namespace KingOfNothing.World.Buildings
         public void Water(Villager by)
         {
             st.lastWatered = GameClock.Now;
-            st.wateredDay = GameCalendar.Day;
-            st.withered = false;
             Effects.Play(FxKind.WaterSplash, Host.GroundPoint + new Vector2(0f, 0.4f), 0.7f);
             by?.GainXp(StatType.Farming, 10f);
             Touch(true);
@@ -188,7 +168,6 @@ namespace KingOfNothing.World.Buildings
             }
             st.stage = (int)FieldStage.Tilled;
             st.growth = 0f;
-            st.withered = false;
             Touch(true);
             return true;
         }
@@ -209,19 +188,18 @@ namespace KingOfNothing.World.Buildings
             Touch(true);
         }
 
-        /// <summary>Fire: a withered or ripe field burns; the crop is lost.</summary>
+        /// <summary>Fire: a ripe field burns; the crop is lost.</summary>
         public void Burn()
         {
             if (Stage == FieldStage.Growing || Stage == FieldStage.Ripe)
             {
                 st.stage = (int)FieldStage.Untilled;
                 st.growth = 0f;
-                st.withered = false;
                 Touch(true);
             }
         }
 
-        public bool Flammable => st.withered || Stage == FieldStage.Ripe;
+        public bool Flammable => Stage == FieldStage.Ripe;
 
         // ------------------------------------------------------------------ time
 
@@ -230,8 +208,8 @@ namespace KingOfNothing.World.Buildings
             if (Host == null) return;
             if (Usable && Stage == FieldStage.Growing && !Thirsty)
             {
-                float season = R.CropGrowth(GameCalendar.Season, st.abundant);
-                st.growth += GameClock.HoursFromSeconds(Time.deltaTime) * season;
+                float speed = st.abundant ? R.abundantEarGrowth : 1f;
+                st.growth += GameClock.HoursFromSeconds(Time.deltaTime) * speed;
                 if (st.growth >= st.needHours)
                 {
                     st.stage = (int)FieldStage.Ripe;
@@ -246,30 +224,6 @@ namespace KingOfNothing.World.Buildings
             RefreshVisual();
         }
 
-        void OnDayStarted(int day)
-        {
-            // Summer drought: an unwatered field withers (one watering protects a day)
-            if (GameCalendar.Season == Season.Summer && WeatherSystem.CurrentDrought >= R.witherDrought && (Stage == FieldStage.Growing || Stage == FieldStage.Ripe))
-            {
-                if (st.wateredDay < day - Mathf.CeilToInt(R.wateredDays) && !st.withered)
-                {
-                    st.withered = true;
-                    Touch(true);
-                }
-            }
-        }
-
-        void OnSeasonStarted(Season season)
-        {
-            // The White Winter takes every crop: the fields lie flat under the snow
-            if (season != Season.WhiteWinter) return;
-            st.stage = (int)FieldStage.Untilled;
-            st.growth = 0f;
-            st.points = 0f;
-            st.withered = false;
-            Touch(true);
-        }
-
         void Touch(bool now)
         {
             if (now) lastSaved = st.growth;
@@ -280,20 +234,17 @@ namespace KingOfNothing.World.Buildings
 
         static readonly Color Soil = new Color(0.545f, 0.42f, 0.243f);
         static readonly Color TilledSoil = new Color(0.42f, 0.31f, 0.18f);
-        static readonly Color SnowCover = new Color(0.93f, 0.95f, 0.96f);
         static readonly Color Young = new Color(0.45f, 0.68f, 0.35f);
         static readonly Color RipeGrain = new Color(0.91f, 0.79f, 0.35f);
         static readonly Color RipeVegetable = new Color(0.38f, 0.62f, 0.25f);
-        static readonly Color WitheredColor = new Color(0.79f, 0.71f, 0.42f);
 
         void RefreshVisual()
         {
             if (Host == null) return;
             var basePh = Host.Placeholder;
-            bool snowy = GameCalendar.IsWinterLike && WeatherSystem.Instance != null && WeatherSystem.Instance.IsSnowyDay;
             if (basePh != null)
             {
-                basePh.SetColor(snowy || GameCalendar.Season == Season.WhiteWinter ? SnowCover : Stage == FieldStage.Untilled ? Soil : TilledSoil);
+                basePh.SetColor(Stage == FieldStage.Untilled ? Soil : TilledSoil);
                 basePh.SetLabelText(LabelText);
             }
             bool showCrop = Stage == FieldStage.Growing || Stage == FieldStage.Ripe;
@@ -313,7 +264,7 @@ namespace KingOfNothing.World.Buildings
                     cropVisual.SetLabelVisible(false);
                     float grow = Stage == FieldStage.Ripe ? 1f : Mathf.Lerp(0.25f, 0.95f, Ripeness);
                     cropVisual.SetScale(grow);
-                    cropVisual.SetColor(st.withered ? WitheredColor : Stage == FieldStage.Ripe ? (Crop == CropKind.Grain ? RipeGrain : RipeVegetable) : Young);
+                    cropVisual.SetColor(Stage == FieldStage.Ripe ? (Crop == CropKind.Grain ? RipeGrain : RipeVegetable) : Young);
                     cropVisual.UpdateSorting();
                 }
             }
@@ -376,8 +327,8 @@ namespace KingOfNothing.World.Buildings
                 {
                     case FieldStage.Untilled: return $"Tarla ({crop}) · sürülmedi";
                     case FieldStage.Tilled: return $"Tarla ({crop}) · tohum bekliyor";
-                    case FieldStage.Ripe: return st.withered ? $"Tarla ({crop}) · kurudu" : $"Tarla ({crop}) · olgun";
-                    default: return st.withered ? $"Tarla ({crop}) · kurudu" : Thirsty ? $"Tarla ({crop}) · susuz" : $"Tarla ({crop}) · büyüyor";
+                    case FieldStage.Ripe: return $"Tarla ({crop}) · olgun";
+                    default: return Thirsty ? $"Tarla ({crop}) · susuz" : $"Tarla ({crop}) · büyüyor";
                 }
             }
         }
@@ -395,7 +346,6 @@ namespace KingOfNothing.World.Buildings
         {
             lines.Add(LabelText);
             if (st.fertile) lines.Add("Toprak Ana'nın bereketli toprağı.");
-            if (Stage == FieldStage.Tilled && GameCalendar.IsWinterLike) lines.Add("Kışın ekilmez.");
             if (GameModeManager.IsDeveloperMode && Stage == FieldStage.Growing)
                 lines.Add($"Büyüme: {st.growth:0.#} / {st.needHours:0.#} saat" + (st.needsWater ? " · sulanmalı" : ""));
         }

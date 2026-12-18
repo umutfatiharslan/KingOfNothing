@@ -2,14 +2,13 @@ using KingOfNothing.Core;
 using KingOfNothing.Special;
 using KingOfNothing.Utilities;
 using KingOfNothing.Visuals;
-using KingOfNothing.World.Weather;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace KingOfNothing.Interaction
 {
     /// <summary>
-    /// The top of the screen: date and clock ("Kış, Gün 4 · 2. Yıl", 14:30), the weather in words, game speed (x1, x2,
+    /// The top of the screen: date and clock ("Kış, Gün 4 · 2. Yıl", 14:30), the part of the day, game speed (x1, x2,
     /// x10; keys 1 / 2 / 3; Space pauses), the Archive and the settings (brightness; in Developer mode the fog of war
     /// switch). The settings pause the game, except while a being of the Mercy of the God is being fought.
     /// </summary>
@@ -87,7 +86,7 @@ namespace KingOfNothing.Interaction
             var r = new Rect((Screen.width - w) * 0.5f, 6f, w, 40f);
             GUI.Box(r, GUIContent.none, bar);
             GUI.Label(new Rect(r.x + 10f, r.y + 2f, 230f, 20f), GameCalendar.DateText, label);
-            GUI.Label(new Rect(r.x + 10f, r.y + 20f, 230f, 18f), $"{GameCalendar.ClockText} · {WeatherWords()}", small);
+            GUI.Label(new Rect(r.x + 10f, r.y + 20f, 230f, 18f), $"{GameCalendar.ClockText} · {Tr.Phase(GameCalendar.Phase).ToLowerInvariant()}", small);
             float x = r.x + 250f;
             for (int i = 0; i < TimeControl.Speeds.Length; i++)
             {
@@ -117,27 +116,12 @@ namespace KingOfNothing.Interaction
             }
         }
 
-        static string WeatherWords()
-        {
-            var w = WeatherSystem.Instance;
-            string sky = w == null ? "" : w.IsRaining ? (GameCalendar.IsWinterLike ? "kar yağıyor" : "yağmur yağıyor") : w.IsSnowyDay ? "karlı" : "açık";
-            string phase;
-            switch (GameCalendar.Phase)
-            {
-                case DayPhase.Dawn: phase = "şafak"; break;
-                case DayPhase.Day: phase = "gündüz"; break;
-                case DayPhase.Dusk: phase = "alacakaranlık"; break;
-                default: phase = "gece"; break;
-            }
-            return string.IsNullOrEmpty(sky) ? phase : $"{phase}, {sky}";
-        }
-
         void DrawSettings(int id)
         {
-            GUILayout.Label($"Parlaklık: %{Mathf.RoundToInt(LightingOverlay.Brightness * 100f)}");
-            float b = GUILayout.HorizontalSlider(LightingOverlay.Brightness, 0f, 1f);
-            if (!Mathf.Approximately(b, LightingOverlay.Brightness)) LightingOverlay.Brightness = Mathf.Round(b * 20f) / 20f;
-            if (GUILayout.Button("Parlaklık %100")) LightingOverlay.Brightness = 1f;
+            GUILayout.Label($"Parlaklık: %{Mathf.RoundToInt(ScreenBrightness.Brightness * 100f)}");
+            float b = GUILayout.HorizontalSlider(ScreenBrightness.Brightness, 0f, 1f);
+            if (!Mathf.Approximately(b, ScreenBrightness.Brightness)) ScreenBrightness.Brightness = Mathf.Round(b * 20f) / 20f;
+            if (GUILayout.Button("Parlaklık %100")) ScreenBrightness.Brightness = 1f;
             if (MercyBeing.AnyFighting) GUILayout.Label("Savaş sürüyor: oyun durmuyor.");
             if (GameModeManager.IsDeveloperMode)
             {

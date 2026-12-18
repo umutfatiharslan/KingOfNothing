@@ -117,8 +117,7 @@ namespace KingOfNothing.Animals
             int count = 0;
             foreach (var s in Sheep.All) if (s != null && s.SavedWithHerds) count++;
             if (count >= c.maxSheep) return;
-            float chance = c.lambChancePerDay * (GameCalendar.Season == Season.Spring ? 2f : 1f);
-            if (GameCalendar.Season == Season.WhiteWinter) chance = 0f;
+            float chance = c.lambChancePerDay;
             var herds = new Dictionary<int, List<Sheep>>();
             foreach (var s in Sheep.All)
             {

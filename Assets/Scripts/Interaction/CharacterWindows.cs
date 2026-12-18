@@ -87,8 +87,8 @@ namespace KingOfNothing.Interaction
     }
 
     /// <summary>
-    /// The character windows (Köylüler Belgesi): the list of villagers, the character book (pauses the game; name and
-    /// worn title, Health / Satiety / Mood / Weather bars, the two inventory slots, every stat with its fixed value,
+    /// The character windows (Köylüler Belgesi): the list of villagers, the character book (name and
+    /// worn title, Health / Satiety / Mood bars, the two inventory slots, every stat with its fixed value,
     /// milestone notches, school tier, aptitude mark and innate lock, titles and the journal), the day plan of
     /// everybody (Gün Planı: work / free time / sleep), the work priorities (İş Öncelikleri) and the school window
     /// (Okul). Opened from the bottom bar, the list, a villager's right click menu and building windows.
@@ -189,11 +189,26 @@ namespace KingOfNothing.Interaction
             KingOfNothing.Utilities.UiText.Fix(tooltipStyle);
         }
 
+        /// <summary>
+        /// Clicks in the book run here, in the next Update, never in the middle of drawing: a book that changes while
+        /// it is being drawn breaks Unity's layout ("Getting control N's position...").
+        /// </summary>
+        static Action later;
+
+        static void Later(Action action) => later += action;
+
         void Update()
         {
+            if (later != null)
+            {
+                var run = later;
+                later = null;
+                run();
+            }
             if (book != null && (book == null || book.IsDead)) CloseBook();
-            // Escape closes the scroll read from the book first
-            if (book != null && Input.GetKeyDown(KeyCode.Escape) && !ScrollReaderWindow.IsOpen
+            // Escape closes the scroll read from the book first (new Input System only: the old Input class throws)
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            if (book != null && keyboard != null && keyboard.escapeKey.wasPressedThisFrame && !ScrollReaderWindow.IsOpen
                 && ScrollReaderWindow.ClosedFrame != Time.frameCount) CloseBook();
         }
 
@@ -343,42 +358,6 @@ namespace KingOfNothing.Interaction
             PaperUi.BarLayout(v.MoodShare, PaperUi.MoodColor, $"Ruh Hali · {MoodState.BandName(v.MoodBand)}  {Mathf.RoundToInt(v.MoodValue)} / {Mathf.RoundToInt(cap)}",
                 16f, new[] { 0.25f, 0.8f });
             GUILayout.Space(2f);
-            WeatherBar(v);
-            GUILayout.Space(2f);
-        }
-
-        /// <summary>One bar for the weather: Üşüme (blue) in the cold, Bunaltı (red) in the heat, pale when mild; half see-through when wet or frozen.</summary>
-        static void WeatherBar(Villager v)
-        {
-            var c = v.Climate;
-            var season = GameCalendar.Season;
-            bool winter = season == Season.Winter || season == Season.WhiteWinter;
-            bool summer = season == Season.Summer;
-            string label;
-            Color color;
-            float share;
-            if (winter || (!summer && c.cold > 0.5f && c.cold >= c.heat))
-            {
-                label = "Üşüme";
-                color = PaperUi.ColdColor;
-                share = c.cold / 100f;
-            }
-            else if (summer || c.heat > 0.5f)
-            {
-                label = "Bunaltı";
-                color = PaperUi.HeatColor;
-                share = c.heat / 100f;
-            }
-            else
-            {
-                label = "Ilıman";
-                color = PaperUi.MildColor;
-                share = 0f;
-            }
-            if (c.frost) label += " · Don";
-            else if (c.IsWet) label += " · Islak";
-            if (c.heatStroke) label += " · Güneş Çarpması";
-            PaperUi.BarLayout(share, color, $"{label}  {Mathf.RoundToInt(share * 100f)}", 16f, null, c.IsWet || c.frost ? 0.5f : 1f);
         }
 
         void DrawInventory(Villager v)
@@ -401,11 +380,12 @@ namespace KingOfNothing.Interaction
                         if (item == null) continue;
                         using (new GUILayout.HorizontalScope())
                         {
-                            if (GUILayout.Button("Ver", PaperUi.Button, GUILayout.Width(44f))) giving = item;
+                            if (GUILayout.Button("Ver", PaperUi.Button, GUILayout.Width(44f))) Later(() => giving = item);
                             foreach (var a in BookActions.Items)
                             {
                                 if (a.Visible != null && !a.Visible(v, item)) continue;
-                                if (GUILayout.Button(a.Label, PaperUi.Button)) a.Run?.Invoke(v, item);
+                                var action = a;
+                                if (GUILayout.Button(a.Label, PaperUi.Button)) Later(() => action.Run?.Invoke(v, item));
                             }
                             GUILayout.FlexibleSpace();
                         }
@@ -500,10 +480,10 @@ namespace KingOfNothing.Interaction
             if (GameModeManager.IsDeveloperMode)
             {
                 float bx = row.xMax - 80f;
-                if (GUI.Button(new Rect(bx, row.y + 2f, 22f, 18f), "-")) stats.Set(stat, level - 1);
-                if (GUI.Button(new Rect(bx + 24f, row.y + 2f, 22f, 18f), "+")) stats.Set(stat, level + 1);
+                if (GUI.Button(new Rect(bx, row.y + 2f, 22f, 18f), "-")) Later(() => stats.Set(stat, level - 1));
+                if (GUI.Button(new Rect(bx + 24f, row.y + 2f, 22f, 18f), "+")) Later(() => stats.Set(stat, level + 1));
                 if (StatInfo.GainsXp(stat) && level > 0 && GUI.Button(new Rect(bx + 48f, row.y + 2f, 30f, 18f), "XP"))
-                    v.GainXp(stat, StatSettings.Current.XpToNext(level) * 0.25f);
+                    Later(() => v.GainXp(stat, StatSettings.Current.XpToNext(level) * 0.25f));
             }
         }
 
@@ -612,9 +592,13 @@ namespace KingOfNothing.Interaction
                     if (!info.Removable) GUILayout.Label("silinmez", PaperUi.InkSmall, GUILayout.Width(60f));
                     else if (worn)
                     {
-                        if (GUILayout.Button("Çıkar", PaperUi.Button, GUILayout.Width(60f))) v.WearTitle(TitleType.None);
+                        if (GUILayout.Button("Çıkar", PaperUi.Button, GUILayout.Width(60f))) Later(() => v.WearTitle(TitleType.None));
                     }
-                    else if (GUILayout.Button("Tak", PaperUi.Button, GUILayout.Width(60f))) v.WearTitle(type);
+                    else if (GUILayout.Button("Tak", PaperUi.Button, GUILayout.Width(60f)))
+                    {
+                        var wear = type;
+                        Later(() => v.WearTitle(wear));
+                    }
                 }
             }
         }
@@ -773,7 +757,8 @@ namespace KingOfNothing.Interaction
                 }
             }
             GUILayout.EndScrollView();
-            if (!string.IsNullOrEmpty(GUI.tooltip)) GUILayout.Label(GUI.tooltip, small);
+            // always the same space: a label that comes and goes with the tooltip breaks the layout
+            GUI.Label(GUILayoutUtility.GetRect(new GUIContent(" "), small, GUILayout.Height(32f)), GUI.tooltip, small);
             if (GUILayout.Button("Kapat")) workOpen = false;
             GUI.DragWindow();
         }

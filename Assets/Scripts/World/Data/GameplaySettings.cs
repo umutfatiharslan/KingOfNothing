@@ -116,7 +116,7 @@ namespace KingOfNothing.World
         public KingOfNothing.Characters.CharacterSettings characters;
 
         [Header("Rules (every number of the design documents, tunable)")]
-        [Tooltip("Calendar, seasons, weather, cold, heat, fire, spoilage, crops, wear, event calendar, migration.")]
+        [Tooltip("Calendar, fire, spoilage, crops, event calendar, migration.")]
         public KingOfNothing.Core.WorldRules worldRules;
 
         [Header("Visuals")]

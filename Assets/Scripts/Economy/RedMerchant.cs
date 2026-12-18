@@ -149,7 +149,6 @@ namespace KingOfNothing.Economy
             v.SetOrigin(VillagerOrigin.Free);
             v.AddMood(10f * v.PositiveMultiplier);
             v.AddJournal(JournalLines.Freed);
-            v.RefreshStateTints();
             Reputation.Change(3f, "Köle azat edildi");
             if (Dice.D20() >= 16) GoblinDirector.Delayed(3f, () => LeaveVillage(v));
         }

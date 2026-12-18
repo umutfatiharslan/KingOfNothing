@@ -11,7 +11,7 @@ namespace KingOfNothing.Special
 {
     /// <summary>
     /// Migration (my rule, as agreed): every 2d6+4 days the kingdom is checked. When a bed is free in a house, the
-    /// village's mood average is at least half of the caps, it is not White Winter and no goblin raid is on, 1d2
+    /// village's mood average is at least half of the caps, no goblin raid is on, 1d2
     /// migrants walk in from the edge of the explored land to the Castle. Each is a new villager with the full roll.
     /// </summary>
     public static class Migration
@@ -63,13 +63,12 @@ namespace KingOfNothing.Special
             Arrive(count);
         }
 
-        /// <summary>Would migrants come now? (free beds, good mood, peace, no White Winter)</summary>
+        /// <summary>Would migrants come now? (free beds, good mood, peace)</summary>
         public static bool Welcoming(out int freeBeds)
         {
             freeBeds = FreeBeds();
             if (freeBeds <= 0) return false;
             var r = R;
-            if (GameCalendar.Season == Season.WhiteWinter) return false;
             if (r.migrationNeedsPeace)
                 foreach (var g in GoblinDirector.Groups)
                     if (g != null && g.raiding) return false;

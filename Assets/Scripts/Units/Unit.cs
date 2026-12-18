@@ -65,7 +65,7 @@ namespace KingOfNothing.Units
         public IReadOnlyList<Vector2> Path => path;
         public int PathIndex => pathIndex;
         public Vector2 Destination => path.Count > 0 ? path[path.Count - 1] : target;
-        /// <summary>Speed multiplier from stats, milestones, weather and effects (1 = normal).</summary>
+        /// <summary>Speed multiplier from the Walk Speed stat, its milestones, the ground and slowing blows (1 = normal).</summary>
         public float SpeedModifier { get; set; } = 1f;
         /// <summary>Speed multiplier of the current work (carrying something = 0.85...).</summary>
         public float WorkSpeedModifier { get; set; } = 1f;
@@ -172,11 +172,11 @@ namespace KingOfNothing.Units
             swingStart = Time.time;
             var tool = animations != null ? animations.ForTool(workTool) : null;
             swingFrames = tool != null ? tool.InteractFor(direction, alternateSwing) : null;
-            // the animation always plays at its own natural speed (never stretched by slow work)
+            // the animation always plays at its own natural speed: never sped up or slowed down by stats or work
             var frames = swingFrames != null && swingFrames.Length > 0 ? swingFrames : tool != null ? tool.interact : null;
             float fpsNow = animations != null ? animations.framesPerSecond : fps;
             float natural = frames != null && frames.Length > 0 && fpsNow > 0f ? frames.Length / fpsNow : duration;
-            swingDuration = Mathf.Max(0.05f, Mathf.Min(duration, natural));
+            swingDuration = Mathf.Max(0.05f, natural);
             alternateSwing = !alternateSwing;
             if (direction.sqrMagnitude > 0.0001f) Face(direction);
         }

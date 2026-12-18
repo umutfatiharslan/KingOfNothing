@@ -21,7 +21,7 @@ namespace KingOfNothing.Goblins
         public string name;
         public float x, y;
         public float health, maxHealth, baseMaxHealth;
-        public int damage, dicePart, springExtra, springYear = -1;
+        public int damage, dicePart;
         public float regen;
         public int fuse;
         public float size;
@@ -52,7 +52,7 @@ namespace KingOfNothing.Goblins
         int level;
         string goblinName;
         float health, maxHealth, baseMaxHealth;
-        int damage, dicePart, springExtra, springYear = -1;
+        int damage, dicePart;
         float regen;
         int fuse;
         float size = 1f;
@@ -97,8 +97,9 @@ namespace KingOfNothing.Goblins
 
         // ------------------------------------------------------------------ stats with modifiers
 
-        public int BaseDamage => damage + (IsSpringNow ? springExtra : 0);
-        public int DicePart => dicePart + (IsSpringNow ? springExtra : 0);
+        /// <summary>A blow of this goblin (its rolled damage x the goblins' strength setting).</summary>
+        public int BaseDamage => Mathf.Max(1, Mathf.RoundToInt(damage * S.strength));
+        public int DicePart => Mathf.Min(BaseDamage, Mathf.RoundToInt(dicePart * S.strength));
         public int HitBonus => (Block != null ? Block.hitBonus : 4) + K / 2 + GiftEffects.HitBonus(this);
         public int BaseArmor => (Block != null ? Block.armorClass : 12) + K / 2 + (Has(Gift.NumbShell) ? 2 : 0);
         public int SaveValue => (Block != null ? Block.save : 0) + K / 2 + GreatChiefAura();
@@ -111,10 +112,7 @@ namespace KingOfNothing.Goblins
         {
             get
             {
-                float p = Watcher ? S.towerPerception : Block != null ? Block.perception : 8f;
-                if (GameCalendar.IsNight) p += S.nightPerception;
-                if (GameCalendar.Season == Season.Spring) p += S.springPerception;
-                return p;
+                return Watcher ? S.towerPerception : Block != null ? Block.perception : 8f;
             }
         }
 
@@ -123,8 +121,6 @@ namespace KingOfNothing.Goblins
             get
             {
                 float s = S.baseWalkSpeed * (Block != null ? Block.speed : 1f);
-                if (GameCalendar.IsNight) s *= S.nightWalk;
-                if (GameCalendar.IsWinterLike) s *= S.winterWalk;
                 if (Has(Gift.NumbShell)) s *= 0.8f;
                 s *= GiftEffects.WalkMultiplier(this);
                 if (status != null) s *= status.SlowMultiplier;
@@ -132,7 +128,6 @@ namespace KingOfNothing.Goblins
             }
         }
 
-        bool IsSpringNow => GameCalendar.Season == Season.Spring;
 
         int GreatChiefAura()
         {
@@ -177,19 +172,18 @@ namespace KingOfNothing.Goblins
             if (type == GoblinType.GreatChief) level = 5;
             if (Block.hasLevel) level = Mathf.Clamp(level, 1, Block.maxLevel);
             if (Block.halfLevel && level > 0) level = Mathf.Max(1, Mathf.CeilToInt(level / 2f));
-            // 2. HP (+2d10 per level step; one more die in spring)
+            // 2. HP (+2d10 per level step), times the goblins' strength setting
             var hp = Block.health;
-            int dice = hp.count + s.healthDicePerLevel * K * (hp.sides == 10 ? 1 : 0) + (IsSpringNow ? 1 : 0);
+            int dice = hp.count + s.healthDicePerLevel * K * (hp.sides == 10 ? 1 : 0);
             float rolled = Dice.Roll(dice, hp.sides, hp.bonus);
             if (hp.sides != 10 && K > 0) rolled += Dice.Roll(s.healthDicePerLevel * K, 10, 0);
             if (type == GoblinType.CampChief) rolled += Dice.Roll(4, 10, 0);
             if (type == GoblinType.GreatChief) rolled += Dice.Roll(8, 10, 0);
-            baseMaxHealth = Mathf.Max(1f, rolled);
+            baseMaxHealth = Mathf.Max(1f, Mathf.Round(rolled * s.strength));
             // 3. damage (rolled once; the dice part doubles on a critical)
             var dmg = Block.damage;
             dicePart = Dice.Roll(dmg.count, dmg.sides, 0);
             damage = dicePart + dmg.bonus + Block.damagePerLevel * K;
-            RollSpringDie();
             // 4. regeneration per game hour
             regen = Block.regen.Roll() * (Block.regenHalf ? 0.5f : 1f);
             // 5. Gifts
@@ -218,19 +212,6 @@ namespace KingOfNothing.Goblins
             if (roll <= s.levelIII) return 3;
             if (roll <= s.levelIV) return 4;
             return 5;
-        }
-
-        /// <summary>Spring: one more damage die, rolled on the first spring day (or at birth).</summary>
-        void RollSpringDie()
-        {
-            if (!IsSpringNow)
-            {
-                springExtra = 0;
-                return;
-            }
-            if (springYear == GameCalendar.Year) return;
-            springYear = GameCalendar.Year;
-            springExtra = Block != null ? Dice.Roll(1, Mathf.Max(1, Block.damage.sides), 0) : 0;
         }
 
         void FinishSetup()
@@ -307,8 +288,6 @@ namespace KingOfNothing.Goblins
         void Update()
         {
             if (dead) return;
-            if (springYear != GameCalendar.Year && IsSpringNow) RollSpringDie();
-            if (!IsSpringNow) springExtra = 0;
             float hours = GameClock.HoursFromSeconds(Time.deltaTime);
             // Regeneration: 30 s after the last blow; bleeding and burning stop it
             bool hurtByStatus = status != null && (status.IsBleeding || status.IsBurning);
@@ -486,7 +465,7 @@ namespace KingOfNothing.Goblins
         {
             id = id, type = (int)type, level = level, name = goblinName, x = transform.position.x, y = transform.position.y,
             health = health, maxHealth = maxHealth, baseMaxHealth = baseMaxHealth, damage = damage, dicePart = dicePart,
-            springExtra = springExtra, springYear = springYear, regen = regen, fuse = fuse, size = size, tint = tintIndex,
+            regen = regen, fuse = fuse, size = size, tint = tintIndex,
             group = Group, camp = Camp, motherChild = motherChild, watcher = Watcher, bornDay = bornDay,
             gifts = Carried.ConvertAll(g => (int)g), giftState = JsonUtility.ToJson(GiftData), extra = Extra,
         };
@@ -505,8 +484,6 @@ namespace KingOfNothing.Goblins
             g.health = Mathf.Clamp(s.health, 1f, g.maxHealth);
             g.damage = s.damage;
             g.dicePart = s.dicePart;
-            g.springExtra = s.springExtra;
-            g.springYear = s.springYear;
             g.regen = s.regen;
             g.fuse = s.fuse;
             g.size = s.size > 0f ? s.size : 1f;

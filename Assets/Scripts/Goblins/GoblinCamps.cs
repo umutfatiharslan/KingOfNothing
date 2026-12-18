@@ -441,9 +441,7 @@ namespace KingOfNothing.Goblins
 
         static float RaidEvery(CampData c)
         {
-            float days = c.IsGreat ? S.greatObaRaidEveryDays : S.obaRaidEveryDays;
-            if (GameCalendar.Season == Season.Winter) days *= 2f;
-            return days;
+            return c.IsGreat ? S.greatObaRaidEveryDays : S.obaRaidEveryDays;
         }
 
         void OnDay(int day)
@@ -452,7 +450,7 @@ namespace KingOfNothing.Goblins
             foreach (var c in camps)
             {
                 if (c.destroyed) continue;
-                float every = GameCalendar.Season == Season.Spring ? s.campHouseEveryDaysSpring : s.campHouseEveryDays;
+                float every = s.campHouseEveryDays;
                 if (day - c.lastGrowthDay >= every && c.houses < s.maxHouses)
                 {
                     c.lastGrowthDay = day;
@@ -470,8 +468,8 @@ namespace KingOfNothing.Goblins
                     }
                     else c.pending++;
                 }
-                // Raids: only an awake Oba or Great Oba, never in the White Winter
-                if (!c.awake || !c.IsOba || GameCalendar.Season == Season.WhiteWinter) continue;
+                // Raids: only an awake Oba or Great Oba, never in the first days
+                if (!c.awake || !c.IsOba || GoblinDirector.InPeace) continue;
                 if (c.nextRaidDay < 0f) c.nextRaidDay = day + RaidEvery(c);
                 if (day < c.nextRaidDay) continue;
                 c.nextRaidDay = day + RaidEvery(c);

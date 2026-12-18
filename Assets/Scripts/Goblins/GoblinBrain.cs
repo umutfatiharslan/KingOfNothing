@@ -13,7 +13,7 @@ using UnityEngine;
 namespace KingOfNothing.Goblins
 {
     /// <summary>
-    /// What a goblin does (Goblinler: types and AI). It looks around (perception, farther at night and in spring),
+    /// What a goblin does (Goblinler: types and AI). It looks around (perception),
     /// picks a target by its kind's priorities (fist goblins: villagers first; torch goblins: buildings; dynamite
     /// throwers: the biggest cluster of villagers, towers, buildings; TNT goblins: the biggest cluster or the nearest
     /// building), keeps with its group, turns a sighting of the village into a raid, and runs when it is about to
@@ -139,8 +139,8 @@ namespace KingOfNothing.Goblins
                 var best = Choose();
                 if (best != null) target = best;
             }
-            // A village structure in sight turns a roaming group into a raid (not in the White Winter)
-            if (Current == Mode.Roam && GameCalendar.Season != Season.WhiteWinter)
+            // A village structure in sight turns a roaming group into a raid (not in the first days)
+            if (Current == Mode.Roam && !GoblinDirector.InPeace)
             {
                 var structure = NearestStructure(g.GroundPoint, g.Perception);
                 if (structure != null) GoblinDirector.StartRaid(g.Group, structure.GroundPoint);
@@ -377,7 +377,7 @@ namespace KingOfNothing.Goblins
             g.Face(aim);
             if (Time.time < nextAttack) return;
             nextAttack = Time.time + g.Interval;
-            Strike(target, g.Type == GoblinType.Dynamite ? Dice.Roll(1, 4, 1) : g.BaseDamage);
+            Strike(target, g.Type == GoblinType.Dynamite ? Mathf.Max(1, Mathf.RoundToInt(Dice.Roll(1, 4, 1) * S.strength)) : g.BaseDamage);
         }
 
         float DistanceTo(Rect box)
@@ -409,7 +409,7 @@ namespace KingOfNothing.Goblins
             if (g.Type == GoblinType.Torch && g.TorchLit)
             {
                 if (t is Villager v && !CombatRules.Save(v.SaveBonus(SaveKind.Con), S.torchBurnDC)) hit.Burn = true;
-                if (t is WorldObject wo && Random.value < (KingOfNothing.World.Weather.WeatherSystem.Falling ? S.torchIgnite * 0.5f : S.torchIgnite)) FireSystem.Ignite(wo, false);
+                if (t is WorldObject wo && Random.value < S.torchIgnite) FireSystem.Ignite(wo, false);
             }
             int dealt = t.ReceiveHit(hit);
             GiftEffects.AfterHit(g, t, dealt);
@@ -451,7 +451,6 @@ namespace KingOfNothing.Goblins
             SpeechBubble.ShowText(g.transform, g.Hitbox.height + 0.2f, "BUM!!", BubbleStyle.Goblin);
             nextAttack = Time.time + S.tntStunSeconds + 0.5f;
             g.Status?.Stun(S.tntStunSeconds);
-            TintController.Set(g, TintKey.HitFlash, new Color(0.25f, 0.22f, 0.2f), 200, 0.5f, S.tntStunSeconds);
             g.TakeAreaDamage(baseDamage, g);
         }
     }

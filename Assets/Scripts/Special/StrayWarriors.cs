@@ -220,7 +220,6 @@ namespace KingOfNothing.Special
                 v.Memory.carriedGold = share + (i == 0 ? rest : 0);
                 v.Memory.strayCamp = camp.index;
                 v.Memory.contractUntilDay = GameCalendar.Day + Mathf.Clamp(days, 1, 7);
-                v.RefreshStateTints();
                 i++;
             }
             camp.hired = true;
@@ -324,7 +323,6 @@ namespace KingOfNothing.Special
             var fire = new GameObject("Fire");
             fire.transform.SetParent(transform, false);
             Effects.Loop(fire.transform, FxKind.FireSmall, Vector2.zero, 0.8f);
-            LightSource.Add(fire, 3f, 0.8f, true);
             for (int i = 0; i < camp.members.Count; i++)
             {
                 var m = camp.members[i];

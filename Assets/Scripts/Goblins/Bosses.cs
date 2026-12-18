@@ -435,7 +435,7 @@ namespace KingOfNothing.Goblins
             // six children together march on the kingdom
             var children = new List<Goblin>();
             foreach (var x in GoblinDirector.Members(LakeGroup())) if (x.MotherChild) children.Add(x);
-            if (children.Count < S.childrenMarchAt) return;
+            if (children.Count < S.childrenMarchAt || GoblinDirector.InPeace) return;
             var raid = GoblinDirector.NewGroup(GroupKind.MotherRaid, Lake);
             foreach (var x in children)
             {
@@ -456,7 +456,7 @@ namespace KingOfNothing.Goblins
             if (g == null || g.IsDead) return;
             bool fighting = Time.time - lastFight < 15f;
             // Overflowing Shadow (30): a raid every 5 days without waiting
-            if (st.satiation >= S.motherShadowAt && GameCalendar.Day - st.lastShadowDay >= S.motherShadowDays)
+            if (st.satiation >= S.motherShadowAt && GameCalendar.Day - st.lastShadowDay >= S.motherShadowDays && !GoblinDirector.InPeace)
             {
                 st.lastShadowDay = GameCalendar.Day;
                 GoblinDirector.SpawnRaid(Lake, S.motherShadowGroup, S.motherChildMix, GroupKind.MotherRaid, true);

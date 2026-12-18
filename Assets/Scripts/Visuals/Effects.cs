@@ -83,8 +83,8 @@ namespace KingOfNothing.Visuals
     }
 
     /// <summary>
-    /// One-shot effects from the existing sheets (dust, explosion, fire, water splash, heal) and code puffs (breath
-    /// vapour, smouldering smoke, rot smoke). Pooled; drawn above the object they belong to.
+    /// One-shot effects from the existing sheets (dust, explosion, fire, water splash, heal) and code puffs (smouldering
+    /// smoke, rot smoke). Pooled; drawn above the object they belong to.
     /// </summary>
     public class Effects : MonoBehaviour
     {
@@ -178,7 +178,7 @@ namespace KingOfNothing.Visuals
             }
         }
 
-        /// <summary>A soft round puff that drifts and fades (breath vapour, smoke, rot, dust motes).</summary>
+        /// <summary>A soft round puff that drifts and fades (smoke, rot, dust motes).</summary>
         public static void Puff(Vector2 position, Color color, float startScale, float endScale, float seconds, Vector2 velocity)
         {
             var fx = Instance;
@@ -191,11 +191,6 @@ namespace KingOfNothing.Visuals
             fx.active.Add(new Shot { Renderer = r, Puff = true, Life = Mathf.Max(0.05f, seconds), Velocity = velocity, Color = color,
                 StartScale = startScale, EndScale = endScale });
         }
-
-        /// <summary>Small white breath vapour in front of a face (cold weather).</summary>
-        public static void Breath(Vector2 headPoint, bool facingLeft) =>
-            Puff(headPoint + new Vector2(facingLeft ? -0.12f : 0.12f, 0f), new Color(1f, 1f, 1f, 0.55f), 0.1f, 0.3f, 0.9f,
-                new Vector2(facingLeft ? -0.15f : 0.15f, 0.12f));
 
         /// <summary>Thin light grey smoke of a smouldering object.</summary>
         public static void SmolderSmoke(Vector2 point) =>

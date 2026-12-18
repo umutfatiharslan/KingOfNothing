@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using KingOfNothing.Characters;
 using KingOfNothing.Core;
 using KingOfNothing.Visuals;
-using KingOfNothing.World.Climate;
 using KingOfNothing.World.Buildings;
 using KingOfNothing.World.Objects;
 using UnityEngine;
@@ -11,9 +10,8 @@ using UnityEngine;
 namespace KingOfNothing.World.Nature
 {
     /// <summary>
-    /// A Night Lantern flower (Gece Kandili; Hayvanlar ve Bitkiler). It blooms in every season and glows at night
-    /// (brightest at midnight): 4 cells of light where the night work penalty does not apply, the Night Weight is
-    /// halved, the cold gain is halved and sleepers heal +2 HP per hour. The flower stays forever (it cannot be cut or
+    /// A Night Lantern flower (Gece Kandili; Hayvanlar ve Bitkiler). In the night hours (by the clock) villagers who
+    /// sleep within 4 cells of it heal +2 HP per hour. The flower stays forever (it cannot be cut or
     /// moved); only its essence is picked ("Çiçek Topla"), never between 06:00 and 12:00, and only by a villager with
     /// Soil Feeder (Farming 10): anyone else shatters it and gains nothing. The essence grows back in 2d6+3 days,
     /// wilts in 12 hours and cannot be stored. Drinking it gives one of five gifts for 3 days.
@@ -30,22 +28,15 @@ namespace KingOfNothing.World.Nature
         public static readonly List<LanternFlower> All = new List<LanternFlower>();
 
         State st = new State();
-        LightSource glow;
-        HeatSource coldShield;
-        PlaceholderVisual look;
 
         public bool EssenceReady => !st.picked || GameCalendar.Day >= st.readyDay;
+        /// <summary>Cells around the flower that count as near it (sleeping next to it at night heals).</summary>
         public static float LightRadius = 4f;
 
         public override void Initialize(SpawnableDefinition source, Vector2Int originCell, Vector2 cellOffset, MapData map)
         {
             base.Initialize(source, originCell, cellOffset, map);
             if (!All.Contains(this)) All.Add(this);
-            glow = LightSource.Add(gameObject, LightRadius, 0.85f, true);
-            coldShield = HeatSource.Add(gameObject, LightRadius);
-            coldShield.onlyColdMultiplier = true;
-            coldShield.coldMultiplier = WorldRules.Current.lanternColdMultiplier;
-            look = GetComponent<PlaceholderVisual>();
         }
 
         protected override void OnDestroy()
@@ -56,20 +47,11 @@ namespace KingOfNothing.World.Nature
 
         void Update()
         {
-            bool night = GameCalendar.IsNight;
-            if (coldShield != null) coldShield.lit = night;
             if (st.picked && GameCalendar.Day >= st.readyDay)
             {
                 st.picked = false;
                 RaiseKeptStateChanged();
             }
-            // Brightness peaks at midnight; dim by day
-            float depth = night ? Mathf.Lerp(0.55f, 1f, GameCalendar.NightDepth) : 0.45f;
-            if (!EssenceReady) depth *= 0.6f;
-            var c = new Color(depth, depth, depth, 1f);
-            if (look != null) look.SetTint(c);
-            else foreach (var r in Renderers) if (r != null) r.color = new Color(c.r, c.g, c.b, r.color.a);
-            if (glow != null) glow.intensity = EssenceReady ? 0.9f : 0.5f;
         }
 
         public static bool CanPickNow
@@ -121,7 +103,7 @@ namespace KingOfNothing.World.Nature
     /// <summary>Night Lantern helpers for the villagers (sleeping under its light, drinking the essence).</summary>
     public static class NightLantern
     {
-        /// <summary>Under the light of a glowing Night Lantern right now.</summary>
+        /// <summary>Next to a Night Lantern in the night hours (by the clock; there is no darkness).</summary>
         public static bool IsNear(Vector2 p)
         {
             if (!GameCalendar.IsNight) return false;
@@ -151,7 +133,6 @@ namespace KingOfNothing.World.Nature
             memory.essenceKind = Mathf.Clamp(item.kind, 0, 4);
             memory.essenceUntil = now + c.nectarDays * 24f;
             v.AddJournal(JournalLines.Lantern);
-            v.RefreshStateTints();
             return true;
         }
     }

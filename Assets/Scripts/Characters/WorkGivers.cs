@@ -148,29 +148,6 @@ namespace KingOfNothing.Characters
             return new FishJob();
         }
 
-        /// <summary>A hearth, campfire or torch pole that wants wood (and wood in the stores).</summary>
-        static UnitJob Refuel(Villager v)
-        {
-            if (C.wood == null || Building.TreasuryCount(C.wood) <= 0) return null;
-            Building best = null;
-            float bestDistance = float.MaxValue;
-            foreach (var b in Building.All)
-            {
-                if (b == null || !b.IsUsable || JobTargets.Taken(b, v.Movement) || JobTargets.RecentlyFailed(b)) continue;
-                var hearth = BuildingFeatures.Of<Hearth>(b);
-                var fire = BuildingFeatures.Of<FuelFire>(b);
-                bool wants = (hearth != null && hearth.WantsWood) || (fire != null && fire.WantsWood);
-                if (!wants) continue;
-                float d = Distance(v, b.GroundPoint);
-                if (d < bestDistance)
-                {
-                    bestDistance = d;
-                    best = b;
-                }
-            }
-            return best != null ? new RefuelJob(best) : null;
-        }
-
         static float Distance(Villager v, Vector2 p) => Vector2.Distance(v.transform.position, p);
 
         static UnitJob Build(Villager v)
@@ -298,10 +275,6 @@ namespace KingOfNothing.Characters
                 }
             }
             if (site != null) return new SupplyJob(site);
-
-            // 1b. Wood for the hearths and fires
-            var refuel = Refuel(v);
-            if (refuel != null) return refuel;
 
             // 2. Training storages that asked for materials
             foreach (var b in Building.All)

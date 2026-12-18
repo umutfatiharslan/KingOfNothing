@@ -235,7 +235,7 @@ namespace KingOfNothing.Animals
             float s = C.sheepScale * Scale;
             body.transform.localScale = new Vector3(s, s, 1f);
             body.transform.localPosition = new Vector3(0f, 0.4f * s, 0f);
-            TintController.Of(this).BaseColor = Tint(color);
+            body.color = Tint(color);
             var bl = GetComponent<BodyLanguage>();
             if (bl != null) bl.Rebind();
         }
@@ -249,7 +249,7 @@ namespace KingOfNothing.Animals
             health = newMaxHealth;
             ArmorClassOverride = armorClass;
             ApplyLook();
-            TintController.Of(this).BaseColor = tint;
+            body.color = tint;
             SavedWithHerds = false;
         }
 

@@ -6,9 +6,6 @@ namespace KingOfNothing.Visuals
     public enum BodyCue
     {
         None,
-        Shiver,
-        WipeForehead,
-        RubHands,
         LookAround,
         HeadShake,
         Stagger,
@@ -128,9 +125,6 @@ namespace KingOfNothing.Visuals
         {
             switch (c)
             {
-                case BodyCue.Shiver: return 1.6f;
-                case BodyCue.WipeForehead: return 1.2f;
-                case BodyCue.RubHands: return 1.4f;
                 case BodyCue.LookAround: return 1.6f;
                 case BodyCue.HeadShake: return 0.8f;
                 case BodyCue.Stagger: return 1.5f;
@@ -173,9 +167,6 @@ namespace KingOfNothing.Visuals
                 float ease = Mathf.Sin(Mathf.Clamp01(p) * Mathf.PI);
                 switch (cue)
                 {
-                    case BodyCue.Shiver: rot += Mathf.Sin(t * 70f) * 3f; sx *= 0.97f; break;
-                    case BodyCue.WipeForehead: rot += Mathf.Sin(p * Mathf.PI * 4f) * 6f * ease; break;
-                    case BodyCue.RubHands: sy *= 1f - Mathf.Abs(Mathf.Sin(t * 22f)) * 0.03f; sx *= 0.97f; break;
                     case BodyCue.LookAround:
                         if (bodyRenderer != null) bodyRenderer.flipX = p < 0.33f || p > 0.66f ? !lookFlipStart : lookFlipStart;
                         break;

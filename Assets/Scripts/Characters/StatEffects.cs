@@ -59,9 +59,6 @@ namespace KingOfNothing.Characters
         /// <summary>Critical chance of a build hit (crit counts double): Master Hand 20%, Foreman 35%.</summary>
         public static float BuildCritChance(Villager v) => Has(v, StatType.Building, 15) ? S.foremanCrit : Has(v, StatType.Building, 10) ? S.masterHandCrit : 0f;
 
-        /// <summary>Building wear multiplier of a builder level: 1 - 0.02 x level.</summary>
-        public static float DecayMultiplier(int builderLevel) => Mathf.Clamp01(1f - S.wearReductionPerLevel * builderLevel);
-
         /// <summary>Real seconds for one gold ore in a mine: 30 / H(s) game minutes.</summary>
         public static float GoldOreSeconds(Villager v)
         {
@@ -134,25 +131,11 @@ namespace KingOfNothing.Characters
 
         public static float ArcheryRange(Villager v) => v == null ? 10f : S.archeryRangeBase + S.archeryRangePerLevel * Level(v, StatType.Archery);
 
-        /// <summary>Seconds between two arrows: 1.2 / H(s), faster with attack speed bonuses.</summary>
-        public static float ArrowInterval(Villager v) => S.arrowSecondsBase / Mathf.Max(0.1f, H(Mathf.Max(1, Level(v, StatType.Archery))) * AttackSpeed(v));
+        /// <summary>Seconds between two arrows: always the same rhythm.</summary>
+        public static float ArrowInterval(Villager v) => S.arrowSecondsBase;
 
-        /// <summary>Seconds between two melee blows: 0.8 / H(s).</summary>
-        public static float MeleeInterval(Villager v, StatType weaponStat) =>
-            S.swordSecondsBase / Mathf.Max(0.1f, H(Mathf.Max(1, Level(v, weaponStat))) * AttackSpeed(v));
-
-        /// <summary>Attack speed multiplier: Last Word (+25% below 25% HP), Hungry Wolf, War March, slows.</summary>
-        public static float AttackSpeed(Villager v)
-        {
-            if (v == null) return 1f;
-            float m = 1f;
-            if (Has(v, StatType.Sword, 20) && v.Needs.Health.Normalized < S.lastWordThreshold) m *= 1f + S.lastWordSpeed;
-            if (Has(v, StatType.Hunger, 15) && v.Needs.Satiety.Normalized < S.hungryWolfThreshold) m *= 1f + S.hungryWolfBonus;
-            foreach (var f in CombatRules.AttackSpeedBonuses) m *= f(v);
-            var status = v.Status;
-            if (status != null) m *= status.SlowMultiplier;
-            return m;
-        }
+        /// <summary>Seconds between two melee blows: always the same rhythm (stats change the damage, not the speed).</summary>
+        public static float MeleeInterval(Villager v, StatType weaponStat) => S.swordSecondsBase;
 
         public static float SpearReach(Villager v) => S.spearReachBase + S.spearReachPerLevel * (v != null ? Level(v, StatType.Spear) : 0);
 

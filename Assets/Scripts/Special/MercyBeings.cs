@@ -337,14 +337,14 @@ namespace KingOfNothing.Special
 
         public override MercyKind Kind => MercyKind.Blindness;
         public override string BeingName => "Körlük";
-        static bool Bright => LightingOverlay.Brightness >= 0.999f;
+        static bool Bright => ScreenBrightness.Brightness >= 0.999f;
         public override bool Immune => !Bright;
 
         protected override void Setup() => BuildMercy(PH.Blindness, S.blindnessHealth, S.blindnessArmor);
 
         protected override void StartFight()
         {
-            savedBrightness = LightingOverlay.Brightness;
+            savedBrightness = ScreenBrightness.Brightness;
             panicking = false;
             nextBlow = Clock + S.blindnessInterval;
         }
@@ -352,7 +352,7 @@ namespace KingOfNothing.Special
         protected override void EndFight()
         {
             // The settings come back when the fight ends
-            LightingOverlay.Brightness = savedBrightness;
+            ScreenBrightness.Brightness = savedBrightness;
             panicking = false;
         }
 
@@ -366,7 +366,7 @@ namespace KingOfNothing.Special
             }
             if (panicking && Clock >= nextPanic)
             {
-                LightingOverlay.Brightness = Mathf.Max(0f, LightingOverlay.Brightness - s.blindnessPanicStep);
+                ScreenBrightness.Brightness = Mathf.Max(0f, ScreenBrightness.Brightness - s.blindnessPanicStep);
                 nextPanic = Clock + PanicInterval;
             }
             // Blinding dark
@@ -377,7 +377,7 @@ namespace KingOfNothing.Special
                 if (!Bright)
                     foreach (var v in near) v.Status?.Blind(Scaled(0.75f));
             }
-            if (LightingOverlay.Brightness <= s.blindnessDrainBelow)
+            if (ScreenBrightness.Brightness <= s.blindnessDrainBelow)
             {
                 drainCarry += s.blindnessDrain * dt;
                 if (drainCarry >= 1f)
@@ -427,7 +427,7 @@ namespace KingOfNothing.Special
         protected override void OnDied(Component killer)
         {
             base.OnDied(killer);
-            LightingOverlay.Brightness = savedBrightness;
+            ScreenBrightness.Brightness = savedBrightness;
         }
     }
 

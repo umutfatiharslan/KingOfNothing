@@ -63,9 +63,6 @@ namespace KingOfNothing.Lore
                 case 17: Reveal(FeatureKeys.PurplePlain, "Mor Taçlı Ova"); break;
                 case 18: Reveal(FeatureKeys.SealedJars, "Mühürlü Küpler Vadisi"); break;
                 case 19: Reveal(FeatureKeys.HillOfTheLiving, "Yaşayanların Tepesi"); break;
-                case 21:
-                    if (reader != null) reader.Memory.yetiRead = true;
-                    break;
                 case 23:
                     if (reader != null) reader.Memory.fluteImmune = true;
                     GoblinKnowledge.Learn(Gift.FlutesLullaby);

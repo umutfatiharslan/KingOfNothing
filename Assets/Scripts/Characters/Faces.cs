@@ -23,8 +23,6 @@ namespace KingOfNothing.Characters
         Money,
         Love,
         Music,
-        Cold,
-        Hot,
     }
 
     /// <summary>The faces of one feeling (one is picked at random).</summary>
@@ -50,10 +48,8 @@ namespace KingOfNothing.Characters
     ///   Sad        (._.)   mood low, every half hour or so (8%)
     ///   Grief      (T_T)   someone close died nearby (50%)
     ///   Pain       (>_<)   health under a quarter (8%)
-    ///   Cold       (>_<)   starts shivering or freezing (30%)
-    ///   Hot        (-_-;)  starts sweltering (30%)
     ///   Hungry     (-_-)   empty belly, or asking for food (8-30%)
-    ///   Tired      (=_=)   working while worn out (5%)
+    ///   Tired      (=_=)   working after too little sleep (5%)
     ///   Sleepy     Zzz     asleep in the open (10%)
     ///   Determined (ง'̀-'́)ง  training, called to arms, a knight's duel nearby (40-50%)
     ///   Happy      (^_^)   work done, a harvest, a good place, mood high (30-60%)
@@ -81,8 +77,6 @@ namespace KingOfNothing.Characters
             new FaceSet { feel = Feel.Money, faces = new[] { "($_$)" } },
             new FaceSet { feel = Feel.Love, faces = new[] { "(^.^)", "(*^_^*)" } },
             new FaceSet { feel = Feel.Music, faces = new[] { "♪(^_^)", "(^o^)♪" } },
-            new FaceSet { feel = Feel.Cold, faces = new[] { "(>_<)", "(>﹏<)" } },
-            new FaceSet { feel = Feel.Hot, faces = new[] { "(-_-;)", "(=_=;)" } },
         };
 
         /// <summary>One face of the feeling (settings first, then the defaults).</summary>
@@ -119,9 +113,6 @@ namespace KingOfNothing.Characters
                 case PH.SymBrokenHeart: return Feel.Grief;
                 case PH.SymSwords: return Feel.Determined;
                 case PH.SymZzz: return Feel.Sleepy;
-                case PH.SymSnow: return Feel.Cold;
-                case PH.SymSun: return Feel.Hot;
-                case PH.SymRain: return Feel.Sad;
                 case PH.SymBulb:
                 case PH.SymBook:
                 case PH.SymPen: return Feel.Idea;

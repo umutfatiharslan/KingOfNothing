@@ -259,7 +259,7 @@ namespace KingOfNothing.Units
     }
 
     /// <summary>
-    /// Water from the well (Kuyu): waters a field or a withered bush, or is poured on a fire (smouldering: one
+    /// Water from the well (Kuyu): waters a field, or is poured on a fire (smouldering: one
     /// bucket; burning: several, going back to the well between them). The bucket is in the villager's hand.
     /// </summary>
     public sealed class WaterJob : TwoLegJob
@@ -295,7 +295,6 @@ namespace KingOfNothing.Units
                 var plot = BuildingFeatures.Of<FieldPlot>(b);
                 if (plot != null) plot.Water(v);
             }
-            else if (target is Gatherable g) g.Water();
             Effects.Play(FxKind.WaterSplash, target.GroundPoint + new Vector2(0f, 0.2f), 0.6f);
             return JobState.Done;
         }
@@ -354,72 +353,6 @@ namespace KingOfNothing.Units
         }
     }
 
-    /// <summary>Carries wood from the stores to a house hearth, a campfire or a torch pole.</summary>
-    public sealed class RefuelJob : TwoLegJob
-    {
-        readonly Building target;
-        int carried;
-
-        public RefuelJob(Building target) => this.target = target;
-
-        public override string Label => "Yakacak taşıyor";
-        protected override Rect TargetBox => target != null ? (target.Type == BuildingType.House ? DoorBox : target.WorkBox) : default;
-        Rect DoorBox
-        {
-            get
-            {
-                var d = target.DoorPoint;
-                return new Rect(d.x - 0.4f, d.y - 0.4f, 0.8f, 0.8f);
-            }
-        }
-        protected override WorldObject TargetWorld => target;
-        protected override bool StillValid => target != null && target.IsUsable && Space > 0;
-        static SpawnableDefinition Wood => CharacterSettings.Current.wood;
-        protected override Building Source(Unit unit) => Wood != null ? NearestStoreWith(unit, Wood) : null;
-        protected override bool HasThing(Unit unit) => carried > 0;
-
-        int Space
-        {
-            get
-            {
-                var hearth = BuildingFeatures.Of<Hearth>(target);
-                if (hearth != null) return hearth.SpaceForWood;
-                var fire = BuildingFeatures.Of<FuelFire>(target);
-                return fire != null ? fire.SpaceForWood : 0;
-            }
-        }
-
-        protected override bool TakeAtSource(Unit unit, Building store)
-        {
-            int want = Mathf.Min(Space, StatEffects.CarryCapacity(unit.Villager, Wood));
-            carried = store.Withdraw(Wood, Mathf.Max(1, want));
-            if (carried <= 0) return false;
-            unit.SetCarrying(ResourceType.Wood);
-            return true;
-        }
-
-        protected override JobState UseAtTarget(Unit unit)
-        {
-            var v = unit.Villager;
-            int used = 0;
-            var hearth = BuildingFeatures.Of<Hearth>(target);
-            if (hearth != null) used = hearth.AddWood(carried, v != null && v.Stats.Has(StatType.Baking, 5));
-            var fire = BuildingFeatures.Of<FuelFire>(target);
-            if (fire != null) used = fire.AddWood(carried);
-            if (v != null && used > 0) v.GainXp(StatType.Efficiency, StatSettings.Current.carryXpPerItem * used);
-            carried -= used;
-            Abandon(unit);
-            return used > 0 ? JobState.Done : JobState.Failed;
-        }
-
-        protected override void Abandon(Unit unit)
-        {
-            unit.SetCarrying(ResourceType.None);
-            if (carried > 0 && Wood != null) Building.Deposit(Wood, carried);
-            carried = 0;
-        }
-    }
-
     /// <summary>Picks a Night Lantern essence (player order "Çiçek Topla").</summary>
     public sealed class PickEssenceJob : UnitJob
     {
@@ -445,7 +378,7 @@ namespace KingOfNothing.Units
             if (!approach.Tick(unit, flower.Hitbox, 0.8f, out bool failed, flower)) return failed ? JobState.Failed : JobState.Running;
             if (!LanternFlower.CanPickNow)
             {
-                unit.Villager?.Say(PH.SymSun, 0.6f);
+                unit.Villager?.Say(Feel.Confused, 0.6f);
                 return JobState.Failed;
             }
             BodyLanguage.Play(unit, BodyCue.Crouch, 1.2f);
@@ -698,109 +631,6 @@ namespace KingOfNothing.Units
 
 namespace KingOfNothing.Units
 {
-    /// <summary>
-    /// Fire Carrier (Ateş Taşıyıcı; Zaman: heat sources): the villager lights a torch with one wood from the stores
-    /// and stands next to a working villager, warming everybody within 2 cells. He does not work himself. A torch
-    /// lasts 6 game hours; then he fetches another wood.
-    /// </summary>
-    public sealed class FireCarrierJob : UnitJob
-    {
-        readonly Villager warmed;
-        readonly Approach approach = new Approach();
-        float torchUntil = -1f;
-        KingOfNothing.World.Climate.HeatSource heat;
-        LightSource glow;
-        Building store;
-        Unit carrier;
-
-        public FireCarrierJob(Villager warmed) => this.warmed = warmed;
-
-        public override string Label => warmed != null ? $"{warmed.DisplayName} için ateş taşıyor" : "Ateş taşıyor";
-        public override object TargetObject => carrier;
-        static SpawnableDefinition Wood => CharacterSettings.Current.wood;
-
-        public override void Begin(Unit unit)
-        {
-            carrier = unit;
-            approach.Reset();
-            unit.ClearWorkAnimation();
-        }
-
-        public override JobState Tick(Unit unit, float deltaTime)
-        {
-            if (warmed == null || warmed.IsDead || warmed == unit.Villager) return End(unit, JobState.Done);
-            var r = WorldRules.Current;
-            if (GameClock.Now >= torchUntil)
-            {
-                Light(unit, false);
-                // a new torch: one wood from the nearest store
-                if (store == null || !store.IsUsable || store.Inventory.Count(Wood) <= 0)
-                {
-                    store = null;
-                    float best = float.MaxValue;
-                    foreach (var b in Building.All)
-                    {
-                        if (b == null || !b.IsPublicStore || Wood == null || b.Inventory.Count(Wood) <= 0) continue;
-                        float d = Vector2.Distance(unit.transform.position, b.DoorPoint);
-                        if (d < best)
-                        {
-                            best = d;
-                            store = b;
-                        }
-                    }
-                    if (store == null) return End(unit, JobState.Failed);
-                    approach.Reset();
-                }
-                var door = store.DoorPoint;
-                if (!approach.Tick(unit, new Rect(door.x - 0.4f, door.y - 0.4f, 0.8f, 0.8f), 0.6f, out bool failedStore, store))
-                    return failedStore ? End(unit, JobState.Failed) : JobState.Running;
-                if (store.Withdraw(Wood, r.fireCarrierWood) < r.fireCarrierWood) return End(unit, JobState.Failed);
-                torchUntil = GameClock.Now + r.fireCarrierHours;
-                approach.Reset();
-            }
-            Light(unit, true);
-            var target = (Vector2)warmed.transform.position;
-            if (Vector2.Distance(unit.transform.position, target) > 1.4f)
-            {
-                if (!unit.IsMoving || Vector2.Distance(unit.Destination, target) > 1f) unit.MoveTo(target + new Vector2(0.8f, 0f));
-            }
-            else if (unit.IsMoving) unit.Stop();
-            return JobState.Running;
-        }
-
-        void Light(Unit unit, bool on)
-        {
-            if (on)
-            {
-                if (heat == null) heat = KingOfNothing.World.Climate.HeatSource.Add(unit.gameObject, WorldRules.Current.fireCarrierRadius);
-                if (glow == null) glow = LightSource.Add(unit.gameObject, WorldRules.Current.fireCarrierRadius + 1f, 0.8f);
-                heat.lit = glow.lit = true;
-                if (!HandItem.IsShowing(unit, PH.Torch)) HandItem.Show(unit, PH.Torch, new Vector2(0.25f, 0.45f));
-            }
-            else
-            {
-                if (heat != null) heat.lit = false;
-                if (glow != null) glow.lit = false;
-                HandItem.Hide(unit, PH.Torch);
-            }
-        }
-
-        JobState End(Unit unit, JobState state)
-        {
-            Light(unit, false);
-            if (heat != null) Object.Destroy(heat);
-            if (glow != null) Object.Destroy(glow);
-            heat = null;
-            glow = null;
-            return state;
-        }
-
-        public override void Cancel(Unit unit)
-        {
-            Approach.Release(unit);
-            End(unit, JobState.Done);
-        }
-    }
 }
 
 namespace KingOfNothing.Units

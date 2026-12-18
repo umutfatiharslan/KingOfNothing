@@ -4,16 +4,14 @@ using KingOfNothing.Core;
 using KingOfNothing.Visuals;
 using KingOfNothing.World.Buildings;
 using KingOfNothing.World.Objects;
-using KingOfNothing.World.Weather;
 using UnityEngine;
 
 namespace KingOfNothing.World.Nature
 {
     /// <summary>
     /// Bushes, wild vegetables (pumpkin, red mushroom) and fruit bushes (Hayvanlar ve Bitkiler, Zaman: gatherables).
-    /// A fruit bush or a wild vegetable is not used up: after picking it grows back (3 days x the season: Spring
-    /// x1.33, Winter x0); a plain bush that is cut is gone. In a Summer drought of 5+ an unwatered bush withers (pale
-    /// yellow, no fruit, catches fire first). Rain makes it green again.
+    /// A fruit bush or a wild vegetable is not used up: after picking it grows back in 3 days (all year); a plain
+    /// bush that is cut is gone.
     /// </summary>
     public class Gatherable : ResourceNode
     {
@@ -22,8 +20,6 @@ namespace KingOfNothing.World.Nature
         {
             public bool picked;
             public float regrowHours;
-            public bool withered;
-            public int wateredDay = -10;
         }
 
         State st = new State();
@@ -31,7 +27,6 @@ namespace KingOfNothing.World.Nature
         float lastSaved;
         bool lookDirty = true;
 
-        static readonly Color WitheredTint = new Color(0.79f, 0.71f, 0.42f);
         static WorldRules R => WorldRules.Current;
 
         public bool IsFruitBush
@@ -49,24 +44,7 @@ namespace KingOfNothing.World.Nature
         /// <summary>Grows back after picking (fruit bushes and wild vegetables).</summary>
         public bool Regrows => IsFruitBush || (Definition != null && (Definition.Kind == WorldObjectKind.Mushroom || Definition.Kind == WorldObjectKind.Pumpkin));
         public bool Picked => st.picked;
-        public bool IsWitheredNow => st.withered;
-        public override bool CanBeHit => base.CanBeHit && !st.picked && !st.withered;
-
-        public static bool IsWithered(WorldObject o) => o is Gatherable g && g.st.withered;
-
-        public override void Initialize(SpawnableDefinition source, Vector2Int originCell, Vector2 cellOffset, MapData map)
-        {
-            base.Initialize(source, originCell, cellOffset, map);
-            GameCalendar.DayStarted += OnDayStarted;
-            WeatherSystem.FallingChanged += OnFallingChanged;
-        }
-
-        protected override void OnDestroy()
-        {
-            GameCalendar.DayStarted -= OnDayStarted;
-            WeatherSystem.FallingChanged -= OnFallingChanged;
-            base.OnDestroy();
-        }
+        public override bool CanBeHit => base.CanBeHit && !st.picked;
 
         protected override void OnDepleted(GameObject instigator)
         {
@@ -81,19 +59,11 @@ namespace KingOfNothing.World.Nature
             RaiseKeptStateChanged();
         }
 
-        public void Water()
-        {
-            st.wateredDay = GameCalendar.Day;
-            st.withered = false;
-            lookDirty = true;
-            RaiseKeptStateChanged();
-        }
-
         void Update()
         {
-            if (st.picked && !st.withered)
+            if (st.picked)
             {
-                st.regrowHours -= GameClock.HoursFromSeconds(Time.deltaTime) * R.Regrowth(GameCalendar.Season);
+                st.regrowHours -= GameClock.HoursFromSeconds(Time.deltaTime);
                 if (st.regrowHours <= 0f)
                 {
                     st.picked = false;
@@ -110,30 +80,10 @@ namespace KingOfNothing.World.Nature
             if (lookDirty) RefreshLook();
         }
 
-        void OnDayStarted(int day)
-        {
-            if (GameCalendar.Season != Season.Summer || WeatherSystem.CurrentDrought < R.witherDrought) return;
-            var kind = Definition != null ? Definition.Kind : WorldObjectKind.Decoration;
-            if (kind != WorldObjectKind.Bush) return;
-            if (st.withered || st.wateredDay >= day - Mathf.CeilToInt(R.wateredDays)) return;
-            st.withered = true;
-            lookDirty = true;
-            RaiseKeptStateChanged();
-        }
-
-        void OnFallingChanged(bool falling)
-        {
-            if (!falling || !st.withered || !(WeatherSystem.RainingNow)) return;
-            st.withered = false;
-            lookDirty = true;
-            RaiseKeptStateChanged();
-        }
-
         void RefreshLook()
         {
             lookDirty = false;
             var tint = Definition != null ? Definition.Tint : Color.white;
-            if (st.withered) tint *= WitheredTint;
             float alpha = st.picked && !IsFruitBush ? 0.35f : 1f;
             foreach (var r in Renderers)
             {
@@ -141,7 +91,7 @@ namespace KingOfNothing.World.Nature
                 r.color = new Color(tint.r, tint.g, tint.b, alpha);
             }
             if (!IsFruitBush) return;
-            bool ripe = !st.picked && !st.withered;
+            bool ripe = !st.picked;
             if (ripe && fruit == null)
             {
                 var go = new GameObject("Fruit");
@@ -155,7 +105,7 @@ namespace KingOfNothing.World.Nature
             if (fruit != null) fruit.SetVisible(ripe);
         }
 
-        public override string SaveKeptState() => !st.picked && !st.withered ? null : JsonUtility.ToJson(st);
+        public override string SaveKeptState() => !st.picked ? null : JsonUtility.ToJson(st);
 
         public override void LoadKeptState(string json)
         {

@@ -4,9 +4,7 @@ using KingOfNothing.Characters;
 using KingOfNothing.Core;
 using KingOfNothing.Visuals;
 using KingOfNothing.World.Buildings;
-using KingOfNothing.World.Climate;
 using KingOfNothing.World.Objects;
-using KingOfNothing.World.Weather;
 using UnityEngine;
 
 namespace KingOfNothing.World.Fire
@@ -17,7 +15,7 @@ namespace KingOfNothing.World.Fire
         Burning,
     }
 
-    /// <summary>One object on fire: smoke first, then flames that hurt it, warm and light the area and spread.</summary>
+    /// <summary>One object on fire: smoke first, then flames that hurt it and spread.</summary>
     public class Burning : MonoBehaviour
     {
         public WorldObject Target { get; private set; }
@@ -27,8 +25,6 @@ namespace KingOfNothing.World.Fire
         float nextTick;
         float nextSmoke;
         SpriteRenderer flame;
-        HeatSource heat;
-        LightSource glow;
 
         public void Setup(WorldObject target, FireStage stage, int buckets, float smolderHours)
         {
@@ -45,10 +41,6 @@ namespace KingOfNothing.World.Fire
             var box = Target != null ? Target.VisualBounds : new Bounds(transform.position, Vector3.one);
             float size = Mathf.Clamp(Mathf.Max(box.size.x, box.size.y) * 0.45f, 0.4f, 1.6f);
             if (flame == null) flame = Effects.Loop(transform, size > 0.9f ? FxKind.FireBig : FxKind.Fire, new Vector2(0f, Mathf.Max(0.2f, box.extents.y * 0.6f)), size, null, 3);
-            heat = HeatSource.Add(gameObject, WorldRules.Current.burningHeatRadius);
-            glow = LightSource.Add(gameObject, WorldRules.Current.burningHeatRadius + 1f, 1f);
-            heat.lit = true;
-            glow.lit = true;
             nextTick = Time.time + TickSeconds;
         }
 
@@ -80,8 +72,6 @@ namespace KingOfNothing.World.Fire
         void OnDestroy()
         {
             if (flame != null) Destroy(flame.gameObject);
-            if (heat != null) Destroy(heat);
-            if (glow != null) Destroy(glow);
         }
     }
 
@@ -92,12 +82,10 @@ namespace KingOfNothing.World.Fire
     }
 
     /// <summary>
-    /// Summer fires and drought (Zaman). Every game hour from 11:00 to 17:00 in Summer, three random flammable
-    /// objects of the explored land within 30 cells of a villager roll d20 >= 23 - Drought (at least 17): the winner
-    /// smoulders for an hour (thin grey smoke); a villager pouring a bucket of water puts it out, otherwise it bursts
-    /// into flames. A burning object loses health every 10 game minutes and rolls d20 against every flammable
-    /// neighbour (Summer 8+, Autumn / Spring 11+, Winter 14+). Rain puts fires out. A wetted object does not catch
-    /// fire that day. Priority of the fire: dry bushes and withered fields, then trees, then wooden buildings.
+    /// Fires (Zaman): something set alight (torch goblins, dynamite, a burning neighbour) smoulders for an hour (thin
+    /// grey smoke); a villager pouring a bucket of water puts it out, otherwise it bursts into flames. A burning object
+    /// loses health every 10 game minutes and rolls d20 against every flammable neighbour (11+ to spread). A wetted
+    /// object does not catch fire that day. Fires never start by themselves (no season, no drought).
     /// </summary>
     public class FireSystem : MonoBehaviour
     {
@@ -140,9 +128,7 @@ namespace KingOfNothing.World.Fire
         void OnEnable()
         {
             instance = this;
-            GameCalendar.HourStarted += OnHour;
             GameCalendar.DayStarted += OnDay;
-            WeatherSystem.FallingChanged += OnFallingChanged;
             CharacterSave.Saving += OnSaving;
             CharacterSave.Loaded += OnLoaded;
             CharacterSave.NewGameStarted += Clear;
@@ -150,9 +136,7 @@ namespace KingOfNothing.World.Fire
 
         void OnDisable()
         {
-            GameCalendar.HourStarted -= OnHour;
             GameCalendar.DayStarted -= OnDay;
-            WeatherSystem.FallingChanged -= OnFallingChanged;
             CharacterSave.Saving -= OnSaving;
             CharacterSave.Loaded -= OnLoaded;
             CharacterSave.NewGameStarted -= Clear;
@@ -204,15 +188,6 @@ namespace KingOfNothing.World.Fire
             if (d == null) return false;
             if (d.Flammable) return true;
             return d.Kind == WorldObjectKind.Tree || d.Kind == WorldObjectKind.Bush;
-        }
-
-        static int Priority(WorldObject o)
-        {
-            if (o is Building b) return b.Type == BuildingType.Field ? 3 : 1;
-            var kind = o.Definition != null ? o.Definition.Kind : WorldObjectKind.Decoration;
-            if (kind == WorldObjectKind.Bush) return KingOfNothing.World.Nature.Gatherable.IsWithered(o) ? 4 : 3;
-            if (kind == WorldObjectKind.Tree) return 2;
-            return 1;
         }
 
         static int BucketsFor(WorldObject o)
@@ -321,16 +296,6 @@ namespace KingOfNothing.World.Fire
                 if (target != null) Extinguish(target, false);
                 return;
             }
-            // Rain puts the flames out bit by bit
-            if (WeatherSystem.Falling)
-            {
-                b.BucketsLeft--;
-                if (b.BucketsLeft <= 0)
-                {
-                    Extinguish(target, true);
-                    return;
-                }
-            }
             Damage(target);
             if (target == null || !fires.ContainsKey(target)) return;
             Spread(target);
@@ -378,7 +343,7 @@ namespace KingOfNothing.World.Fire
             var area = source.Area;
             Nearby.Clear();
             map.CollectObjects(new RectInt(area.xMin - 1, area.yMin - 1, area.width + 2, area.height + 2), Nearby);
-            int need = R.SpreadThreshold(GameCalendar.Season);
+            int need = R.spreadThreshold;
             foreach (var o in Nearby)
             {
                 if (o == null || o == source || IsOnFire(o) || !IsFlammable(o)) continue;
@@ -386,64 +351,10 @@ namespace KingOfNothing.World.Fire
             }
         }
 
-        // ------------------------------------------------------------------ the summer roll
-
-        void OnHour(int hour)
-        {
-            if (GameCalendar.Season != Season.Summer) return;
-            if (hour < R.ignitionStartHour || hour >= R.ignitionEndHour) return;
-            int drought = WeatherSystem.CurrentDrought;
-            int need = Mathf.Max(R.ignitionMinimum, R.ignitionThreshold - drought);
-            if (need > 20 || WeatherSystem.Falling) return;
-            var candidates = Candidates();
-            for (int i = 0; i < R.ignitionTries && candidates.Count > 0; i++)
-            {
-                var weights = new List<float>(candidates.Count);
-                foreach (var c in candidates) weights.Add(Priority(c));
-                var pick = candidates[Mathf.Clamp(Dice.Weighted(weights), 0, candidates.Count - 1)];
-                candidates.Remove(pick);
-                // A natural 20 is not an automatic success here: only the threshold counts
-                if (Dice.D20() >= need) Ignite(pick, true);
-            }
-        }
-
-        static List<WorldObject> Candidates()
-        {
-            var list = new List<WorldObject>();
-            var map = MapData.Instance;
-            if (map == null) return list;
-            var seen = new HashSet<WorldObject>();
-            int r = Mathf.CeilToInt(R.ignitionRadius);
-            foreach (var v in Villager.All)
-            {
-                if (v == null || v.IsDead) continue;
-                var c = MapData.WorldToCell(v.transform.position);
-                Nearby.Clear();
-                map.CollectObjects(new RectInt(c.x - r, c.y - r, r * 2, r * 2), Nearby);
-                foreach (var o in Nearby)
-                {
-                    if (o == null || seen.Contains(o) || IsOnFire(o) || !IsFlammable(o)) continue;
-                    if (!FogOfWar.IsExplored(o.GroundPoint)) continue;
-                    seen.Add(o);
-                    list.Add(o);
-                }
-            }
-            return list;
-        }
-
         void OnDay(int day)
         {
             wetToday.Clear();
             wetDay = day;
-        }
-
-        void OnFallingChanged(bool falling)
-        {
-            if (!falling) return;
-            // Rain or snow: smouldering objects go out at once
-            var smoldering = new List<WorldObject>();
-            foreach (var kv in fires) if (kv.Value != null && kv.Value.Stage == FireStage.Smoldering) smoldering.Add(kv.Key);
-            foreach (var o in smoldering) Extinguish(o, true);
         }
 
         // ------------------------------------------------------------------ save

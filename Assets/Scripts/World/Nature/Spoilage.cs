@@ -58,7 +58,7 @@ namespace KingOfNothing.World.Nature
 
     /// <summary>
     /// Food spoilage (Zaman): every day at 00:00 every food batch in the stores and every food pile on the ground
-    /// loses freshness (Autumn and Spring 1 day, Winter 0.5, Summer 1.25, White Winter 0.25). Rotten food fills half
+    /// loses freshness (one day a day, all year). Rotten food fills half
     /// and only an Iron Stomach eats it. Flowing Load (Efficiency 15) keeps what its villager carries fresh.
     /// </summary>
     public static class Spoilage
@@ -120,7 +120,7 @@ namespace KingOfNothing.World.Nature
 
         static void OnDay(int day)
         {
-            float days = WorldRules.Current.SpoilPerDay(GameCalendar.Season);
+            float days = WorldRules.Current.spoilPerDay;
             foreach (var b in Building.All)
                 if (b != null && b.IsUsable && b.Inventory != null) b.Inventory.Spoil(days);
             var map = MapData.Instance;

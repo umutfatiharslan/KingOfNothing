@@ -79,7 +79,6 @@ namespace KingOfNothing.Special
                 }
             };
             CombatRules.DamageBonuses.Add(WarMarchDamage);
-            CombatRules.AttackSpeedBonuses.Add(WarMarchSpeed);
         }
 
         /// <summary>The melody protects this point (the Forest Piper's flute and the Edict Whisper are silenced).</summary>
@@ -255,13 +254,11 @@ namespace KingOfNothing.Special
             e.MoodUp += 1f + 0.1f * Music;
             e.NaturalDrop *= v.Stats.Has(StatType.MusicMastery, 5) ? 0.6f : 0.7f;
             float area = v.Stats.Has(StatType.MusicMastery, 20) ? 0.2f : v.Stats.Has(StatType.MusicMastery, 15) ? 0.15f : v.Stats.Has(StatType.MusicMastery, 10) ? 0.1f : v.Stats.Has(StatType.MusicMastery, 5) ? 0.05f : 0f;
-            e.WalkSource += area;
             e.WorkSource += area;
         }
 
-        /// <summary>War March (Music 15): within 6 cells attack speed +15%, damage +10%.</summary>
-        static float WarMarchDamage(Villager x) => InWarMarch(x) ? 1.1f : 1f;
-        static float WarMarchSpeed(Villager x) => InWarMarch(x) ? 1.15f : 1f;
+        /// <summary>War March (Music 15): blows +25% within 6 cells (no faster blows: speed never changes).</summary>
+        static float WarMarchDamage(Villager x) => InWarMarch(x) ? 1.25f : 1f;
 
         static bool InWarMarch(Villager x)
         {

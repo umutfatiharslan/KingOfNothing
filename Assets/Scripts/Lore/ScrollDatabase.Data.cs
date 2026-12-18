@@ -230,7 +230,7 @@ Burada geçirdiğim süre boyunca sisin hiç dağılmadığını fark ettim. Giy
                 Number = 21, Title = @"Beyaz Kışın Canavarı: Yeti", Category = CategoryOf(21), Paper = ScrollPaper.Written, Type = @"EFSANE",
                 Header = @"Beyaz Kışın Canavarı: Yeti",
                 Found = @"Karlı biyom kenarları; Beyaz Kış'ta harabeler",
-                Effect = @"−2 ruh hali (×N); Beyaz Kış boyunca okuyan köylü Üşüme'ye karşı %10 daha dayanıklıdır (korkuyla tetikte)",
+                Effect = @"−2 ruh hali (×N).",
                 Text = @"Beyaz Kış, kışın bile merhametli sayıldığı bir mevsimdi. Kar, dağları ve ovaları öyle derin bir örtüyle kaplardı ki nice köyler günler içinde yeryüzünden silinirdi. Soğuk, ateşlerin alevini söndürür; açlık ise geride kalanları birer birer tüketirdi.
 
 Lakin bu mevsimde insanları en çok korkutan ne soğuk ne de açlıktı. Kar fırtınalarının ardında, iki ayak üzerinde yürüyen devasa bir yaratığın dolaştığı anlatılırdı. Ayak izleri ağaç gövdeleri kadar büyük, soluğu ise en şiddetli tipi kadar keskinmiş. Onu görenlerin pek azı geri dönebilmiş; dönenlerse dağlarda yalnızca bir canavarın değil, Beyaz Kış'ın kendisinin dolaştığına inanmış.",

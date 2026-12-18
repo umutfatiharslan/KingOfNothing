@@ -81,7 +81,7 @@ namespace KingOfNothing.Visuals
             ApplyLook();
         }
 
-        /// <summary>Overrides the square's colour (growth stages, withered, snow cover); null = the catalog colour.</summary>
+        /// <summary>Overrides the square's colour (growth stages); null = the catalog colour.</summary>
         public void SetColor(Color? color)
         {
             colorOverride = color;

@@ -22,7 +22,6 @@ namespace KingOfNothing.Goblins
         float animTime;
         float attackAnimUntil;
         bool facingLeft;
-        LightSource torchLight;
         float torchOutUntil;
 
         public bool IsMoving => hasDestination;
@@ -156,14 +155,9 @@ namespace KingOfNothing.Goblins
                 go.transform.localPosition = new Vector3(0f, look.yOffset * s, 0f);
             }
             else placeholder = PlaceholderVisual.Attach(gameObject, Block != null ? Block.placeholderId : PH.Goblin, scale, Vector2.zero, true);
-            var tint = BodyTint;
-            var tc = TintController.Of(this);
-            tc.BaseColor = tint;
-            if (type == GoblinType.Torch)
-            {
-                torchLight = LightSource.Add(gameObject, 2f, 0.9f);
-                torchLight.offset = new Vector2(0.25f, 0.6f);
-            }
+            // the goblin's own colour (its kind of skin), not a passing tint
+            if (body != null) body.color = BodyTint;
+            else if (placeholder != null) placeholder.SetColor(BodyTint);
             var bl = GetComponent<BodyLanguage>();
             if (bl != null) bl.Rebind();
         }
@@ -197,7 +191,6 @@ namespace KingOfNothing.Goblins
         {
             animTime += dt;
             bool hidden = FogOfWar.IsHidden(transform.position) || GiftEffects.InSmoke(this);
-            if (torchLight != null) torchLight.lit = TorchLit && !hidden;
             if (body != null)
             {
                 body.enabled = !hidden;

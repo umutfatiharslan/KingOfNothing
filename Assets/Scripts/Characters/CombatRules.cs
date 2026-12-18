@@ -23,8 +23,6 @@ namespace KingOfNothing.Characters
 
         /// <summary>Extra % damage of a villager from world systems (Ozan's War March...). Multiplied together.</summary>
         public static readonly List<Func<Villager, float>> DamageBonuses = new List<Func<Villager, float>>();
-        /// <summary>Extra attack speed of a villager from world systems (War March +15%...). Multiplied together.</summary>
-        public static readonly List<Func<Villager, float>> AttackSpeedBonuses = new List<Func<Villager, float>>();
 
         /// <summary>The stat that fights with a weapon or tool.</summary>
         public static StatType WeaponStat(InteractionTool weapon)
@@ -130,8 +128,6 @@ namespace KingOfNothing.Characters
             if (ranged && attacker.IsPerched) hit.Advantage = true;
             var myStatus = v.Status;
             if (myStatus != null && (myStatus.IsBlind || (ranged && myStatus.IsStunned))) hit.Disadvantage = true;
-            if (KingOfNothing.Core.GameCalendar.IsNight && target != null && !v.IsUnderLight && !LightSource.IsLitAt(target.GroundPoint))
-                hit.Disadvantage = true;
             return hit;
         }
 
@@ -382,7 +378,6 @@ namespace KingOfNothing.Characters
             Vector2 p = target.transform.position;
             bool big = hit.Crit || heavy;
             Effects.Play(FxKind.Dust, p + new Vector2(0f, 0.2f), big ? 0.9f : 0.5f, new Color(1f, 0.92f, 0.85f, 0.85f), 18f);
-            TintController.Set(target, TintKey.HitFlash, new Color(1f, 0.25f, 0.2f), 400, 0.3f, 0.15f);
             if (big) BodyLanguage.Play(target, BodyCue.Stagger, 0.35f, true);
         }
 

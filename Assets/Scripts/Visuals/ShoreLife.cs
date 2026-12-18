@@ -24,7 +24,6 @@ namespace KingOfNothing.Visuals
         {
             if (Time.time < next) return;
             next = Time.time + Random.Range(4f, 8f);
-            if (GameCalendar.IsWinterLike) return;
             var map = MapData.Instance;
             if (cam == null) cam = Camera.main;
             if (map == null || !map.IsReady || cam == null) return;

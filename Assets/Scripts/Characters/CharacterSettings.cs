@@ -69,11 +69,10 @@ namespace KingOfNothing.Characters
         [Header("Health and body")]
         [Tooltip("Share of max HP lost per hour at 0 satiety.")]
         [Range(0f, 0.2f)] public float starvingHealthShare = 0.03f;
-        [Tooltip("HP per hour while sleeping under a Night Lantern's light.")]
+        [Tooltip("HP per hour while sleeping next to a Night Lantern in the night hours.")]
         public float lanternSleepHeal = 2f;
         [Tooltip("Born from Ashes title: HP every morning.")]
         public float bornFromAshesHeal = 5f;
-        [Range(0.1f, 1f)] public float limpSpeed = 0.9f;
         [Range(0.1f, 1f)] public float fatigueWork = 0.9f;
         [Range(0.1f, 1f)] public float woundSpeed = 0.8f;
         [Range(1f, 2f)] public float slaveHeavyWork = 1.1f;
@@ -189,8 +188,6 @@ namespace KingOfNothing.Characters
         public float scarecrowArcherDistance = 4.5f;
         [Tooltip("Seconds between two decisions of an idle character.")]
         [Min(0.1f)] public float thinkInterval = 0.5f;
-        [Tooltip("A freezing villager without a direct order walks to a heat source within this many cells.")]
-        public float heatSeekRadius = 60f;
 
         [Header("Developer popups")]
         public Sprite xpArrow;

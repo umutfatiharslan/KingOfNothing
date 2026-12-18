@@ -310,8 +310,6 @@ namespace KingOfNothing.Characters
         public int contractFee;
         public bool renewalOffered;
         public int hungryDays;
-        [Tooltip("Scroll No.21 read: 10% less cold in the White Winter.")]
-        public bool yetiRead;
         [Tooltip("Scroll No.23 read: the Forest Piper's melody never captures him.")]
         public bool fluteImmune;
         [Tooltip("Scroll No.24 read: +1 in the next bargaining.")]

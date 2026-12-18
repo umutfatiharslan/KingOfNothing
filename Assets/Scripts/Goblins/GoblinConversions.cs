@@ -32,7 +32,6 @@ namespace KingOfNothing.Goblins
             // a level above the cap is clipped
             foreach (var c in caps) if (v.Stats.Base(c.Key) > c.Value) v.Stats.Set(c.Key, c.Value);
             v.AddJournal(JournalLines.HalfTransformedJoined);
-            v.RefreshStateTints();
             return v;
         }
     }

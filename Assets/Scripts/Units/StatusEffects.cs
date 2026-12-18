@@ -160,8 +160,6 @@ namespace KingOfNothing.Units
             slowUntil = 0f;
             immobileUntil = 0f;
             blindUntil = 0f;
-            TintController.Clear(this, TintKey.Pale);
-            TintController.Clear(this, TintKey.BleedPulse);
         }
 
         void Flash(Sprite sprite, Color color)
@@ -189,11 +187,8 @@ namespace KingOfNothing.Units
                 int amount = Mathf.Min(bleedPerHour, bleedLeft);
                 bleedLeft -= amount;
                 host?.TakeStatusDamage(amount);
-                TintController.Set(this, TintKey.BleedPulse, new Color(0.9f, 0.1f, 0.1f), 300, 0.3f, 0.35f);
             }
             if (armorBroken > 0 && now >= armorBackAt) armorBroken = 0;
-            if (armorBroken > 0) TintController.Set(this, TintKey.Pale, Color.white, 20, 0.2f);
-            else TintController.Clear(this, TintKey.Pale);
             if (IsBurning && Time.time >= nextBurnTick)
             {
                 nextBurnTick = Time.time + 1f;

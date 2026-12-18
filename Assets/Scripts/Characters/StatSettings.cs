@@ -59,10 +59,9 @@ namespace KingOfNothing.Characters
         [Tooltip("Efficiency: XP per material carried; template finished: per material spent.")]
         public float carryXpPerItem = 10f;
         public float templateXpPerMaterial = 2.5f;
-        [Tooltip("Defense: XP per hit taken, per point blocked, per point of cold/heat/wet prevented.")]
+        [Tooltip("Defense: XP per hit taken, per point blocked.")]
         public float defenseHitXp = 20f;
         public float defenseBlockXp = 1f;
-        public float defenseWeatherXp = 5f;
         [Tooltip("Walk Speed: XP per cell walked.")]
         public float walkXpPerCell = 5f;
         [Tooltip("Healing: XP per HP healed; restoring someone below 25% to full.")]
@@ -130,8 +129,6 @@ namespace KingOfNothing.Characters
         public int healingDieSides = 4;
 
         [Header("Builder")]
-        [Tooltip("Building wear x (1 - value * builder level).")]
-        public float wearReductionPerLevel = 0.02f;
         [Tooltip("Sturdy Foundation (5): building HP +value% x stat at completion.")]
         public float foundationPerLevel = 0.02f;
         [Tooltip("Master Hand (10): building hits x value stronger; crit chance (crit counts double).")]
@@ -298,7 +295,6 @@ namespace KingOfNothing.Characters
         public float lungeCells = 3f;
         [Range(0f, 1f)] public float lastWordThreshold = 0.25f;
         public float lastWordDamage = 1.5f;
-        public float lastWordSpeed = 0.25f;
 
         [Header("Spear")]
         public float spearReachBase = 1f;

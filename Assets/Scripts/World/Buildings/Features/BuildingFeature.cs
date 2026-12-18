@@ -5,7 +5,7 @@ using UnityEngine;
 namespace KingOfNothing.World.Buildings
 {
     /// <summary>
-    /// A part of a building that only some building types have (a house's hearth, a field's crop, the fire of a
+    /// A part of a building that only some building types have (a field's crop, the flame of a
     /// campfire...). Features live next to the Building component, keep their own saved state (stored with the
     /// building's items, outside the undo history) and may add lines to the building's info window.
     /// </summary>
@@ -54,7 +54,6 @@ namespace KingOfNothing.World.Buildings
             if (b == null || b.Info == null) return;
             switch (b.Type)
             {
-                case BuildingType.House: Add<Hearth>(b); break;
                 case BuildingType.Furnace: Add<BakeryFire>(b); break;
                 case BuildingType.Campfire:
                 case BuildingType.TorchPole: Add<FuelFire>(b); break;

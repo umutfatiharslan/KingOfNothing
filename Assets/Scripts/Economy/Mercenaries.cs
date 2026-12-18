@@ -42,7 +42,6 @@ namespace KingOfNothing.Economy
             v.Memory.contractFee = Dice.Roll(3, 20, 30);
             v.Memory.carriedGold = v.Memory.contractFee;
             v.Memory.renewalOffered = false;
-            v.RefreshStateTints();
             return v;
         }
 

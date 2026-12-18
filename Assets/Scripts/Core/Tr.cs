@@ -10,8 +10,7 @@ namespace KingOfNothing.Core
                 case KingOfNothing.Core.Season.Autumn: return "Sonbahar";
                 case KingOfNothing.Core.Season.Winter: return "Kış";
                 case KingOfNothing.Core.Season.Spring: return "İlkbahar";
-                case KingOfNothing.Core.Season.Summer: return "Yaz";
-                default: return "Beyaz Kış";
+                default: return "Yaz";
             }
         }
 

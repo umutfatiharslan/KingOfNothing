@@ -380,16 +380,6 @@ namespace KingOfNothing.Interaction
                 if (field.Thirsty) menu.Add(new MenuItem { Label = villagers.Count > 0 ? "Sula" : "Sula (köylü seç)", Enabled = villagers.Count > 0, Run = () => PickWorker(villagers, b.GroundPoint).Worker.Assign(new WaterJob(b)) });
                 if (field.IsRipe) menu.Add(new MenuItem { Label = any ? "Hasat et" : "Hasat et (çiftçi seç)", Enabled = any, Run = () => { foreach (var f in farmers) f.Worker.Assign(new FieldWorkJob(b, FieldWorkJob.Mode.Harvest)); } });
             }
-            // Hearths, campfires and torch poles: wood from the stores
-            var hearth = BuildingFeatures.Of<Hearth>(b);
-            var fire = BuildingFeatures.Of<FuelFire>(b);
-            if (hearth != null || fire != null)
-                menu.Add(new MenuItem
-                {
-                    Label = villagers.Count > 0 ? "Odun koy" : "Odun koy (köylü seç)",
-                    Enabled = villagers.Count > 0,
-                    Run = () => PickWorker(villagers, b.GroundPoint).Worker.Assign(new RefuelJob(b)),
-                });
             // Kışla (Archery.png): put on or take off a soldier's gear
             if (b.Type == BuildingType.ArmyHouse && villagers.Count > 0)
             {
@@ -660,14 +650,6 @@ namespace KingOfNothing.Interaction
                     var priests = others.FindAll(u => u.Villager != null && u.Villager.Role == VillagerRole.Priest && u.Villager.Stats.CanDo(StatType.Healing));
                     if (priests.Count > 0 && villager.Needs.Health.current < villager.Needs.Health.max)
                         menu.Add(new MenuItem { Label = "İyileştir (rahip)", Run = () => { foreach (var p in priests) p.Worker.Assign(new PriestHealJob(villager)); } });
-                    // Fire Carrier: one of the selected stands next to him with a torch (1 wood) and warms him
-                    var carriers = others.FindAll(u => u.Villager != null && !u.Villager.IsCaptive && !u.Villager.IsBard);
-                    if (carriers.Count > 0 && GameCalendar.IsWinterLike)
-                        menu.Add(new MenuItem
-                        {
-                            Label = "Ateş Taşı",
-                            Run = () => PickWorker(carriers, villager.GroundPoint).Worker.Assign(new FireCarrierJob(villager)),
-                        });
                     // Developer mode: fights between characters, to try the combat stats
                     var fighters = others.FindAll(AttackJob.CanAttack);
                     if (GameModeManager.IsDeveloperMode && fighters.Count > 0)

@@ -7,10 +7,10 @@ using UnityEngine;
 namespace KingOfNothing.Core
 {
     /// <summary>
-    /// The calendar on top of the game clock (Zaman): a 70-day year starting with Autumn day 1 at 06:00, the seasons
-    /// (Spring may be replaced by White Winter), the day phases of each season and the daily counters: 00:00 day
-    /// turn, 05:00 weather roll, 06:00 morning (events, daily rights), every 7th morning a new week, 00:00 of a
-    /// season's first day the new season. Accumulated states (cold, drought...) are not reset by a new season.
+    /// The calendar on top of the game clock (Zaman): a 70-day year starting with Autumn day 1 at 06:00, the names of
+    /// the seasons and of the parts of the day, and the daily counters: 00:00 day turn, 06:00 morning (events, daily
+    /// rights), every 7th morning a new week, 00:00 of a season's first day the new season. Seasons and night are
+    /// only names on the clock: they change nothing in the world.
     /// </summary>
     [DisallowMultipleComponent]
     public class GameCalendar : MonoBehaviour
@@ -21,16 +21,12 @@ namespace KingOfNothing.Core
         public static event Action<int> HourStarted;
         /// <summary>00:00 of a new day (day number since the start, 1-based).</summary>
         public static event Action<int> DayStarted;
-        /// <summary>The daily weather roll hour (05:00).</summary>
-        public static event Action<int> WeatherHour;
         /// <summary>06:00: events arrive, once-per-day rights renew.</summary>
         public static event Action<int> MorningStarted;
         /// <summary>06:00 of every 7th day.</summary>
         public static event Action<int> WeekStarted;
         /// <summary>00:00 of the first day of a season.</summary>
         public static event Action<Season> SeasonStarted;
-
-        [SerializeField] List<int> whiteWinterYears = new List<int>();
 
         Season lastSeason;
         bool seasonKnown;
@@ -86,21 +82,17 @@ namespace KingOfNothing.Core
         /// <summary>Hour with fraction (14.5 = 14:30).</summary>
         public static float Hour => GameClock.Instance != null ? GameClock.Instance.DayProgress * 24f : 12f;
 
-        public static bool IsWhiteWinterYear(int year) => instance != null && instance.whiteWinterYears.Contains(year);
-
         public static Season SeasonOfDay(int day)
         {
             var r = R;
             int d = (day - 1) % r.YearDays + 1;
-            int year = (day - 1) / r.YearDays + 1;
             if (d <= r.autumnDays) return Season.Autumn;
             if (d <= r.autumnDays + r.winterDays) return Season.Winter;
-            if (d <= r.autumnDays + r.winterDays + r.springDays) return IsWhiteWinterYear(year) ? Season.WhiteWinter : Season.Spring;
+            if (d <= r.autumnDays + r.winterDays + r.springDays) return Season.Spring;
             return Season.Summer;
         }
 
         public static Season Season => SeasonOfDay(Day);
-        public static bool IsWinterLike => Season == Season.Winter || Season == Season.WhiteWinter;
 
         /// <summary>Day number inside the current season (1-based).</summary>
         public static int DayInSeason
@@ -133,24 +125,10 @@ namespace KingOfNothing.Core
         public static bool IsFirstDayOfSeason => DayInSeason == 1;
         public static bool IsLastDayOfSeason => DayInSeason == SeasonLength(Season);
 
-        public static DayPhase Phase => R.PhasesOf(Season).PhaseAt(Hour);
+        /// <summary>The part of the day by the clock (the same hours all year).</summary>
+        public static DayPhase Phase => R.dayParts.PhaseAt(Hour);
+        /// <summary>Night hours on the clock (for the few night stories: Night Lantern, Sealed Jars, Sheep's Pleas).</summary>
         public static bool IsNight => Phase == DayPhase.Night;
-        public static bool IsDaylight => Phase == DayPhase.Day;
-
-        /// <summary>0 at the first and last night hour, 1 in the middle of the night (Night Weight).</summary>
-        public static float NightDepth
-        {
-            get
-            {
-                var table = R.PhasesOf(Season);
-                if (!IsNight) return 0f;
-                float length = Mathf.Max(0.5f, table.NightHours);
-                float into = Hour - table.nightStart;
-                if (into < 0f) into += 24f;
-                float t = Mathf.Clamp01(into / length);
-                return 1f - Mathf.Abs(t * 2f - 1f);
-            }
-        }
 
         /// <summary>"Kış, Gün 4" (+ " · 2. Yıl" after the first year).</summary>
         public static string DateText
@@ -180,13 +158,11 @@ namespace KingOfNothing.Core
         {
             var r = R;
             HourStarted?.Invoke(hour);
-            if (hour == r.weatherHour) WeatherHour?.Invoke(Day);
             if (hour == r.morningHour)
             {
                 MorningStarted?.Invoke(Day);
                 if ((Day - 1) % Mathf.Max(1, r.weekDays) == 0 && Day > 1) WeekStarted?.Invoke(Day);
             }
-            if (hour == 23 && Season == Season.Winter && IsLastDayOfSeason) RollWhiteWinter();
         }
 
         void OnDay(int day)
@@ -211,35 +187,7 @@ namespace KingOfNothing.Core
             }
         }
 
-        /// <summary>White Winter: 10%, never in the first year, never two years in a row.</summary>
-        void RollWhiteWinter()
-        {
-            int year = Year;
-            if (year <= 1 || whiteWinterYears.Contains(year) || whiteWinterYears.Contains(year - 1)) return;
-            if (Dice.D20() <= R.whiteWinterMax)
-            {
-                whiteWinterYears.Add(year);
-                Debug.Log($"[GameCalendar] White Winter comes in year {year}.");
-            }
-        }
-
-        // ------------------------------------------------------------------ save
-
-        public List<int> SavedWhiteWinters() => new List<int>(whiteWinterYears);
-
-        public void Load(List<int> years)
-        {
-            whiteWinterYears.Clear();
-            if (years != null) whiteWinterYears.AddRange(years);
-            seasonKnown = false;
-        }
-
-        /// <summary>Developer tool: forces (or clears) White Winter for the current year.</summary>
-        public void SetWhiteWinterThisYear(bool on)
-        {
-            int year = Year;
-            if (on && !whiteWinterYears.Contains(year)) whiteWinterYears.Add(year);
-            if (!on) whiteWinterYears.Remove(year);
-        }
+        /// <summary>A new or loaded game: the season is known again from the day.</summary>
+        public void ResetSeason() => seasonKnown = false;
     }
 }

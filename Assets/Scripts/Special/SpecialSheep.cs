@@ -125,20 +125,18 @@ namespace KingOfNothing.Special
         static void OnSeason(Season season)
         {
             if (season != Season.Winter) return;
-            // The Pleas start on the 1d10th night of every winter (every night in White Winter)
+            // The Pleas start on the 1d10th night of every winter
             st.pleasYear = GameCalendar.Year;
             st.pleasNight = Mathf.Max(1, WorldRules.Current.sheepPleasNight.Roll());
         }
 
-        /// <summary>The Pleas are there only on Winter and White Winter nights.</summary>
+        /// <summary>The Pleas are there only in the night hours of Winter (by the calendar and the clock).</summary>
         static bool PleasOut
         {
             get
             {
                 if (!GameCalendar.IsNight) return false;
-                var season = GameCalendar.Season;
-                if (season == Season.WhiteWinter) return true;
-                if (season != Season.Winter) return false;
+                if (GameCalendar.Season != Season.Winter) return false;
                 if (st.pleasYear != GameCalendar.Year) OnSeason(Season.Winter);
                 int night = GameCalendar.DayInSeason - (GameCalendar.Hour < 12f ? 1 : 0);
                 return night >= st.pleasNight;
@@ -389,7 +387,7 @@ namespace KingOfNothing.Special
     }
 
     /// <summary>
-    /// The Sheep's Pleas (3.3): a pale ash sheep out only on Winter and White Winter nights. A villager within 6 cells
+    /// The Sheep's Pleas (3.3): a pale ash sheep out only in the night hours of Winter. A villager within 6 cells
     /// hears a broken, layered human pleading: once he loses 5 mood (x N) and, failing a Will save DC 12, walks towards
     /// it for 5 seconds, head tilted as if entranced. Provoked, it attacks fast and hard (HP 4d100, AC 13, hit +6, bite
     /// 2d8+3, speed x1.3). Ozan's Lullaby puts it to sleep. Reward: 1d6+5 meat and a scroll on 1d20 16+.

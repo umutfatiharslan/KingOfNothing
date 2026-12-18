@@ -5,27 +5,11 @@ using KingOfNothing.Units;
 using KingOfNothing.Visuals;
 using KingOfNothing.World;
 using KingOfNothing.World.Buildings;
-using KingOfNothing.World.Climate;
 using KingOfNothing.World.Objects;
-using KingOfNothing.World.Weather;
 using UnityEngine;
 
 namespace KingOfNothing.Characters
 {
-    /// <summary>The weather bar of one villager (Zaman 3.4-3.6): cold, heat, wet / frost.</summary>
-    [Serializable]
-    public class ClimateState
-    {
-        [Range(0f, 100f)] public float cold;
-        [Range(0f, 100f)] public float heat;
-        [Tooltip("Game hours left until the villager is dry (0 = dry).")]
-        public float wetHours;
-        [Tooltip("Frost (White Winter snowstorm) instead of wet.")]
-        public bool frost;
-        public bool heatStroke;
-
-        public bool IsWet => wetHours > 0f;
-    }
 
     /// <summary>What other systems add to a villager every game hour (Ozan's melody, places, whispers...).</summary>
     public struct VillagerEffects
@@ -36,17 +20,14 @@ namespace KingOfNothing.Characters
         public float MoodDown;
         /// <summary>Multiplier of the natural mood drop of being awake (listeners of Ozan: 0.7).</summary>
         public float NaturalDrop;
-        /// <summary>Multiplier of the cold gain (Night Lantern light 0.5).</summary>
-        public float ColdGain;
         /// <summary>HP per hour (positive heals, negative hurts).</summary>
         public float HealthPerHour;
-        /// <summary>Source speed layer: summed differences (Ozan's area +0.05...).</summary>
-        public float WalkSource;
+        /// <summary>Work speed source: summed differences (Ozan's area +0.05...).</summary>
         public float WorkSource;
         /// <summary>Extra environment multiplier (First Death's Scream walking x0.5...).</summary>
         public float WalkEnvironment;
 
-        public static VillagerEffects Neutral => new VillagerEffects { NaturalDrop = 1f, ColdGain = 1f, WalkEnvironment = 1f };
+        public static VillagerEffects Neutral => new VillagerEffects { NaturalDrop = 1f, WalkEnvironment = 1f };
     }
 
     /// <summary>A system that changes villagers' hourly needs (registered by the world systems).</summary>
@@ -86,9 +67,6 @@ namespace KingOfNothing.Characters
     {
         // Cached context (recomputed a few times per second)
         float nextContext;
-        Warmth warmth;
-        float lanternColdMultiplier = 1f;
-        bool underLight, inWater, inShade, outdoors;
         VillagerEffects effects = VillagerEffects.Neutral;
         float walkSpeed = 1f, envWork = 1f, sourceWork = 1f;
         float walkedCells;
@@ -178,14 +156,6 @@ namespace KingOfNothing.Characters
                     up += C.favouriteWorkMoodPerHour;
             }
             if (needs.Satiety.current <= 0f) down += C.starvingMoodPerHour;
-            if (climate.heatStroke) down += -W.heatStrokeMoodPerHour;
-            // Night Weight: every villager, awake or asleep; half under light
-            if (KingOfNothing.Core.GameCalendar.IsNight)
-            {
-                float weight = W.nightWeightBase + W.nightWeightPeak * KingOfNothing.Core.GameCalendar.NightDepth;
-                if (underLight) weight *= W.nightWeightUnderLight;
-                down += weight;
-            }
             float change = (up * p - down * n) * hours;
             mood.value = Mathf.Clamp(mood.value + change, 0f, MoodCap);
             UpdatePassives();
@@ -199,8 +169,6 @@ namespace KingOfNothing.Characters
             if (Time.time < nextPassives) return;
             nextPassives = Time.time + 2f;
             mood.SetPassive(MoodPassive.Homeless, Housing.BedFor(this) == null && !IsMercenaryOrStray ? C.homelessPassive : 0f);
-            var weather = WeatherSystem.Instance;
-            mood.SetPassive(MoodPassive.Rain, weather != null ? weather.RainMoodPassive : 0f);
             mood.SetPassive(MoodPassive.Bondage, IsSlave ? C.bondagePassive : 0f);
             mood.SetPassive(MoodPassive.SlavesInVillage, !IsSlave && AnySlave() ? C.slavesPresentPassive : 0f);
             mood.SetPassive(MoodPassive.Prayer, KingOfNothing.World.Buildings.GameClock.Now < memory.prayedUntil ? S.prayerMood : 0f);
@@ -391,137 +359,12 @@ namespace KingOfNothing.Characters
             memory.boostedUntil = KingOfNothing.World.Buildings.GameClock.Now + S.hearthMeatDays * 24f;
         }
 
-        // ------------------------------------------------------------------ the weather bar
-
-        public Warmth CurrentWarmth => warmth;
-        public bool IsUnderLight => underLight;
-        public bool IsOutdoors => outdoors;
+        // ------------------------------------------------------------------ context
 
         void RefreshContext()
         {
-            var host = unit != null ? unit.Host as Building : null;
-            Vector2 p = GroundPoint;
-            warmth = HeatSource.WarmthAt(p, host, out lanternColdMultiplier);
-            outdoors = host == null || unit.IsPerched;
-            underLight = LightSource.IsLitAt(p, 0f) || (host != null && warmth == Warmth.WarmHouse);
-            var map = MapData.Instance;
-            var cell = MapData.WorldToCell(p);
-            inWater = outdoors && map != null && map.IsReady && map.IsWater(cell) && !map.IsBridge(cell);
-            inShade = !outdoors || TreeNear(cell);
             effects = VillagerInfluences.Collect(this);
             ComputeSpeeds();
-        }
-
-        static bool TreeNear(Vector2Int cell)
-        {
-            var map = MapData.Instance;
-            if (map == null || !map.IsReady) return false;
-            for (int dy = -1; dy <= 1; dy++)
-            for (int dx = -1; dx <= 1; dx++)
-            {
-                var o = map.GetObjectAt(cell + new Vector2Int(dx, dy));
-                if (o != null && o.Definition != null && o.Definition.Kind == WorldObjectKind.Tree) return true;
-            }
-            return false;
-        }
-
-        float DefenseShare => Mathf.Clamp01(1f - W.defenseWeatherReduction * stats.Get(StatType.Defense));
-
-        void TickClimate(float hours)
-        {
-            var w = W;
-            var season = KingOfNothing.Core.GameCalendar.Season;
-            var weather = WeatherSystem.Instance;
-            bool winter = season == Season.Winter || season == Season.WhiteWinter;
-            float defense = DefenseShare;
-            float prevented = 0f;
-
-            // Wet / Frost
-            bool exposedToRain = outdoors && warmth != Warmth.WarmHouse && weather != null && weather.IsRaining;
-            bool exposedToStorm = outdoors && weather != null && weather.IsSnowing && season == Season.WhiteWinter;
-            if (inWater || exposedToRain || exposedToStorm)
-            {
-                float dry = w.wetDryHours * defense;
-                if (climate.wetHours < dry) prevented += (w.wetDryHours - dry);
-                climate.wetHours = Mathf.Max(climate.wetHours, dry);
-                climate.frost = exposedToStorm && !inWater && !exposedToRain;
-            }
-            else if (climate.wetHours > 0f)
-            {
-                bool drying = !outdoors || warmth == Warmth.NextToHeat || warmth == Warmth.WarmHouse;
-                climate.wetHours = Mathf.Max(0f, climate.wetHours - hours * (drying ? 1f : 0.5f));
-            }
-
-            // Cold
-            if (winter)
-            {
-                var r = season == Season.WhiteWinter ? w.whiteWinterCold : w.winterCold;
-                float rate;
-                switch (warmth)
-                {
-                    case Warmth.WarmHouse: rate = r.warmHouse; break;
-                    case Warmth.NextToHeat: rate = r.nextToHeat; break;
-                    case Warmth.Indoors: rate = r.indoorsNoFire; break;
-                    default:
-                        var phase = KingOfNothing.Core.GameCalendar.Phase;
-                        rate = phase == DayPhase.Night ? r.openNight : phase == DayPhase.Dusk ? r.openDusk : r.openDawnDay;
-                        if (season == Season.Winter && weather != null && weather.IsSnowyDay) rate += r.snowyDayExtra;
-                        if (season == Season.WhiteWinter)
-                        {
-                            float loss = phase == DayPhase.Night ? r.nightHealthLoss : phase == DayPhase.Dusk ? r.duskHealthLoss : 0f;
-                            if (loss > 0f) DrainHealth(MaxHealth * loss * hours, "soğuk");
-                        }
-                        break;
-                }
-                if (rate > 0f)
-                {
-                    if (climate.IsWet) rate *= w.wetColdMultiplier;
-                    rate *= lanternColdMultiplier * effects.ColdGain;
-                    // the Yeti's reader keeps watch with fear through the White Winter (Scroll No.21)
-                    if (memory.yetiRead && season == Season.WhiteWinter) rate *= 0.9f;
-                    float raw = rate;
-                    rate *= defense;
-                    prevented += (raw - rate) * hours;
-                }
-                climate.cold = Mathf.Clamp(climate.cold + rate * hours, 0f, 100f);
-            }
-            else climate.cold = Mathf.Max(0f, climate.cold + w.offSeasonFall * hours);
-
-            if (climate.cold >= w.freezingAt)
-            {
-                float share = (season == Season.WhiteWinter ? w.whiteWinterCold : w.winterCold).freezingHealthLoss;
-                if (climate.cold >= w.iceColdAt) share *= w.iceColdHealthMultiplier;
-                DrainHealth(MaxHealth * share * hours, "soğuk");
-            }
-
-            // Heat
-            if (season == Season.Summer)
-            {
-                float hour = KingOfNothing.Core.GameCalendar.Hour;
-                var phase = KingOfNothing.Core.GameCalendar.Phase;
-                float rate;
-                if (inWater) rate = w.heatInWater;
-                else if (phase == DayPhase.Night) rate = w.heatNight;
-                else if (inShade) rate = w.heatShade;
-                else rate = hour >= w.heatPeakStart && hour < w.heatPeakEnd ? w.heatPeakOpen : w.heatDayOpen;
-                if (climate.IsWet && rate > w.heatWet) rate = Mathf.Min(rate, w.heatWet);
-                if (rate > 0f)
-                {
-                    float raw = rate;
-                    rate *= defense;
-                    prevented += (raw - rate) * hours;
-                }
-                climate.heat = Mathf.Clamp(climate.heat + rate * hours, 0f, 100f);
-            }
-            else climate.heat = Mathf.Max(0f, climate.heat + w.offSeasonFall * hours);
-            if (climate.heat >= w.heatStrokeAt && !climate.heatStroke)
-            {
-                climate.heatStroke = true;
-                AddJournal(JournalLines.HeatStroke);
-            }
-            else if (climate.heatStroke && climate.heat < w.swelteringAt) climate.heatStroke = false;
-
-            if (prevented > 0f) GainXp(StatType.Defense, prevented * S.defenseWeatherXp);
         }
 
         /// <summary>Health lost from the body's state (starving, freezing, places). Never during an equipping.</summary>
@@ -547,76 +390,33 @@ namespace KingOfNothing.Characters
 
         // ------------------------------------------------------------------ speed layers
 
+        /// <summary>
+        /// Walking: only the Walk Speed stat (and its milestones) changes it, besides the ground (places, swamp) and
+        /// blows that slow; the animations always play at their own speed. Work speed (the timers of mines and ovens)
+        /// follows the work stat, potions, wounds, tiredness and a collapsed mood.
+        /// </summary>
         void ComputeSpeeds()
         {
-            var w = W;
             float now = KingOfNothing.World.Buildings.GameClock.Now;
-            // Layer 1: sources (summed differences, clamped x0.3 .. x1.6)
-            float walkSrc = effects.WalkSource, workSrc = effects.WorkSource;
-            if (now < memory.essenceUntil)
-            {
-                if (memory.essenceKind == (int)NectarKind.Step) walkSrc += C.stepNectarWalk;
-                if (memory.essenceKind == (int)NectarKind.Work) workSrc += C.workNectarWork - 1f;
-            }
-            if (now < memory.drunkUntil) workSrc += C.nectarDrunkWork - 1f;
-            if (wound)
-            {
-                walkSrc += C.woundSpeed - 1f;
-                workSrc += C.woundSpeed - 1f;
-            }
-            float slow = Status != null ? Status.SlowMultiplier : 1f;
-            walkSrc += slow - 1f;
-            workSrc += slow - 1f;
-            float layer1Walk = Mathf.Clamp(1f + walkSrc, 0.3f, 1.6f);
-            sourceWork = Mathf.Clamp(1f + workSrc, 0.3f, 1.6f);
-
-            // Layer 2: stat and milestones (walk)
             float walk = S.Speed(stats.Get(StatType.WalkSpeed));
             if (stats.Has(StatType.WalkSpeed, 5) && Time.time < memory.commandBoostUntil) walk *= 1f + S.agileBonus;
             if (stats.Has(StatType.WalkSpeed, 10) && needs.Health.Normalized < S.messengerThreshold) walk *= 1f + S.messengerBonus;
+            if (now < memory.essenceUntil && memory.essenceKind == (int)NectarKind.Step) walk *= 1f + C.stepNectarWalk;
+            float slow = Status != null ? Status.SlowMultiplier : 1f;
+            walkSpeed = walk * slow * Mathf.Max(0.5f, effects.WalkEnvironment);
 
-            // Layer 3: environment (multiplied, never below x0.5)
-            float envWalk = effects.WalkEnvironment;
+            float workSrc = effects.WorkSource;
+            if (now < memory.essenceUntil && memory.essenceKind == (int)NectarKind.Work) workSrc += C.workNectarWork - 1f;
+            if (now < memory.drunkUntil) workSrc += C.nectarDrunkWork - 1f;
+            if (wound) workSrc += C.woundSpeed - 1f;
+            workSrc += slow - 1f;
+            sourceWork = Mathf.Clamp(1f + workSrc, 0.3f, 1.6f);
             float work = 1f;
-            var weather = WeatherSystem.Instance;
-            var season = KingOfNothing.Core.GameCalendar.Season;
-            var phase = KingOfNothing.Core.GameCalendar.Phase;
-            if (outdoors)
-            {
-                if (weather != null && weather.IsRaining)
-                {
-                    envWalk *= w.rainWalk;
-                    if (!stats.Has(StatType.Farming, 15)) work *= w.rainWork;
-                }
-                if (weather != null && weather.IsSnowyDay && season == Season.Winter) envWalk *= w.snowWalk;
-                if (season == Season.Winter || season == Season.WhiteWinter)
-                {
-                    var table = season == Season.WhiteWinter ? w.whiteWinterSlowness : w.winterSlowness;
-                    float m = phase == DayPhase.Dawn ? table.x : phase == DayPhase.Day ? table.y : phase == DayPhase.Dusk ? table.z : table.w;
-                    envWalk *= m;
-                    work *= m;
-                }
-                if (phase == DayPhase.Night && !underLight && season != Season.WhiteWinter) work *= w.darkWorkMultiplier;
-                if (climate.cold >= w.shiveringAt) work *= w.shiveringWork;
-                if (climate.heat >= w.swelteringAt) work *= w.swelteringWork;
-            }
-            if (climate.heatStroke)
-            {
-                envWalk *= w.heatStrokeSpeed;
-                work *= w.heatStrokeSpeed;
-            }
-            if (climate.cold >= w.iceColdAt)
-            {
-                envWalk *= w.iceColdSpeed;
-                work *= w.iceColdSpeed;
-            }
-            if (needs.Health.Normalized < 0.25f) envWalk *= C.limpSpeed;
             if (memory.sleepDay == KingOfNothing.Core.GameCalendar.Day && memory.sleptHours < C.restedHours && KingOfNothing.Core.GameCalendar.Hour >= W.morningHour)
                 work *= C.fatigueWork;
             if (now < memory.deepSleepUntil) work *= C.fatigueWork;
             if (MoodBand <= MoodBand.Critical) work *= C.criticalMoodWork;
             envWork = Mathf.Max(0.5f, work);
-            walkSpeed = layer1Walk * walk * Mathf.Max(0.5f, envWalk);
         }
 
         /// <summary>Walk speed multiplier after the three speed layers.</summary>
@@ -654,7 +454,6 @@ namespace KingOfNothing.Characters
             UpdateMaxHealth(true);
             TickSatiety(hours, sleeping);
             TickMood(hours, sleeping, resting, working);
-            TickClimate(hours);
             TickPlaces(hours, sleeping, inChurch);
             TickHealthMilestones();
             TickWalking();

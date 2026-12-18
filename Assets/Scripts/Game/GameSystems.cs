@@ -7,14 +7,13 @@ using KingOfNothing.Visuals;
 using KingOfNothing.World.Buildings;
 using KingOfNothing.World.Fire;
 using KingOfNothing.World.Nature;
-using KingOfNothing.World.Weather;
 using UnityEngine;
 
 namespace KingOfNothing.Game
 {
     /// <summary>
     /// Starts every system of the game once the scene is loaded (before the villagers are spawned or loaded, so each
-    /// system hears the load of its saved part): clock, calendar, weather, light, fog, fire, spoilage, goblins, the
+    /// system hears the load of its saved part): clock, calendar, fog, screen brightness, fire, spoilage, goblins, the
     /// special characters, the economy and the screens. Add new systems here.
     /// </summary>
     [DefaultExecutionOrder(-200)]
@@ -43,14 +42,11 @@ namespace KingOfNothing.Game
             started = true;
             GameClock.Ensure();
             GameCalendar.Ensure();
-            WeatherSystem.Ensure();
             FogOfWar.Ensure();
-            LightingOverlay.Ensure();
-            WeatherVisuals.Ensure();
+            ScreenBrightness.Ensure();
             ShoreLife.Ensure();
             FireSystem.Ensure();
             Spoilage.Ensure();
-            WhiteWinterEffects.Ensure();
             WoodcuttingRewards.Ensure();
             GameSession.Init();
             WorldStateSave.Ensure();
@@ -93,19 +89,13 @@ namespace KingOfNothing.Game
         }
     }
 
-    /// <summary>The saved parts of the calendar (White Winter years), the weather and the fog of war.</summary>
+    /// <summary>The saved fog of war (the calendar comes from the clock).</summary>
     public static class WorldStateSave
     {
         static bool hooked;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => hooked = false;
-
-        [Serializable]
-        class CalendarState
-        {
-            public List<int> whiteWinters = new List<int>();
-        }
 
         public static void Ensure()
         {
@@ -118,29 +108,19 @@ namespace KingOfNothing.Game
 
         static void OnSaving(CharacterSave.Data data)
         {
-            var calendar = GameCalendar.Instance;
-            if (calendar != null) data.Set("calendar", JsonUtility.ToJson(new CalendarState { whiteWinters = calendar.SavedWhiteWinters() }));
-            var weather = WeatherSystem.Instance;
-            if (weather != null) data.Set("weather", JsonUtility.ToJson(weather.Save()));
             data.Set("fog", FogOfWar.Save());
         }
 
         static void OnLoaded(CharacterSave.Data data)
         {
-            var calendar = GameCalendar.Ensure();
-            var cj = data.Get("calendar");
-            calendar.Load(string.IsNullOrEmpty(cj) ? null : JsonUtility.FromJson<CalendarState>(cj)?.whiteWinters);
-            var weather = WeatherSystem.Ensure();
-            var wj = data.Get("weather");
-            weather.Load(string.IsNullOrEmpty(wj) ? null : JsonUtility.FromJson<WeatherSystem.State>(wj));
+            GameCalendar.Ensure().ResetSeason();
             var fog = data.Get("fog");
             if (!string.IsNullOrEmpty(fog)) FogOfWar.Load(fog);
         }
 
         static void OnNewGame()
         {
-            GameCalendar.Ensure().Load(null);
-            WeatherSystem.Ensure().Load(null);
+            GameCalendar.Ensure().ResetSeason();
             FogOfWar.ResetAll();
         }
     }

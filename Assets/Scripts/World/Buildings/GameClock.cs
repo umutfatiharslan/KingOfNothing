@@ -107,7 +107,6 @@ namespace KingOfNothing.World.Buildings
 
         void OnNewDay()
         {
-            // Building wear now follows the weather of the day (WeatherSystem)
             DayPassed?.Invoke(Day);
         }
     }

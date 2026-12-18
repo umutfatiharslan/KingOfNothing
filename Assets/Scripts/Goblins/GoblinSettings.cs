@@ -97,6 +97,12 @@ namespace KingOfNothing.Goblins
         public KingOfNothing.World.SpawnableDefinition houseDefinition;
         public KingOfNothing.World.SpawnableDefinition towerDefinition;
 
+        [Header("Strength")]
+        [Tooltip("Every goblin's health and blows are multiplied by this (0.75 = a quarter weaker).")]
+        [Range(0.1f, 2f)] public float strength = 0.75f;
+        [Tooltip("No wandering groups, camp raids or Mother's raids before this game day (35 = the first two seasons).")]
+        public int peaceDays = 35;
+
         [Header("Level (1d20 + Weight of Time)")]
         [Tooltip("Weight of Time: +1 to the level roll every this many game days (max +5).")]
         public int weightOfTimeDays = 15;
@@ -121,12 +127,6 @@ namespace KingOfNothing.Goblins
         public float regenDelay = 30f;
         [Tooltip("A goblin flees below this share of its health (unless a Gift decides otherwise).")]
         [Range(0f, 1f)] public float fleeHealthShare = 0.2f;
-        [Tooltip("Night: walk x / perception + cells. Winter: walk x.")]
-        public float nightWalk = 1.1f;
-        public float nightPerception = 2f;
-        public float winterWalk = 0.9f;
-        [Tooltip("Spring: goblins see this much farther.")]
-        public float springPerception = 2f;
         [Tooltip("Base walk speed of a villager with Walk 10 (cells / s at x1).")]
         public float baseWalkSpeed = 2.4f;
         [Tooltip("Goblin village: radius of the circle the houses stand in = base + perHouse x sqrt(houses) cells; at least this many cells between two houses.")]
@@ -135,7 +135,7 @@ namespace KingOfNothing.Goblins
         public float campHouseGap = 3f;
         [Tooltip("Swamp and other slow ground: 0 = goblins slow down exactly like people, 1 = not at all. 0.35 = a little less than people.")]
         [Range(0f, 1f)] public float swampEase = 0.35f;
-        [Tooltip("Torch goblin: chance per hit to set a building / tree / bush alight (rain halves it); burn save DC.")]
+        [Tooltip("Torch goblin: chance per hit to set a building / tree / bush alight; burn save DC.")]
         [Range(0f, 1f)] public float torchIgnite = 0.15f;
         public int torchBurnDC = 12;
         [Tooltip("Seconds a torch stays out after the goblin stepped into water.")]
@@ -156,11 +156,8 @@ namespace KingOfNothing.Goblins
         public float ringMin = 40f;
         public float ringMax = 70f;
         public int maxGroups = 5;
-        public int maxGroupsSpring = 7;
-        [Tooltip("Days between new groups: normal, Winter, Spring.")]
+        [Tooltip("Days between new groups.")]
         public float groupEveryDays = 3f;
-        public float groupEveryDaysWinter = 5f;
-        public float groupEveryDaysSpring = 2f;
         public DiceSpec groupSize = new DiceSpec(1, 10, 0);
         [Tooltip("Groups grow by one every this many days (max).")]
         public int groupGrowthDays = 30;
@@ -169,8 +166,6 @@ namespace KingOfNothing.Goblins
         public Vector3Int wanderingMix = new Vector3Int(9, 13, 17);
         [Tooltip("Camp raid make-up (%): normal, torch, dynamite (rest TNT).")]
         public Vector3 campRaidMix = new Vector3(40, 25, 20);
-        [Tooltip("Night raid make-up (%).")]
-        public Vector3 nightRaidMix = new Vector3(35, 35, 20);
         [Tooltip("Mother's Children make-up (%).")]
         public Vector3 motherChildMix = new Vector3(50, 20, 15);
         [Tooltip("Roadside Trust convoys draw groups this much more.")]
@@ -180,7 +175,6 @@ namespace KingOfNothing.Goblins
         public float campMaterializeDistance = 60f;
         public float campSleepDistance = 100f;
         public float campHouseEveryDays = 15f;
-        public float campHouseEveryDaysSpring = 8f;
         public int obaAtHouses = 6;
         public int greatObaAtHouses = 12;
         public int maxHouses = 20;

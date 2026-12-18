@@ -53,30 +53,6 @@ namespace KingOfNothing.World.Objects
                 WorldObjectFactory.Create(stumpDefinition, origin, Vector2.zero, parent, map, configure: created => created.SetLinkedDefinition(tree));
         }
 
-        /// <summary>
-        /// The White Winter broke it (Zaman): the stump stays and grows back in spring, half of the wood falls.
-        /// </summary>
-        public void FellByWinter(float regrowHours)
-        {
-            var stumpDefinition = Definition != null ? Definition.Stump : null;
-            var map = MapData.Instance;
-            var origin = Cell;
-            var area = Area;
-            var parent = transform.parent;
-            var tree = Definition;
-            Remove();
-            if (stumpDefinition != null)
-            {
-                var stump = WorldObjectFactory.Create(stumpDefinition, origin, Vector2.zero, parent, map, configure: created => created.SetLinkedDefinition(tree)) as StumpObject;
-                if (stump != null) stump.BeginRegrow(regrowHours, 0f);
-            }
-            if (tree == null || tree.Drops == null || map == null) return;
-            var half = new System.Collections.Generic.List<DropEntry>();
-            foreach (var d in tree.Drops)
-                if (d != null && d.item != null && d.amount > 1) half.Add(new DropEntry(d.item, d.amount / 2, d.chance));
-            ItemDropper.Drop(half, area, parent, map);
-        }
-
         protected override void OnDepleted(GameObject instigator)
         {
             var stumpDefinition = Definition != null ? Definition.Stump : null;

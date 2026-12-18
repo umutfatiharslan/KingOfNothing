@@ -168,7 +168,6 @@ namespace KingOfNothing.Special
         readonly HashSet<string> edgeNoted = new HashSet<string>();
         readonly HashSet<string> wasInScream = new HashSet<string>();
         float nextTick;
-        bool screamOccupied;
         static SpecialSettings S => SpecialSettings.Current;
 
         public static void Ensure()
@@ -440,7 +439,6 @@ namespace KingOfNothing.Special
 
         void Update()
         {
-            if (screamOccupied) LightingOverlay.AddDarkness(0.3f);
             if (Time.time < nextTick) return;
             nextTick = Time.time + 0.5f;
             Tick(GameClock.HoursFromSeconds(0.5f * Mathf.Max(0f, Time.timeScale)));
@@ -487,7 +485,6 @@ namespace KingOfNothing.Special
                 // The Forest Piper
                 TickPiper(v);
             }
-            screamOccupied = occupied;
         }
 
         static bool IsResting(Activity a) => a == Activity.Recreation || a == Activity.Resting || a == Activity.Holding || a == Activity.Idle || a == Activity.Sleeping;

@@ -12,8 +12,8 @@ namespace KingOfNothing.Characters
 {
     /// <summary>
     /// The game save next to the edited map file (&lt;map&gt;_characters.json): the clock, every villager (stats with their
-    /// rolled values, mood, health, satiety, weather bar, inventory, titles, aptitudes, plan, priorities, journal,
-    /// counters), the sheep, the designations and named sections written by the other systems (calendar, weather,
+    /// rolled values, mood, health, satiety, inventory, titles, aptitudes, plan, priorities, journal,
+    /// counters), the sheep, the designations and named sections written by the other systems (
     /// fog of war, goblins, scrolls, economy, world features...). Saved every 30 seconds and when the game closes;
     /// saved dice values are never rolled again.
     /// </summary>
@@ -38,7 +38,6 @@ namespace KingOfNothing.Characters
             public List<StatType> aptitudes = new List<StatType>();
             public float health, satiety;
             public MoodState mood;
-            public ClimateState climate;
             public List<InventoryItem> inventory = new List<InventoryItem>();
             public TitleState titles;
             public bool wound;
@@ -163,7 +162,7 @@ namespace KingOfNothing.Characters
             if (v == null) return null;
             v.Stats.Load(s.stats);
             v.LoadFrom(s.id, s.name, s.age, (VillagerRole)s.role, (VillagerOrigin)s.origin);
-            v.LoadParts(s.identity, s.mood, s.climate, s.inventory, s.titles, s.aptitudes, s.wound, s.woundHealth);
+            v.LoadParts(s.identity, s.mood, s.inventory, s.titles, s.aptitudes, s.wound, s.woundHealth);
             v.LoadMemory(s.memory);
             v.LoadTraining(s.training);
             v.SetSchedule(s.schedule);
@@ -205,7 +204,6 @@ namespace KingOfNothing.Characters
                 health = v.Needs.Health.current,
                 satiety = v.Needs.Satiety.current,
                 mood = v.Mood,
-                climate = v.Climate,
                 titles = v.Titles,
                 wound = v.HasWound,
                 woundHealth = v.WoundHealth,

@@ -44,11 +44,11 @@ namespace KingOfNothing.Goblins
     }
 
     /// <summary>
-    /// The goblin side of the world (Goblinler 6): wandering groups appear every 3 days (Winter 5, Spring 2; at most 5,
-    /// Spring 7) in a ring 40-70 cells from the nearest player unit or building, out of sight; they roam, attack the
-    /// living things they see and turn into a raid when they see the village. Groups grow with time (+1 every 30
-    /// days, at most +3) and their goblins with the Weight of Time. No groups in the White Winter. Raids that are
-    /// wiped out count as repelled. All goblins and groups are saved with the game.
+    /// The goblin side of the world (Goblinler 6): wandering groups appear every 3 days (at most 5) in a ring 40-70
+    /// cells from the nearest player unit or building, out of sight; they roam, attack the living things they see and
+    /// turn into a raid when they see the village. Groups grow with time (+1 every 30 days, at most +3) and their
+    /// goblins with the Weight of Time. The first days (GoblinSettings.peaceDays, the first two seasons) bring no
+    /// groups and no raids. Raids that are wiped out count as repelled. All goblins and groups are saved with the game.
     /// </summary>
     public class GoblinDirector : MonoBehaviour
     {
@@ -272,24 +272,18 @@ namespace KingOfNothing.Goblins
             if (nextWanderingDay < 0f) nextWanderingDay = GameCalendar.Day + Interval();
             if (GameCalendar.Day < nextWanderingDay || hour != 12) return;
             nextWanderingDay = GameCalendar.Day + Interval();
-            if (GameCalendar.Season == Season.WhiteWinter) return;
+            // the first days are quiet: no wandering groups at all
+            if (InPeace) return;
             int wandering = 0;
             foreach (var g in groups.Values) if (g.kind == (int)GroupKind.Wandering) wandering++;
-            int max = GameCalendar.Season == Season.Spring ? S.maxGroupsSpring : S.maxGroups;
-            if (wandering >= max) return;
+            if (wandering >= S.maxGroups) return;
             SpawnWanderingGroup();
         }
 
-        static float Interval()
-        {
-            var s = S;
-            switch (GameCalendar.Season)
-            {
-                case Season.Winter: return s.groupEveryDaysWinter;
-                case Season.Spring: return s.groupEveryDaysSpring;
-                default: return s.groupEveryDays;
-            }
-        }
+        static float Interval() => S.groupEveryDays;
+
+        /// <summary>The first days of the world (peaceDays): no goblin band comes for the kingdom.</summary>
+        public static bool InPeace => GameCalendar.Day < S.peaceDays;
 
         /// <summary>A new wandering group in the spawn ring (1d10 + time, type by d20).</summary>
         public static GoblinGroup SpawnWanderingGroup()

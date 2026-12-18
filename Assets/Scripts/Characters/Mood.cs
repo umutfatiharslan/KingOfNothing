@@ -17,7 +17,7 @@ namespace KingOfNothing.Characters
         Golden,
         /// <summary>60% - 80%.</summary>
         Normal,
-        /// <summary>80% and above: walks fast and upright, hums while working.</summary>
+        /// <summary>80% and above: walks upright, hums while working.</summary>
         High,
     }
 
@@ -25,7 +25,6 @@ namespace KingOfNothing.Characters
     public enum MoodPassive
     {
         Homeless,
-        Rain,
         Bondage,
         SlavesInVillage,
         Prayer,
@@ -100,7 +99,6 @@ namespace KingOfNothing.Characters
             switch (kind)
             {
                 case MoodPassive.Homeless: return "Evsizlik";
-                case MoodPassive.Rain: return "Yağmur";
                 case MoodPassive.Bondage: return "Esaret";
                 case MoodPassive.SlavesInVillage: return "Köydeki köleler";
                 case MoodPassive.Prayer: return "Dua";
