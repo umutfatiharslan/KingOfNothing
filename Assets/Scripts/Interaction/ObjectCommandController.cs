@@ -243,10 +243,20 @@ namespace KingOfNothing.Interaction
             var loot = group.FindAll(IsLoot);
             if (loot.Count > 0)
             {
+                // Shift + click / Shift + drag selects many piles: they all go to the stores (or to a chosen place below)
+                var haulers = menuUnits.FindAll(u => u.Villager == null || (!u.Villager.IsCaptive && !u.Villager.IsBard));
+                bool auto = haulers.Count == 0;
+                if (auto) haulers = NearestFreeVillagers(loot[0].GroundPoint, Mathf.Min(3, loot.Count));
+                menu.Add(new MenuItem
+                {
+                    Label = (loot.Count == 1 ? "Depoya taşı" : $"Depoya taşı ({loot.Count})") + (auto && haulers.Count > 0 ? " (en yakın köylüler)" : haulers.Count == 0 ? " (köylü yok)" : ""),
+                    Enabled = haulers.Count > 0,
+                    Run = () => AssignHaul(haulers, loot),
+                });
                 var carriers = new List<Unit>(menuUnits);
                 menu.Add(new MenuItem
                 {
-                    Label = loot.Count == 1 ? "Ganimeti taşı" : $"Ganimeti taşı ({loot.Count})",
+                    Label = loot.Count == 1 ? "Ganimeti eline al" : $"Ganimeti eline al ({loot.Count})",
                     Enabled = hasUnits,
                     Run = () => AssignCarryLoot(carriers, loot),
                 });
@@ -259,9 +269,11 @@ namespace KingOfNothing.Interaction
             if (movable.Count > 0)
             {
                 var anchor = movable.Contains(target) ? target : movable[0];
+                bool piles = movable.TrueForAll(IsLoot);
                 menu.Add(new MenuItem
                 {
-                    Label = movable.Count == 1 ? "Taşı" : $"Taşı ({movable.Count})",
+                    Label = piles ? (movable.Count == 1 ? "Seçilen yere taşı" : $"Seçilen yere taşı ({movable.Count})") + (hasUnits ? "" : " (köylü seç)")
+                                  : movable.Count == 1 ? "Taşı" : $"Taşı ({movable.Count})",
                     Enabled = hasUnits,
                     Run = () => BeginPlacement(movable, anchor, PlacementMode.Carry),
                 });
@@ -406,6 +418,7 @@ namespace KingOfNothing.Interaction
             // The state of its features first (a field's crop, the fuel of a hearth or a campfire...)
             var lines = new List<string>();
             foreach (var f in b.GetComponents<BuildingFeature>()) f.Describe(lines);
+            if (b.IsAbandoned) lines.Insert(0, Building.AbandonedReason);
             foreach (var l in lines) menu.Add(new MenuItem { Label = l, Enabled = false });
             var workers = menuUnits.FindAll(IsWorker);
             var soldiers = menuUnits.FindAll(IsSoldier);
@@ -674,6 +687,74 @@ namespace KingOfNothing.Interaction
             return true;
         }
 
+        // ------------------------------------------------------------------ enemy menu
+
+        /// <summary>Right click on a goblin, a goblin house or tower, or a special being: attack and the other orders.</summary>
+        public void OpenEnemyMenu(ICombatTarget enemy, Vector2 screen, IReadOnlyList<Unit> units)
+        {
+            if (enemy == null) return;
+            menu.Clear();
+            menuUnits.Clear();
+            foreach (var u in units) if (u != null && !u.IsHidden) menuUnits.Add(u);
+            var fighters = menuUnits.FindAll(AttackJob.CanAttack);
+            var soldiers = fighters.FindAll(IsSoldier);
+            bool structure = enemy is KingOfNothing.Goblins.GoblinStructure;
+            string verb = structure ? "Yık" : "Saldır";
+            if (menuUnits.Count == 0)
+                menu.Add(new MenuItem { Label = $"{verb} (savaşabilen köylü seç)", Enabled = false });
+            else
+            {
+                var item = new MenuItem
+                {
+                    Label = fighters.Count > 0 ? $"{verb} ({fighters.Count})" : $"{verb} - seçilenlerden savaşabilen yok",
+                    Enabled = fighters.Count > 0,
+                    Run = () => AttackWith(fighters, enemy),
+                };
+                if (soldiers.Count > 0 && soldiers.Count < fighters.Count)
+                {
+                    item.Children.Add(new MenuItem { Label = $"{verb} (yalnızca askerler)", Run = () => AttackWith(soldiers, enemy) });
+                    item.Children.Add(new MenuItem { Label = $"{verb} (hepsi)", Run = () => AttackWith(fighters, enemy) });
+                }
+                menu.Add(item);
+            }
+            // The card of a living goblin
+            if (enemy is KingOfNothing.Goblins.Goblin goblin)
+                menu.Add(new MenuItem { Label = "Goblin kartını aç", Run = () => GoblinCardWindow.Show(goblin) });
+            if (menuUnits.Count > 0)
+                menu.Add(new MenuItem
+                {
+                    Label = "Uzak dur (geri çekil)",
+                    Run = () =>
+                    {
+                        Vector2 away = Settlement.Center;
+                        foreach (var u in menuUnits)
+                        {
+                            if (!UnitWorker.Hears(u)) continue;
+                            u.Worker?.ClearJobs();
+                            u.ClearWorkAnimation();
+                            u.MoveTo(away + Random.insideUnitCircle);
+                        }
+                    },
+                });
+            menu.Add(new MenuItem { Label = "Vazgeç" });
+            BeginMenu(enemy.DisplayName, screen);
+        }
+
+        static void AttackWith(List<Unit> fighters, ICombatTarget enemy)
+        {
+            var targets = new List<ICombatTarget> { enemy };
+            foreach (var u in fighters)
+            {
+                if (u == null) continue;
+                if (!UnitWorker.Hears(u))
+                {
+                    u.Villager?.Say(KingOfNothing.Visuals.PH.SymQuestion, 1f, true);
+                    continue;
+                }
+                u.Worker?.Assign(new AttackJob(targets));
+            }
+        }
+
         // ------------------------------------------------------------------ sheep menu
 
         /// <summary>Right click on a sheep: hunt, attack, mark for hunting, herd.</summary>
@@ -883,6 +964,46 @@ namespace KingOfNothing.Interaction
         }
 
         /// <summary>Every pile goes to the nearest free character (one pile per character).</summary>
+        /// <summary>The nearest villagers who can carry (not soldiers on duty, not captives), for orders given with nobody selected.</summary>
+        static List<Unit> NearestFreeVillagers(Vector2 from, int count)
+        {
+            var list = new List<Unit>();
+            foreach (var v in Villager.All)
+            {
+                if (v == null || !v.IsAlive || v.IsCaptive || v.IsBard || v.IsSoldier) continue;
+                var u = v.GetComponent<Unit>();
+                if (u != null && !u.IsHidden) list.Add(u);
+            }
+            list.Sort((a, b) => (((Vector2)a.transform.position) - from).sqrMagnitude.CompareTo((((Vector2)b.transform.position) - from).sqrMagnitude));
+            if (list.Count > count) list.RemoveRange(count, list.Count - count);
+            return list;
+        }
+
+        /// <summary>Every pile to the nearest store with room: shared out among the haulers, each one's piles queued.</summary>
+        static void AssignHaul(List<Unit> units, List<WorldObject> piles)
+        {
+            units.RemoveAll(u => u == null);
+            piles.RemoveAll(p => p == null || p.IsCarried);
+            if (units.Count == 0) return;
+            var started = new HashSet<Unit>();
+            var rest = new List<WorldObject>(piles);
+            int turn = 0;
+            while (rest.Count > 0)
+            {
+                var u = units[turn++ % units.Count];
+                // the pile nearest to where this hauler will be
+                int best = 0;
+                float bestDistance = float.MaxValue;
+                for (int i = 0; i < rest.Count; i++)
+                {
+                    float d = Vector2.Distance(u.transform.position, rest[i].GroundPoint);
+                    if (d < bestDistance) { bestDistance = d; best = i; }
+                }
+                u.Worker.Assign(new HaulJob(rest[best]), !started.Add(u));
+                rest.RemoveAt(best);
+            }
+        }
+
         void AssignCarryLoot(List<Unit> units, List<WorldObject> piles)
         {
             units.RemoveAll(u => u == null);

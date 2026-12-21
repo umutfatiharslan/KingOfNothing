@@ -259,6 +259,17 @@ namespace KingOfNothing.World
             }
         }
 
+        /// <summary>The finished look of an abandoned kingdom's building: the black palette (falls back to the player's).</summary>
+        public Sprite AbandonedSprite
+        {
+            get
+            {
+                int c = (int)KingOfNothing.Game.PlayerColor.Black;
+                if (colorSprites != null && c < colorSprites.Length && colorSprites[c] != null) return colorSprites[c];
+                return FinishedSprite;
+            }
+        }
+
         /// <summary>Health from which the finished sprite is shown while building (the highest construction stage).</summary>
         public int ConstructionLookHealth
         {

@@ -146,16 +146,16 @@ namespace KingOfNothing.Characters
         }
 
         /// <summary>Starts a new game with the chosen villagers at the start of the map.</summary>
-        public void StartNewGame(List<CharacterSave.VillagerSave> chosen)
+        public void StartNewGame(List<CharacterSave.VillagerSave> chosen, Vector2? at = null)
         {
             ClearAll();
             var start = generator.StartCell;
-            if (start.x < 0)
+            if (!at.HasValue && start.x < 0)
             {
                 Debug.LogWarning("[StartingPartySpawner] The map has no valid start cell.", this);
                 return;
             }
-            Vector2 center = MapData.CellCenter(start);
+            Vector2 center = at ?? MapData.CellCenter(start);
             int n = chosen != null ? chosen.Count : 0;
             for (int i = 0; i < n; i++)
             {

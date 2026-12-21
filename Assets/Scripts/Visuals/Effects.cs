@@ -38,6 +38,8 @@ namespace KingOfNothing.Visuals
         public Sprite[] waterSplash = new Sprite[0];
         [Tooltip("Units/Extra/Heal Effect (priest healing).")]
         public Sprite[] heal = new Sprite[0];
+        [Tooltip("How far (world units at scale 1) the heal ring sits below the middle of its frame: the ring is centred on the feet with this.")]
+        public float healRingDrop = 0.5f;
         [Tooltip("UI swords (broken weapons stuck in the ground at duel spots).")]
         public Sprite[] brokenWeapons = new Sprite[0];
         [Tooltip("Old pack dynamite stick (thrown by dynamite goblins).")]
@@ -102,6 +104,8 @@ namespace KingOfNothing.Visuals
             public float StartScale, EndScale;
             public Transform Follow;
             public Vector2 FollowOffset;
+            // Drawn just behind the followed body (heal ring under a character)
+            public bool Behind;
         }
 
         static Effects instance;
@@ -161,6 +165,23 @@ namespace KingOfNothing.Visuals
             r.sortingOrder = MapSorting.Order(position.x, position.y - 0.6f);
             fx.active.Add(new Shot { Renderer = r, Frames = frames, Fps = Mathf.Max(1f, fps), Follow = follow,
                 FollowOffset = follow != null ? position - (Vector2)follow.position : Vector2.zero });
+        }
+
+        /// <summary>
+        /// The heal ring on a character: centred exactly on the feet and drawn just behind the body, so it circles the
+        /// healed one from below (it follows them while it plays).
+        /// </summary>
+        public static void HealRing(Transform target, float scale = 0.8f)
+        {
+            if (target == null) return;
+            Vector2 feet = target.position;
+            var frames = EffectLibrary.Current.Frames(FxKind.Heal);
+            Vector2 at = feet + new Vector2(0f, EffectLibrary.Current.healRingDrop * scale);
+            Play(FxKind.Heal, at, scale, null, 12f, target);
+            if (frames == null || frames.Length == 0) return;
+            var last = Instance.active[Instance.active.Count - 1];
+            last.Behind = true;
+            last.Renderer.sortingOrder = MapSorting.Order(feet.x, feet.y + 0.02f);
         }
 
         static Color DefaultTint(FxKind kind)
@@ -235,7 +256,11 @@ namespace KingOfNothing.Visuals
                     if (!done)
                     {
                         s.Renderer.sprite = s.Frames[frame];
-                        if (s.Follow != null) s.Renderer.transform.position = (Vector2)s.Follow.position + s.FollowOffset;
+                        if (s.Follow != null)
+                        {
+                            s.Renderer.transform.position = (Vector2)s.Follow.position + s.FollowOffset;
+                            if (s.Behind) s.Renderer.sortingOrder = MapSorting.Order(s.Follow.position.x, s.Follow.position.y + 0.02f);
+                        }
                     }
                 }
                 if (!done) continue;

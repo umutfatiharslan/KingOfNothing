@@ -57,6 +57,7 @@ namespace KingOfNothing.Game
             KingOfNothing.Lore.Archive.Ensure();
             KingOfNothing.World.Features.WorldFeatures.Ensure();
             WorldFeatureGenerator.Ensure();
+            AbandonedKingdoms.Ensure();
             KingOfNothing.Special.ZoneSystem.Ensure();
             KingOfNothing.Special.SpecialSheep.Ensure();
             // Economy

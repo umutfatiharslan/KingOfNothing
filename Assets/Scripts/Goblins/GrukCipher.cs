@@ -113,14 +113,14 @@ namespace KingOfNothing.Goblins
         public static string CardName(Goblin g)
         {
             if (g == null) return "";
-            int layer = GoblinKnowledge.Layer;
+            int layer = GoblinKnowledge.ShownLayer;
             string title = g.Type == GoblinType.CampChief ? "Oba Başı" : g.Type == GoblinType.GreatChief ? "Büyük Şef" : null;
             if (title == null) return g.GoblinName;
             return layer >= 1 ? $"{title} {g.GoblinName}" : $"{Word(title.Split(' ')[0])} {g.GoblinName}";
         }
 
         /// <summary>The type line of the card (human from the first Gruk scroll on).</summary>
-        public static string TypeLine(Goblin g) => g == null ? "" : GoblinKnowledge.Layer >= 1 ? g.Block.typeName : Render(g.Block.typeName, 0f);
+        public static string TypeLine(Goblin g) => g == null ? "" : GoblinKnowledge.ShownLayer >= 1 ? g.Block.typeName : Render(g.Block.typeName, 0f);
 
         /// <summary>Up to three short odd lines of the goblin's journal (hints of its type, level and Gifts).</summary>
         public static List<string> Journal(Goblin g)
@@ -150,9 +150,9 @@ namespace KingOfNothing.Goblins
             {
                 var gift = g.Carried[0];
                 var info = Gifts.Info(gift);
-                if (info != null) lines.Add(GoblinKnowledge.Knows(gift) ? info.Card : "Gruk grok. Gruk.");
+                if (info != null) lines.Add(GoblinKnowledge.ShowsGift(gift) ? info.Card : "Gruk grok. Gruk.");
             }
-            float share = GoblinKnowledge.HumanShare;
+            float share = GoblinKnowledge.ShownHumanShare;
             for (int i = 0; i < lines.Count; i++)
             {
                 // the Last Judgement's words are never translated; the half-transformed keep some human words
@@ -190,6 +190,14 @@ namespace KingOfNothing.Goblins
         public static bool Knows(Gift g) => st.learned.Contains((int)g);
         public static IEnumerable<Gift> Learned { get { foreach (var g in st.learned) yield return (Gift)g; } }
         public static bool HasSeen(GoblinType t) => st.seenTypes.Contains((int)t);
+
+        // What the screens show. Developer mode reads everything (names, types, journals, Gifts) without changing
+        // what the village knows: the scrolls and the kills still teach as before, and normal mode hides it again.
+        public static bool Revealed => KingOfNothing.Core.GameModeManager.IsDeveloperMode;
+        public static int ShownLayer => Revealed ? 3 : Layer;
+        public static float ShownHumanShare => Revealed ? 1f : HumanShare;
+        public static bool ShowsGift(Gift g) => Revealed || Knows(g);
+        public static bool ShowsType(GoblinType t) => Revealed || HasSeen(t);
 
         public static void Ensure()
         {
@@ -310,7 +318,7 @@ namespace KingOfNothing.Goblins
             else if (g.MotherChild || g.Type == GoblinType.Mother) line = "Kızıl Göl";
             else if (g.Type == GoblinType.LastJudgement || g.Type == GoblinType.ChainGuard) line = "Zincirli Kafile";
             else line = "Başıboş Sürü";
-            return GoblinKnowledge.Layer >= 1 ? line : GrukCipher.Render(line, 0f);
+            return GoblinKnowledge.ShownLayer >= 1 ? line : GrukCipher.Render(line, 0f);
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

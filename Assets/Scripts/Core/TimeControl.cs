@@ -11,7 +11,7 @@ namespace KingOfNothing.Core
     /// </summary>
     public static class TimeControl
     {
-        public static readonly float[] Speeds = { 1f, 2f, 10f };
+        public static readonly float[] Speeds = { 1f, 2f, 10f, 24f };
 
         static readonly HashSet<object> pausers = new HashSet<object>();
         static readonly HashSet<object> readers = new HashSet<object>();

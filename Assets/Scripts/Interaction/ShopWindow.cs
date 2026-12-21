@@ -106,7 +106,7 @@ namespace KingOfNothing.Interaction
             if (!IsOpen) return;
             rect.x = (Screen.width - rect.width) * 0.5f;
             rect.y = Mathf.Max(30f, Screen.height * 0.12f);
-            rect = GUILayout.Window(WindowId, rect, Draw, merchant.IsRed ? "Kızıl Tüccar" : "Gezgin Tüccar", PaperUi.PaperWindow, GUILayout.Width(620f));
+            rect = GUILayout.Window(WindowId, rect, Draw, merchant.Title, PaperUi.PaperWindow, GUILayout.Width(620f));
             ScreenUi.Block(rect);
         }
 
@@ -121,7 +121,7 @@ namespace KingOfNothing.Interaction
             {
                 GUILayout.Label($"Hazine: {coins} altın", PaperUi.InkBold);
                 GUILayout.FlexibleSpace();
-                if (!m.IsRed) GUILayout.Label($"Tüccarın kesesi: {m.Purse} altın", PaperUi.Ink);
+                if (!m.SellsSlaves) GUILayout.Label($"Tüccarın kesesi: {m.Purse} altın", PaperUi.Ink);
             }
             if (!m.IsRed)
             {
@@ -140,7 +140,7 @@ namespace KingOfNothing.Interaction
                 if (g.stock <= 0) continue;
                 using (new GUILayout.HorizontalScope())
                 {
-                    GUILayout.Label(g.kind == GoodsKind.Slave ? $"{g.name} — {SlaveSummary(g)}" : g.name, PaperUi.Ink, GUILayout.Width(280f));
+                    GUILayout.Label(g.kind == GoodsKind.Slave ? $"{g.name} — {SlaveSummary(m, g)}" : g.name, PaperUi.Ink, GUILayout.Width(280f));
                     GUILayout.Label($"{m.PriceOf(g):0} altın", PaperUi.InkBold, GUILayout.Width(80f));
                     GUILayout.Label(g.stock > 1 ? $"x{g.stock}" : "", PaperUi.InkSmall, GUILayout.Width(36f));
                     if (GUILayout.Button("Al", PaperUi.Button, GUILayout.Width(50f))) message = m.Buy(g, bargainer) ?? "Alındı.";
@@ -155,7 +155,7 @@ namespace KingOfNothing.Interaction
                     }
                 }
             }
-            if (!m.IsRed)
+            if (!m.SellsSlaves)
             {
                 GUILayout.Space(8f);
                 GUILayout.Label("Tüccarın aldıkları", PaperUi.InkBold);
@@ -219,9 +219,9 @@ namespace KingOfNothing.Interaction
         }
 
         /// <summary>A slave's strongest stats (the merchant shows them like a horse's teeth).</summary>
-        static string SlaveSummary(Goods g)
+        static string SlaveSummary(Merchant m, Goods g)
         {
-            var convoy = RedMerchant.Convoy;
+            var convoy = m.Convoy;
             if (g.slaveIndex < 0 || g.slaveIndex >= convoy.Count || convoy[g.slaveIndex] == null) return "";
             var stats = new List<StatProgress>(convoy[g.slaveIndex].stats);
             stats.RemoveAll(s => s == null || StatInfo.IsInnate(s.type));

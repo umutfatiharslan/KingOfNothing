@@ -444,6 +444,8 @@ MonoBehaviour:
   dynamiteSprite: {fileID: -1267155252, guid: f025001959fb3c645b415aed31749b97, type: 3}
   houseDefinition: {fileID: 11400000, guid: 17620b2a2a30b994da6d73082f04260e, type: 2}
   towerDefinition: {fileID: 11400000, guid: 2c8969918fc38b24a84636b79e180770, type: 2}
+  strength: 0.75
+  peaceDays: 35
   weightOfTimeDays: 15
   weightOfTimeMax: 5
   levelI: 6
@@ -462,11 +464,11 @@ MonoBehaviour:
   motherChildTint: {r: 0.702, g: 0.255, b: 0.184, a: 1}
   regenDelay: 30
   fleeHealthShare: 0.2
-  nightWalk: 1.1
-  nightPerception: 2
-  winterWalk: 0.9
-  springPerception: 2
   baseWalkSpeed: 2.4
+  campRadiusBase: 4
+  campRadiusPerHouse: 2.2
+  campHouseGap: 3
+  swampEase: 0.35
   torchIgnite: 0.15
   torchBurnDC: 12
   torchWaterSeconds: 30
@@ -484,10 +486,7 @@ MonoBehaviour:
   ringMin: 40
   ringMax: 70
   maxGroups: 5
-  maxGroupsSpring: 7
   groupEveryDays: 3
-  groupEveryDaysWinter: 5
-  groupEveryDaysSpring: 2
   groupSize:
     count: 1
     sides: 10
@@ -496,13 +495,11 @@ MonoBehaviour:
   groupGrowthMax: 3
   wanderingMix: {x: 9, y: 13, z: 17}
   campRaidMix: {x: 40, y: 25, z: 20}
-  nightRaidMix: {x: 35, y: 35, z: 20}
   motherChildMix: {x: 50, y: 20, z: 15}
   convoyAttraction: 1.5
   campMaterializeDistance: 60
   campSleepDistance: 100
   campHouseEveryDays: 15
-  campHouseEveryDaysSpring: 8
   obaAtHouses: 6
   greatObaAtHouses: 12
   maxHouses: 20

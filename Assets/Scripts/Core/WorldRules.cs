@@ -20,6 +20,27 @@ namespace KingOfNothing.Core
     }
 
     /// <summary>The hours of the parts of the day (only names on the clock; night has no effect on the game).</summary>
+    /// <summary>One line of the merchants' price list: what he asks, what he pays, how many make a bundle, his stock.</summary>
+    [Serializable]
+    public class PriceLine
+    {
+        [Tooltip("Gold coins the merchant asks for one bundle.")]
+        [Min(0f)] public float sell;
+        [Tooltip("Gold coins the merchant pays for one bundle (0 = he does not buy it).")]
+        [Min(0f)] public float buy;
+        [Min(1)] public int bundle = 1;
+        [Tooltip("Bundles he brings on a visit.")]
+        public DiceSpec stock;
+
+        public PriceLine(float sell, float buy, int bundle, DiceSpec stock)
+        {
+            this.sell = sell;
+            this.buy = buy;
+            this.bundle = bundle;
+            this.stock = stock;
+        }
+    }
+
     [Serializable]
     public class DayPhaseTable
     {
@@ -83,6 +104,8 @@ namespace KingOfNothing.Core
         public int spreadThreshold = 11;
         [Tooltip("Share of max HP a burning object loses every spread interval (buildings, trees).")]
         [Range(0.01f, 1f)] public float burnDamageShare = 0.05f;
+        [Tooltip("Game hours the flames of a building last before they die out by themselves (no one pours water).")]
+        [Min(0.1f)] public float buildingBurnHours = 0.75f;
         [Tooltip("Water buckets needed to put out a burning bush / tree / building (a smouldering one needs one).")]
         public int bucketsBush = 1;
         public int bucketsTree = 2;
@@ -134,6 +157,9 @@ namespace KingOfNothing.Core
         public DiceSpec merchantRepeat = new DiceSpec(2, 4, 3);
         public DiceSpec redMerchantFirst = new DiceSpec(2, 6, 8);
         public DiceSpec redMerchantRepeat = new DiceSpec(2, 6, 6);
+        [Tooltip("The slave merchants (many of them, unlike the one Red Merchant).")]
+        public DiceSpec slaveMerchantFirst = new DiceSpec(3, 6, 6);
+        public DiceSpec slaveMerchantRepeat = new DiceSpec(2, 6, 8);
         public DiceSpec roadsideTrustFirst = new DiceSpec(6, 8, 8);
         public DiceSpec roadsideTrustRepeat = new DiceSpec(3, 10, 11);
         [Tooltip("The Oldest Tale: from this day every morning d20 = 20 brings it (once per world).")]
@@ -142,6 +168,38 @@ namespace KingOfNothing.Core
         public DiceSpec lanternRegrow = new DiceSpec(2, 6, 3);
         [Tooltip("Sheep's Pleas: one winter night out of 1d10 (rolled every winter).")]
         public DiceSpec sheepPleasNight = new DiceSpec(1, 10, 0);
+
+        [Header("Merchants: the wandering merchant's price list (gold coins per bundle)")]
+        public PriceLine bread = new PriceLine(3f, 1f, 1, new DiceSpec(2, 6, 2));
+        public PriceLine rawMeat = new PriceLine(2f, 1f, 1, new DiceSpec(1, 6, 1));
+        public PriceLine rawFish = new PriceLine(2f, 1f, 1, new DiceSpec(1, 6, 1));
+        public PriceLine cookedMeat = new PriceLine(5f, 2f, 1, new DiceSpec(1, 4, 1));
+        public PriceLine cookedFish = new PriceLine(4f, 2f, 1, new DiceSpec(1, 4, 1));
+        public PriceLine vegetable = new PriceLine(3f, 1f, 5, new DiceSpec(1, 4, 1));
+        public PriceLine fruit = new PriceLine(3f, 1f, 5, new DiceSpec(1, 4, 1));
+        public PriceLine seed = new PriceLine(4f, 2f, 5, new DiceSpec(1, 3, 0));
+        public PriceLine wood = new PriceLine(6f, 3f, 10, new DiceSpec(1, 4, 1));
+        public PriceLine stone = new PriceLine(9f, 4f, 10, new DiceSpec(1, 4, 0));
+        public PriceLine smallBone = new PriceLine(4f, 2f, 1, new DiceSpec(1, 4, 0));
+        public PriceLine skull = new PriceLine(14f, 7f, 1, new DiceSpec(1, 2, -1));
+        public PriceLine sheep = new PriceLine(12f, 6f, 1, new DiceSpec(1, 2, 0));
+        [Tooltip("Chance (d20 at or above) that he brings sheep.")]
+        public int sheepMin = 15;
+        [Tooltip("The merchant's purse: what he can pay for the kingdom's goods.")]
+        public DiceSpec merchantPurse = new DiceSpec(4, 100, 0);
+        public DiceSpec merchantPatience = new DiceSpec(1, 4, 2);
+        public DiceSpec sealedScrollPrice = new DiceSpec(4, 10, 18);
+        public DiceSpec inscriptionPrice = new DiceSpec(6, 10, 40);
+        public DiceSpec inscriptionBuy = new DiceSpec(3, 10, 20);
+        public DiceSpec mercenaryPrice = new DiceSpec(3, 20, 30);
+
+        [Header("Merchants: slaves")]
+        [Tooltip("Slaves a slave merchant brings, and the price of each.")]
+        public DiceSpec slaveCount = new DiceSpec(1, 3, 1);
+        public DiceSpec slavePrice = new DiceSpec(4, 20, 40);
+        [Tooltip("The Red Merchant's convoy and prices (his prices ignore the reputation).")]
+        public DiceSpec redSlaveCount = new DiceSpec(1, 4, 1);
+        public DiceSpec redSlavePrice = new DiceSpec(3, 20, 30);
 
         [Header("Migration (my rule: occasional newcomers)")]
         [Tooltip("Days between two migration checks.")]

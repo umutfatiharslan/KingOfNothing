@@ -239,7 +239,7 @@ namespace KingOfNothing.Special
                 case 1:
                     health = maxHealth;
                     HealthBar.NotifyUnit(this);
-                    Effects.Play(FxKind.Heal, GroundPoint, 1.2f);
+                    Effects.HealRing(transform, 1f);
                     break;
                 case 2:
                     foreach (var v in near)

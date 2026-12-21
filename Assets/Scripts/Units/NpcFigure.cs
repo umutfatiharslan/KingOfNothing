@@ -9,7 +9,7 @@ using UnityEngine;
 namespace KingOfNothing.Units
 {
     /// <summary>
-    /// A simple figure that is not a member of the kingdom (a merchant, a pack animal, a slave of a convoy, an escorted
+    /// A simple figure that is not a member of the kingdom (a merchant, a slave of a convoy, a stray warrior, an escorted
     /// traveller): a placeholder square (or a sprite) with its name, walking on the map, with health. Goblins can hunt
     /// it; the kingdom can attack it (the owners decide what that means).
     /// </summary>
@@ -18,7 +18,7 @@ namespace KingOfNothing.Units
         public static readonly List<NpcFigure> All = new List<NpcFigure>();
 
         public string Name = "Yolcu";
-        public string PlaceholderId = PH.PackAnimal;
+        public string PlaceholderId = PH.Traveller;
         public float Speed = 2f;
         public int Armor = 10;
         public bool GoblinPrey = true;
@@ -98,6 +98,61 @@ namespace KingOfNothing.Units
         public void SetColor(Color c) => look?.SetColor(c);
         public void SetLabel(string text) => look?.SetLabelText(text);
 
+        // ------------------------------------------------------------------ drawn with a pack's character sprites
+
+        SpriteRenderer body;
+        PawnAnimationSet animations;
+        InteractionTool weapon;
+        float animTime, attackUntil;
+        bool facingLeft;
+
+        /// <summary>
+        /// Draws the figure with the animations of a class (idle, run and the weapon's blow) instead of the
+        /// placeholder: merchants as villagers, the stray warriors as black warriors, lancers and archers.
+        /// </summary>
+        public void UseAnimations(PawnAnimationSet set, InteractionTool weaponTool = InteractionTool.Auto)
+        {
+            if (set == null || set.idle == null || set.idle.Length == 0) return;
+            animations = set;
+            weapon = weaponTool;
+            if (body == null)
+            {
+                var go = new GameObject("Body");
+                go.transform.SetParent(transform, false);
+                go.transform.localPosition = new Vector3(0f, 0.5f, 0f);
+                body = go.AddComponent<SpriteRenderer>();
+            }
+            body.sprite = set.idle[0];
+            look?.SetVisible(false);
+        }
+
+        /// <summary>A blow of its weapon (shown for the given seconds).</summary>
+        public void PlayAttack(float seconds) => attackUntil = Time.time + Mathf.Max(0.2f, seconds);
+
+        public void Face(Vector2 direction)
+        {
+            if (Mathf.Abs(direction.x) > 0.01f) facingLeft = direction.x < 0f;
+        }
+
+        void Animate()
+        {
+            if (body == null || animations == null) return;
+            animTime += Time.deltaTime;
+            bool hidden = FogOfWar.IsHidden(transform.position);
+            body.enabled = !hidden;
+            if (hidden) return;
+            Sprite[] frames = animations.idle;
+            if (Time.time < attackUntil)
+            {
+                var tool = animations.ForTool(weapon);
+                if (tool != null && tool.interact != null && tool.interact.Length > 0) frames = tool.interact;
+            }
+            else if (moving && animations.run != null && animations.run.Length > 0) frames = animations.run;
+            if (frames != null && frames.Length > 0) body.sprite = frames[(int)(animTime * animations.framesPerSecond) % frames.Length];
+            body.flipX = facingLeft;
+            body.sortingOrder = MapSorting.Order(transform.position.x, transform.position.y);
+        }
+
         public void MoveTo(Vector2 point)
         {
             destination = point;
@@ -108,6 +163,7 @@ namespace KingOfNothing.Units
 
         void Update()
         {
+            Animate();
             if (dead || !moving) return;
             if (status != null && (status.Disabled || status.IsImmobile)) return;
             Vector2 p = transform.position;
@@ -119,6 +175,7 @@ namespace KingOfNothing.Units
                 moving = false;
                 return;
             }
+            Face(to);
             var next = p + to.normalized * step;
             var map = MapData.Instance;
             if (map != null && map.IsReady && !map.IsWalkable(MapData.WorldToCell(next)))

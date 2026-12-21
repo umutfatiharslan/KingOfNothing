@@ -120,6 +120,8 @@ namespace KingOfNothing.Goblins
             new Color(0.478f, 0.361f, 0.227f), new Color(0.353f, 0.4f, 0.314f),
         };
         public Vector2 sizeRange = new Vector2(0.9f, 1.1f);
+        [Tooltip("Every goblin is drawn at x1 (the rolled size and the size of its kind are not shown; gifts still change it).")]
+        public bool sameSizeForAll = true;
         public Color motherChildTint = new Color(0.702f, 0.255f, 0.184f);
 
         [Header("Behaviour")]

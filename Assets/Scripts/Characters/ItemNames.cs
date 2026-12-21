@@ -93,7 +93,7 @@ namespace KingOfNothing.Characters
             cacheFrame = Time.frameCount;
             var c = CharacterSettings.Current;
             Add(c.rawMeat); Add(c.cookedMeat); Add(c.masterMeat); Add(c.bread); Add(c.rawFish); Add(c.cookedFish);
-            Add(c.vegetable); Add(c.fruit); Add(c.grain); Add(c.seed); Add(c.wool); Add(c.smallBone); Add(c.skull);
+            Add(c.vegetable); Add(c.fruit); Add(c.grain); Add(c.seed); Add(c.smallBone); Add(c.skull);
             Add(c.wood); Add(c.stone); Add(c.goldOre);
             var map = MapData.Instance;
             if (map != null && map.Gameplay != null)

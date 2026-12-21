@@ -256,7 +256,7 @@ namespace KingOfNothing.Interaction
             foreach (var g in Gifts.Pool)
             {
                 var info = Gifts.Info(g);
-                if (info == null || !GoblinKnowledge.Knows(g))
+                if (info == null || !GoblinKnowledge.ShowsGift(g))
                 {
                     Unknown();
                     continue;
@@ -269,7 +269,7 @@ namespace KingOfNothing.Interaction
             foreach (var g in new[] { Gift.BottomlessWomb, Gift.OldBlood, Gift.FlutesLullaby, Gift.OwnerOfAllLives })
             {
                 var info = Gifts.Info(g);
-                if (info == null || !GoblinKnowledge.Knows(g))
+                if (info == null || !GoblinKnowledge.ShowsGift(g))
                 {
                     Unknown();
                     continue;
@@ -285,10 +285,10 @@ namespace KingOfNothing.Interaction
             bool any = false;
             foreach (GoblinType t in System.Enum.GetValues(typeof(GoblinType)))
             {
-                if (!GoblinKnowledge.HasSeen(t)) continue;
+                if (!GoblinKnowledge.ShowsType(t)) continue;
                 any = true;
                 var b = s.Stats(t);
-                string name = GoblinKnowledge.Layer >= 1 ? b.typeName : GrukCipher.Render(b.typeName, 0f);
+                string name = GoblinKnowledge.ShownLayer >= 1 ? b.typeName : GrukCipher.Render(b.typeName, 0f);
                 GUILayout.Label(name, PaperUi.InkBold);
                 GUILayout.Label($"ZS {b.armorClass} · İsabet +{b.hitBonus} · Can ~{Mathf.RoundToInt(b.health.Average)} · Hasar ~{Mathf.RoundToInt(b.damage.Average)} · {b.interval:0.0#} sn", PaperUi.InkSmall);
             }

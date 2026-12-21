@@ -5,6 +5,49 @@ Tiny Swords asset'leriyle yapılan 2D krallık kurma + hafif RTS oyunu (bitirme 
 Parşömenler, Tüccarlar ve Ekonomi, Özel Karakterler, Authority, Asset Listesi, Evren Bilgisi. Oyundaki bütün yazılar
 Türkçe; kod ve yorumlar İngilizce.
 
+## kon18 güncellemesinden sonra (bir kez yapılacaklar)
+
+1. Unity'yi açın; asset kurucusu kendiliğinden çalışır (Dead_Skull, dev kemikler, Zincir Muhafızı'nın siyah mızraklı
+   görünüşü). Kendiliğinden çalışmadıysa **Create Default Map Assets**'i bir kez çalıştırın.
+2. İsterseniz `Assets/Data/World/Spawnables/Wool.asset` (ve .meta) dosyasını silin: koyun yünü artık oyunda yok.
+3. Değişiklikleri görmek için **yeni oyun** başlatın (kale, harabeler, kemikler ve başıboş savaşçılar dünya kurulurken
+   yerleşir).
+
+### kon18'de değişenler
+
+- **Askerler goblinlere kendiliğinden saldırır**: asker ve paralı savaşçılar dışarıdayken 7 hücre içine giren goblinin
+  üstüne yürür (`Character Settings → Soldier Aggro Radius`).
+- **Gobline sağ tık**: Saldır (seçili savaşabilenler; askerler / hepsi), Goblin kartını aç, Uzak dur; goblin evi / kulesi
+  için Yık. Sol tık goblin kartını açar.
+- **Binada yangın** kendiliğinden 0,75 saatte söner (`World Rules → Building Burn Hours`).
+- **Rahibin şifası** halkası karakterin tam ayaklarının altında, gövdesinin arkasında oynar.
+- **Kale ile başlangıç**: her yeni oyunda adil bir yer seçilir (harita kenarından, goblinlerden uzak, yakında ağaç ve taş
+  var); Kale orada hazır durur, kamera ve ilk köylüler kapısında başlar (`Gameplay Settings → Start of the game`).
+- **Terk edilmiş yerleşkeler** (eski "harabe"): x2,5 sayıda; binalar oyuncunun yerleştirme kurallarıyla konur (üst üste,
+  suya, kenara, ağaç / taş / dekor üstüne binmez), **siyah** renkte ve adları normal bina adı. Yerleşkenin yıkık binalarının
+  hepsi onarılınca ya da yıkılınca ayaktakiler oyuncunun rengine döner ve kullanılır. Köprüler yalnız suyun üstünde: su
+  kenarındaki yerleşkelerde dar bir suyun üstünden geçen köprü ya da kısa bir iskele (bazısı yıkık).
+- **Kafatası = Dead_Skull**, kemikler Bone1 / Bone2: dünyaya kafatası + çevresinde 0-3 kemik serpilir; Dev Kafatası x4;
+  dev kemikler Bone1 / Bone2 x6; bir yerde 5-10 dev kemikten **Dev Kemik Mezarlığı**.
+- **Mühürlü Küp** haritadan kalktı (vadi yalnız hikâye yeri).
+- **Başıboş Savaşçılar** siyah savaşçı / mızraklı / okçu çizimleriyle; çadırları, ateşleri yok, birkaç saatte bir başka
+  yere yürürler (tutulduklarında da siyah kalırlar). **Zincir Muhafızları** siyah mızraklı.
+- **x24 hız** (tuş 4) ve kamera bütün harita ekrana sığana kadar uzaklaşır.
+- **Geliştirici modu**: goblin kartında adlar, türler, günlük ve bütün Gift'ler açık yazılır (normal modda yine gizli;
+  parşömenler ve öldürme sayıları her modda aynı işler). Geliştirici panelinde **Olayı hemen başlat** (Gezgin Tüccar,
+  Köle Tüccarı, Kızıl Tüccar, Gülen Şövalye, Goblin akını) ve **Canlılar** aracında goblin için seviye ve Gift seçimi.
+- **Uyku**: köylü yalnız 30 hücre içindeki bir eve (ya da yerleşkeye) uyumaya gider; uzaktaysa işine devam eder.
+- **Herkes x1 boyda**: köylülerin gövdesi düzeltilir, goblinlerin hepsi aynı boyda (`Goblin Settings → Same Size For All`).
+- **Malzemeleri toplu taşıma**: Shift + tık / Shift + sürükle ile seçilen yığınlara sağ tık → **Depoya taşı** (seçili
+  köylüler, yoksa en yakın köylüler) ya da **Seçilen yere taşı**.
+- **Tüccarlar**: Gezgin Tüccar (mal, parşömen, paralı asker; malı alır), **Köle Tüccarları** (çok sayıda; yalnız köle
+  satar, pazarlık edilir) ve tek olan **Kızıl Tüccar**. Yük hayvanı yok, hepsi köylü çiziminde yürür; fiyat listesi
+  `World Rules → Merchants` altında. Gezgin Tüccar'ın malları artık gerçekten gelir (önceden boş geliyordu). Koyun yünü
+  oyundan kaldırıldı.
+- **Karakter kitabı**: yazılar ve düğmeler x1,4 büyük (`Character Settings → Book → Content Zoom`); sol sayfa **Profil**
+  (yuvarlak çerçevede portre, çevresinde can kalpleri, saat / gün / mevsim / altın şeridi, yuvarlak heybe yuvaları),
+  sağ sayfanın sekmeleri sağ kenarda; yeni **Konum** sayfası (çevrenin yuvarlak haritası ve Ev kutusu).
+
 ## kon17 güncellemesinden sonra (bir kez yapılacaklar)
 
 1. Şu dosyaları **.meta dosyalarıyla birlikte** silin (içlerini tek satırlık yoruma çevirdim ki proje derlensin):
@@ -366,11 +409,12 @@ TNT'li (eski paketin sheet'leri); seviye 1d20 + Zamanın Ağırlığı.
 
 ## Tüccarlar ve ekonomi
 
-- Para **Altın**dır (fırında altın cevherinden). **Gezgin Tüccar** 2d4+3 günde bir sabah gelir, yük hayvanıyla bir gün
+- Para **Altın**dır (fırında altın cevherinden). **Gezgin Tüccar** 2d4+3 günde bir sabah gelir, yaya olarak bir gün
   Kale'nin çevresinde dolaşır; üzerine sol tık = **dükkân** (alım, satım, pazarlık: 1d20 + bonus, sabrı tükenirse küser).
 - **İtibar** 0–100 (başlangıç 50) fiyatları değiştirir; tam değer yalnızca Arşiv'de.
 - **Paralı askerler** tüccarla gelir (3 günlük ücret peşin); **Yoldaki Emanet** (kervan ya da önemli kişiyi korumak);
-  **Kızıl Tüccar** zincirli köle kafilesiyle gelir (satın alınan köle **Azat Et** ile özgür olur; kölelerin isyanı).
+  **Köle Tüccarları** (3d6+6 gün, sonra 2d6+8 günde bir) ve tek olan **Kızıl Tüccar** zincirli köle kafilesiyle gelir
+  (satın alınan köle **Azat Et** ile özgür olur; kölelerin isyanı).
 
 ## Özel karakterler ve keşif yerleri
 
@@ -407,12 +451,11 @@ eklenir; Inspector'daki değişiklikler korunur.
 | Son Yargı | `#5E5A2E` | 1 × 1,3 | `last_judgement` | Normal goblin x1.4, elinde parşömen. |
 | Kızıl Gölün Anası | `#8E2A22` | 1 × 1,25 | `mother_red_lake` | Normal goblin, Doyum ile büyür (x2.5'e kadar). |
 | Ananın Çocuğu | `#B3412F` | 0,7 × 0,9 | `mother_child` | Normal türden Ananın Çocuğu (kızıl ton). |
-| Yük Hayvanı | `#A08050` | 1,1 × 1 | `pack_animal` | Uzun bacaklı, hörgüçlü, uzun boyunlu yük hayvanı. |
 | Körlük | `#F7F7F5` | 0,7 × 1 | `mercy_blindness` | Tanrının Merhameti: saf beyaz, kollar açık. |
 | Sağırlık | `#D9DDE1` | 0,7 × 1 | `mercy_deafness` | Tanrının Merhameti: saf beyaz, kollar açık. |
 | Sessizlik | `#EEF0F2` | 0,7 × 1 | `mercy_silence` | Tanrının Merhameti: saf beyaz, kollar açık. |
 | En Eski Masal | `#FAFAFA` | 0,7 × 1 | `oldest_tale` | Saf beyaz Savaşçı. |
-| Gezgin Tüccar | `#B08A3E` | 0,7 × 1 | `merchant` | Köylü, hardal-toprak tonu; yanında yük hayvanı. |
+| Gezgin Tüccar | `#B08A3E` | 0,7 × 1 | `merchant` | Köylü, hardal-toprak tonu; yaya. |
 | Kızıl Tüccar | `#7D1F1F` | 0,7 × 1 | `red_merchant` | Köylü, koyu kızıl; zincirli kafile. |
 | Köle | `#B9B4AA` | 0,65 × 0,95 | `convoy_slave` | Kafiledeki soluk köylüler. |
 | Yolcu | `#9C8F7A` | 0,7 × 1 | `escort_traveller` | Yoldaki Emanet: kervan ya da önemli kişi. |
@@ -443,7 +486,6 @@ eklenir; Inspector'daki değişiklikler korunur.
 | Meyve | `#E0703A` | 0,35 × 0,35 | `item_fruit` | Meyve çalısı ürünü. |
 | Tahıl | `#E8C95A` | 0,4 × 0,45 | `item_grain` | Tahıl ekini (fırında ekmek olur). |
 | Tohum | `#9C7A3C` | 0,3 × 0,25 | `item_seed` | Tarla tohumu. |
-| Yün | `#EDE6D6` | 0,4 × 0,3 | `item_wool` | Tüccar malı. |
 | Su Kovası | `#4A90D9` | 0,3 × 0,35 | `item_water_bucket` | Sulama ve yangın söndürme. |
 | Kafatası | `#E6DFC8` | 0,4 × 0,35 | `item_skull` | Taşınabilir kafatası (kırılır, Can XP). |
 | Altın | `#FFD700` | 0,3 × 0,3 | `item_gold_coin` | Altın para (para birimi). |
@@ -539,8 +581,8 @@ belgedeki değere çevrilebilir.
   sağlam olanlar bina değil, bir kez yağmalanan **Harabe** yeridir (%20 parşömen).
 - **Meyve çalıları**: Çalı 1 ve Çalı 3. Balkabağı ve kırmızı mantar yabani sebzedir.
 - **Başıboş savaşçılar** katılınca asker sayılır (askerlerin açlık kuralı onlara da uygulanır).
-- **Mühürlü Küpler** ve **Yaşayanların Tepesi** kitabı açılan, vurulabilen nesnelerdir (küp kırılınca 16+ ile parşömen,
-  değilse mezar toprağı; tepeye vurulunca herkes 5 sn sersemler).
+- **Yaşayanların Tepesi** kitabı açılan, vurulabilen bir nesnedir (vurulunca herkes 5 sn sersemler). Mühürlü Küpler
+  yalnız hikâyede: haritada küp yok (kon18).
 - **Tek tohum**: "Tohum" hem tahıl hem sebze tarlasına ekilir (tarla başına seçilir).
 - **Kışla** (Archery.png) eğitim vermez: teçhizat kuşanma yeridir; bütün eğitimler Okul'dadır.
 - **Pazar yeri yok**: tüccarlar Kale'nin çevresinde dolaşır. **Ahır yok**: koyunlar Çit + Kapı ağıllarında tutulur.

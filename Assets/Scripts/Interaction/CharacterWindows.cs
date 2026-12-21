@@ -360,26 +360,32 @@ namespace KingOfNothing.Interaction
             GUILayout.Space(2f);
         }
 
+        /// <summary>The satchel: its slots side by side as round frames, each with its item and what can be done with it.</summary>
         void DrawInventory(Villager v)
         {
             GUILayout.Label("Heybe", PaperUi.InkBold);
             var skin = CharacterSettings.Current.book;
-            for (int i = 0; i < Villager.InventorySlots; i++)
+            using (new GUILayout.HorizontalScope())
             {
-                var item = i < v.Inventory.Count ? v.Inventory[i] : null;
-                using (new GUILayout.HorizontalScope())
+                for (int i = 0; i < Villager.InventorySlots; i++)
                 {
-                    var r = GUILayoutUtility.GetRect(64f, 64f, GUILayout.Width(64f), GUILayout.Height(64f));
-                    if (skin != null && skin.slotFrame != null) GUI.DrawTexture(r, skin.slotFrame, ScaleMode.ScaleToFit);
-                    else PaperUi.Fill(r, PaperUi.PaperDark);
-                    if (item != null) DrawPlaceholder(new Rect(r.x + 16f, r.y + 16f, 32f, 32f), ItemNames.PlaceholderOf(item), ItemNames.SpriteOf(item));
-                    using (new GUILayout.VerticalScope())
+                    var item = i < v.Inventory.Count ? v.Inventory[i] : null;
+                    using (new GUILayout.VerticalScope(GUILayout.Width(150f)))
                     {
-                        GUILayout.Space(8f);
-                        GUILayout.Label(item != null ? ItemNames.Of(item) : "boş", item != null ? PaperUi.Ink : PaperUi.InkSmall);
+                        using (new GUILayout.HorizontalScope())
+                        {
+                            GUILayout.FlexibleSpace();
+                            var r = GUILayoutUtility.GetRect(72f, 72f, GUILayout.Width(72f), GUILayout.Height(72f));
+                            if (skin != null && skin.slotFrame != null) GUI.DrawTexture(r, skin.slotFrame, ScaleMode.ScaleToFit);
+                            else PaperUi.Fill(r, PaperUi.PaperDark);
+                            if (item != null) DrawPlaceholder(new Rect(r.x + 18f, r.y + 18f, 36f, 36f), ItemNames.PlaceholderOf(item), ItemNames.SpriteOf(item));
+                            GUILayout.FlexibleSpace();
+                        }
+                        GUILayout.Label(item != null ? ItemNames.Of(item) : "boş", new GUIStyle(item != null ? PaperUi.Ink : PaperUi.InkSmall) { alignment = TextAnchor.UpperCenter });
                         if (item == null) continue;
                         using (new GUILayout.HorizontalScope())
                         {
+                            GUILayout.FlexibleSpace();
                             if (GUILayout.Button("Ver", PaperUi.Button, GUILayout.Width(44f))) Later(() => giving = item);
                             foreach (var a in BookActions.Items)
                             {
@@ -390,7 +396,9 @@ namespace KingOfNothing.Interaction
                             GUILayout.FlexibleSpace();
                         }
                     }
+                    GUILayout.Space(6f);
                 }
+                GUILayout.FlexibleSpace();
             }
         }
 

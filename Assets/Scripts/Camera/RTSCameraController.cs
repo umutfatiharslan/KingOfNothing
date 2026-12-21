@@ -44,7 +44,17 @@ namespace KingOfNothing.CameraControl
         bool dragging;
 
         public Camera AttachedCamera => cam != null ? cam : cam = GetComponent<Camera>();
-        public float MaxZoom => maxZoom;
+        /// <summary>The farthest zoom: the configured one, or more so the whole map fits on the screen.</summary>
+        public float MaxZoom
+        {
+            get
+            {
+                var c = AttachedCamera;
+                float aspect = c != null && c.aspect > 0.01f ? c.aspect : 16f / 9f;
+                float fit = bounds.width > 0f && bounds.height > 0f ? Mathf.Max(bounds.height * 0.5f, bounds.width * 0.5f / aspect) : 0f;
+                return Mathf.Max(maxZoom, fit);
+            }
+        }
 
         void Awake()
         {
@@ -95,7 +105,7 @@ namespace KingOfNothing.CameraControl
                 float scroll = mouse.scroll.ReadValue().y;
                 // No zoom while the mouse is over a panel (developer tools, action menu...)
                 if (Mathf.Abs(scroll) > 0.01f && !KingOfNothing.Utilities.ScreenUi.IsPointerOver(mouse.position.ReadValue()))
-                    targetZoom = Mathf.Clamp(targetZoom - Mathf.Sign(scroll) * zoomStep * Mathf.Max(1f, targetZoom / referenceZoom), minZoom, maxZoom);
+                    targetZoom = Mathf.Clamp(targetZoom - Mathf.Sign(scroll) * zoomStep * Mathf.Max(1f, targetZoom / referenceZoom), minZoom, MaxZoom);
 
                 HandleDrag(mouse, mousePosition);
             }

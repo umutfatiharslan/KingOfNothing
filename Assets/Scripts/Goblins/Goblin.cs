@@ -150,6 +150,24 @@ namespace KingOfNothing.Goblins
             return g;
         }
 
+        /// <summary>
+        /// Developer mode: a goblin of a kind with a chosen level (0 = rolled) and Gift (-1 = rolled, 0 = none, else
+        /// exactly this one Gift).
+        /// </summary>
+        public static Goblin SpawnChosen(GoblinType type, Vector2 position, int level, int gift)
+        {
+            var g = Create(position);
+            g.Born(type, false, Mathf.Max(0, level));
+            if (level > 0 && g.Block.hasLevel) g.level = Mathf.Clamp(level, 1, g.Block.maxLevel);
+            if (gift >= 0)
+            {
+                g.Carried.Clear();
+                if (gift > 0) g.Carried.Add((Gift)gift);
+            }
+            g.FinishSetup();
+            return g;
+        }
+
         static Goblin Create(Vector2 position)
         {
             var go = new GameObject("Goblin");
@@ -264,6 +282,9 @@ namespace KingOfNothing.Goblins
             }
         }
 
+        /// <summary>The drawn size: x1 for everyone (GoblinSettings.sameSizeForAll), else the rolled size times the size of its kind.</summary>
+        float BodyScale => S.sameSizeForAll ? 1f : size * (Block != null ? Block.scale : 1f);
+
         public void SetSize(float value)
         {
             size = Mathf.Max(0.2f, value);
@@ -316,7 +337,7 @@ namespace KingOfNothing.Goblins
             get
             {
                 Vector2 p = transform.position;
-                float w = 0.6f * size * (Block != null ? Block.scale : 1f), h = 0.9f * size * (Block != null ? Block.scale : 1f);
+                float w = 0.6f * BodyScale, h = 0.9f * BodyScale;
                 // the drawn body decides (its middle part: the frames have empty space around the goblin)
                 var drawn = BodyRenderer;
                 if (drawn != null && drawn.sprite != null)

@@ -95,7 +95,22 @@ namespace KingOfNothing.World.Buildings
         /// <summary>Its full health is gone: the destroyed look, unusable until repaired.</summary>
         public bool LooksDestroyed => phase == BuildingPhase.Destroyed;
         /// <summary>Complete and not destroyed: characters can enter, items can be stored.</summary>
-        public bool IsUsable => phase == BuildingPhase.Complete && !IsDepleted;
+        public bool IsUsable => phase == BuildingPhase.Complete && !IsDepleted && !IsAbandoned;
+
+        /// <summary>
+        /// A building of an abandoned kingdom that is not the kingdom's yet: drawn in black and nobody can use it, until
+        /// every destroyed building of that place is repaired or torn down (see AbandonedKingdoms).
+        /// </summary>
+        public bool IsAbandoned { get; private set; }
+
+        public const string AbandonedReason = "Terk edilmiş yerleşke: oradaki yıkık binaların hepsi onarılmalı ya da yıkılmalı";
+
+        public void SetAbandoned(bool value)
+        {
+            if (IsAbandoned == value) return;
+            IsAbandoned = value;
+            RefreshLook(true);
+        }
         /// <summary>Needs villagers: still being built, damaged, or destroyed (repairable until it is gone).</summary>
         public bool NeedsWork => !IsDepleted && (phase == BuildingPhase.Destroyed || Health < MaxHealth);
         public BuildingInventory Inventory => inventory;
@@ -812,7 +827,7 @@ namespace KingOfNothing.World.Buildings
             if (phase == BuildingPhase.Destroyed) stage = info.DestroyedStageFor(Health);
             else if (phase == BuildingPhase.Construction && !IsTemplate) stage = info.ConstructionStageFor(Health);
 
-            var sprite = stage != null ? stage.sprite : active && info.activeSprite != null ? info.activeSprite : info.FinishedSprite;
+            var sprite = stage != null ? stage.sprite : IsAbandoned ? info.AbandonedSprite : active && info.activeSprite != null ? info.activeSprite : info.FinishedSprite;
             float scale = stage != null ? stage.scale : info.finishedScale;
             float inset = stage != null ? stage.groundInset : info.GroundInset;
             bool repeat = stage != null && stage.repeatPerCell;
@@ -932,6 +947,7 @@ namespace KingOfNothing.World.Buildings
             if (info == null || unit == null) { reason = "Kimse giremez"; return false; }
             if (phase == BuildingPhase.Construction) { reason = "Henüz bitmedi"; return false; }
             if (phase == BuildingPhase.Destroyed) { reason = "Yıkık: önce onarılmalı"; return false; }
+            if (IsAbandoned) { reason = AbandonedReason; return false; }
             if (Capacity == 0 || Type == BuildingType.Tower || Type == BuildingType.Bridge || Type == BuildingType.Furnace) { reason = "Kimse giremez"; return false; }
             if (MineExhausted) { reason = "Tükendi"; return false; }
             var role = unit.Villager != null ? unit.Villager.Role : VillagerRole.Villager;
@@ -994,6 +1010,7 @@ namespace KingOfNothing.World.Buildings
             if (Type != BuildingType.Tower) { reason = "Kule değil"; return false; }
             if (phase == BuildingPhase.Construction) { reason = "Henüz bitmedi"; return false; }
             if (phase == BuildingPhase.Destroyed) { reason = "Yıkık: önce onarılmalı"; return false; }
+            if (IsAbandoned) { reason = AbandonedReason; return false; }
             if (percher != null && percher != unit) { reason = $"Tepede {NameOf(percher)} var (1/1)"; return false; }
             if (percher == unit) { reason = "Zaten tepede"; return false; }
             return true;
@@ -1079,7 +1096,7 @@ namespace KingOfNothing.World.Buildings
         public bool AcceptsItem(SpawnableDefinition item)
         {
             var info = Info;
-            if (info == null || !info.HasInventory || item == null) return false;
+            if (info == null || !info.HasInventory || item == null || IsAbandoned) return false;
             if (info.IsFurnace)
             {
                 foreach (var r in info.Recipes)
@@ -1290,11 +1307,11 @@ namespace KingOfNothing.World.Buildings
             return true;
         }
 
-        /// <summary>Number of buildings of a definition (sites included).</summary>
+        /// <summary>Number of buildings of a definition (sites included, abandoned kingdoms' buildings not).</summary>
         public static int CountOf(BuildingDefinition definition)
         {
             int n = 0;
-            foreach (var b in All) if (b != null && b.Definition == definition && !b.IsDepleted) n++;
+            foreach (var b in All) if (b != null && b.Definition == definition && !b.IsDepleted && !b.IsAbandoned) n++;
             return n;
         }
 

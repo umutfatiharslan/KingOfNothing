@@ -488,16 +488,29 @@ namespace KingOfNothing.Characters
             if (unit == null) unit = GetComponent<Unit>();
             var map = MapData.Instance;
             if (unit == null || map == null) return;
-            var set = map.Gameplay.AnimationsFor(role, KingOfNothing.Game.GameSession.PlayerColor);
+            // the stray warriors keep their black colours, also while they serve the kingdom
+            var color = origin == VillagerOrigin.StrayWarrior ? KingOfNothing.Game.PlayerColor.Black : KingOfNothing.Game.GameSession.PlayerColor;
+            var set = map.Gameplay.AnimationsFor(role, color);
             if (set != null) unit.Animations = set;
             unit.ClearWorkAnimation();
         }
 
-        /// <summary>Everyone has the same height (older saves with other heights are evened out).</summary>
+        /// <summary>
+        /// Everyone has the same size, x1 (older saves with other heights or a body left stretched by a sign are
+        /// evened out: the body sprite goes back to its own scale).
+        /// </summary>
         void ApplyHeight()
         {
             identity.height = 1f;
-            BodyLanguage.Of(this).BaseScale = 1f;
+            var bl = BodyLanguage.Of(this);
+            bl.BaseScale = 1f;
+            if (unit == null) unit = GetComponent<Unit>();
+            if (unit != null && unit.Body != null)
+            {
+                bl.Rebind();
+                unit.Body.transform.localScale = Vector3.one;
+                unit.Body.transform.localRotation = Quaternion.identity;
+            }
         }
 
         void CreateNameTag()

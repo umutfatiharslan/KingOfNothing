@@ -530,7 +530,7 @@ namespace KingOfNothing.Units
                     h.Status.ClearAll();
                     h.Memory.purifiedUntil = GameClock.Now + s.purificationAdvantageHours;
                 }
-                KingOfNothing.Visuals.Effects.Play(KingOfNothing.Visuals.FxKind.Heal, h.transform.position, 0.8f, null, 12f, h.transform);
+                KingOfNothing.Visuals.Effects.HealRing(h.transform, 0.8f);
             }
             return JobState.Running;
         }

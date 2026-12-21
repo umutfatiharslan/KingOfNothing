@@ -39,6 +39,7 @@ namespace KingOfNothing.Characters
         public const string BoneBroken = "Bu tozda eski bir dev nefes alıyor; şimdi ben de.";
         public const string Lantern = "Gece bana bir lamba verdi.";
         public const string Ruins = "Burada da birileri ekmek pişirmiş.";
+        public const string RuinsClaimed = "Terk edilmiş evlerin kapıları artık bize açık.";
         public const string BargainWon = "Adam bana kendi babası gibi baktı.";
         public const string BargainLost = "Tüccarın yüzü asıldı, fazla ileri gittim.";
         public const string GiantSheep = "Ona bakınca dağ sandım.";

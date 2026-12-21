@@ -7,6 +7,7 @@ using KingOfNothing.Visuals;
 using KingOfNothing.World;
 using KingOfNothing.World.Buildings;
 using KingOfNothing.World.Features;
+using KingOfNothing.World.Objects;
 using UnityEngine;
 
 namespace KingOfNothing.Special
@@ -50,8 +51,9 @@ namespace KingOfNothing.Special
     }
 
     /// <summary>
-    /// The Stray Warriors (Harita ve Dünya, Özel Karakterler 3.6): 1d3 camps of 2d4+2 warriors around a tent and a
-    /// fire. They are bought for gold, for 1 to 7 days as agreed: the price grows with the days, with how strong the
+    /// The Stray Warriors (Harita ve Dünya, Özel Karakterler 3.6): 1d3 bands of 2d4+2 warriors, drawn as the black
+    /// warriors, lancers and archers of the pack. They have no tent and no buildings: the band wanders the land,
+    /// resting a while wherever it stops. They are bought for gold, for 1 to 7 days as agreed: the price grows with the days, with how strong the
     /// warriors are and with chance. For that time they fight, patrol and hunt for the kingdom, sleep on the ground (no
     /// house) and eat from the stores: they must be fed (a whole hungry day breaks the deal). When the days are over
     /// they go back to their camp. They never join the village and their deaths are no kingdom deaths. Rolled and
@@ -304,25 +306,22 @@ namespace KingOfNothing.Special
         }
     }
 
-    /// <summary>A stray warrior camp in the world: figures around a fire and a tent, its own book (invite / attack).</summary>
+    /// <summary>A band of stray warriors in the world: black-clad figures wandering together, its own book (invite / attack).</summary>
     public class StrayCamp : MonoBehaviour, IBookSubject
     {
         StrayWarriors.CampData data;
         readonly List<NpcFigure> figures = new List<NpcFigure>();
         readonly Dictionary<NpcFigure, float> nextBlow = new Dictionary<NpcFigure, float>();
-        GameObject tent;
+        float nextMoveHour = -1f;
         static SpecialSettings S => SpecialSettings.Current;
+
+        static InteractionTool WeaponTool(VillagerRole role) =>
+            role == VillagerRole.Lancer ? InteractionTool.Spear : role == VillagerRole.Archer ? InteractionTool.Bow : InteractionTool.Sword;
 
         public void Setup(StrayWarriors.CampData camp)
         {
             data = camp;
-            tent = new GameObject("Tent");
-            tent.transform.SetParent(transform, false);
-            tent.transform.localPosition = new Vector3(0f, 1.6f, 0f);
-            PlaceholderVisual.Attach(tent, PH.Tent, 1f, Vector2.zero, false).UpdateSorting();
-            var fire = new GameObject("Fire");
-            fire.transform.SetParent(transform, false);
-            Effects.Loop(fire.transform, FxKind.FireSmall, Vector2.zero, 0.8f);
+            var gameplay = MapData.Instance != null ? MapData.Instance.Gameplay : GameplaySettings.Fallback;
             for (int i = 0; i < camp.members.Count; i++)
             {
                 var m = camp.members[i];
@@ -333,6 +332,8 @@ namespace KingOfNothing.Special
                 var ss = StatSettings.Current;
                 float max = Mathf.Min(cs.hiredHealthCap, ss.healthBase + ss.healthPerLevel * StrayWarriors.Level(m, StatType.Health));
                 var f = NpcFigure.Create("Başıboş Savaşçı", PH.StrayWarrior, at, max);
+                var role = (VillagerRole)m.role;
+                f.UseAnimations(gameplay.AnimationsFor(role, KingOfNothing.Game.PlayerColor.Black), WeaponTool(role));
                 f.Owner = this;
                 f.Armor = Mathf.Max(8, 10 + StrayWarriors.Level(m, StatType.Defense) / 2);
                 f.GoblinPrey = true;
@@ -364,7 +365,6 @@ namespace KingOfNothing.Special
         {
             BookSubjects.Remove(this);
             foreach (var f in figures) if (f != null) f.Leave();
-            if (tent != null) Destroy(tent);
         }
 
         void OnStruck(HitInfo hit)
@@ -386,7 +386,42 @@ namespace KingOfNothing.Special
                 k++;
             }
             if (data.hostile) Fight();
-            else StandWhenApproached();
+            else
+            {
+                Wander();
+                StandWhenApproached();
+            }
+        }
+
+        /// <summary>No home: every few hours the band gets up and walks to another place of the land.</summary>
+        void Wander()
+        {
+            float now = GameClock.Now;
+            if (nextMoveHour < 0f) nextMoveHour = now + UnityEngine.Random.Range(0.5f, 1f) * S.strayWanderHours;
+            if (now < nextMoveHour) return;
+            nextMoveHour = now + UnityEngine.Random.Range(0.75f, 1.25f) * S.strayWanderHours;
+            // nobody leaves while a villager is talking with them
+            foreach (var v in Villager.All)
+                if (v != null && v.IsAlive && (v.GroundPoint - data.Center).sqrMagnitude < S.strayInviteRadius * S.strayInviteRadius * 4f) return;
+            var map = MapData.Instance;
+            if (map == null || !map.IsReady) return;
+            for (int t = 0; t < 30; t++)
+            {
+                var to = data.Center + UnityEngine.Random.insideUnitCircle * S.strayWanderDistance;
+                var c = MapData.WorldToCell(to);
+                const int edge = 8;
+                if (c.x < edge || c.y < edge || c.x >= map.Width - edge || c.y >= map.Height - edge || !map.IsLand(c) || !map.IsWalkable(c)) continue;
+                data.x = to.x;
+                data.y = to.y;
+                transform.position = to;
+                for (int i = 0; i < figures.Count; i++)
+                {
+                    if (figures[i] == null) continue;
+                    float angle = i * Mathf.PI * 2f / Mathf.Max(1, figures.Count);
+                    figures[i].MoveTo(to + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle) * 0.7f) * 1.6f);
+                }
+                return;
+            }
         }
 
         void StandWhenApproached()
@@ -437,9 +472,11 @@ namespace KingOfNothing.Special
                     continue;
                 }
                 f.Stop();
+                f.Face(target.GroundPoint - f.GroundPoint);
                 nextBlow.TryGetValue(f, out float t);
                 if (Time.time < t) continue;
                 nextBlow[f] = Time.time + (archer ? 1.5f : 1.1f);
+                f.PlayAttack(0.6f);
                 int dice = Dice.Roll(1, archer ? 6 : 8);
                 var weaponStat = VillagerRoles.WeaponStat((VillagerRole)m.role);
                 int weapon = weaponStat.HasValue ? StrayWarriors.Level(m, weaponStat.Value) : 0;
@@ -495,14 +532,14 @@ namespace KingOfNothing.Special
 
         public List<string> BookLines()
         {
-            var lines = new List<string> { $"Ateşin başında {Alive} savaşçı oturuyor." };
+            var lines = new List<string> { $"{Alive} savaşçı yol üstünde dinleniyor." };
             if (data.hostile) lines.Add("Kılıçlarını çekmişler.");
             else
             {
                 lines.Add($"{days} gün için {StrayWarriors.Price(data, days)} Altın istiyorlar (1-7 gün).");
                 lines.Add("Kaldıkları sürece savaşır, devriye gezer, avlanır ve depodan yerler: onları doyurmalısın.");
-                lines.Add("Eve ihtiyaçları yok; süre bitince kendiliğinden giderler. Köye katılmazlar.");
-                if (!VisitorAtCamp) lines.Add("Anlaşmak için bir köylü kampa gitmeli.");
+                lines.Add("Çadırları da evleri de yok, diyar diyar gezerler; süre bitince kendiliğinden giderler. Köye katılmazlar.");
+                if (!VisitorAtCamp) lines.Add("Anlaşmak için bir köylü yanlarına gitmeli.");
                 lines.Add($"Hazinedeki Altın: {Gold()}");
             }
             return lines;

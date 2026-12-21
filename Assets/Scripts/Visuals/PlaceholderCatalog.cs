@@ -15,7 +15,6 @@ namespace KingOfNothing.Visuals
         public const string LastJudgement = "last_judgement";
         public const string Mother = "mother_red_lake";
         public const string MotherChild = "mother_child";
-        public const string PackAnimal = "pack_animal";
         public const string Blindness = "mercy_blindness";
         public const string Deafness = "mercy_deafness";
         public const string Silence = "mercy_silence";
@@ -34,7 +33,6 @@ namespace KingOfNothing.Visuals
         public const string Fruit = "item_fruit";
         public const string Grain = "item_grain";
         public const string Seed = "item_seed";
-        public const string Wool = "item_wool";
         public const string WaterBucket = "item_water_bucket";
         public const string Skull = "item_skull";
         public const string GoldCoin = "item_gold_coin";
@@ -218,13 +216,12 @@ namespace KingOfNothing.Visuals
             E(PH.LastJudgement, "Son Yargı", "#5E5A2E", 1.0f, 1.3f, "Normal goblin x1.4, elinde parşömen."),
             E(PH.Mother, "Kızıl Gölün Anası", "#8E2A22", 1.0f, 1.25f, "Normal goblin, Doyum ile büyür (x2.5'e kadar)."),
             E(PH.MotherChild, "Ananın Çocuğu", "#B3412F", 0.7f, 0.9f, "Normal türden Ananın Çocuğu (kızıl ton)."),
-            E(PH.PackAnimal, "Yük Hayvanı", "#A08050", 1.1f, 1.0f, "Uzun bacaklı, hörgüçlü, uzun boyunlu yük hayvanı."),
             E(PH.Blindness, "Körlük", "#F7F7F5", 0.7f, 1.0f, "Tanrının Merhameti: saf beyaz, kollar açık."),
             E(PH.Deafness, "Sağırlık", "#D9DDE1", 0.7f, 1.0f, "Tanrının Merhameti: saf beyaz, kollar açık."),
             E(PH.Silence, "Sessizlik", "#EEF0F2", 0.7f, 1.0f, "Tanrının Merhameti: saf beyaz, kollar açık."),
             E(PH.OldestTale, "En Eski Masal", "#FAFAFA", 0.7f, 1.0f, "Saf beyaz Savaşçı."),
             E(PH.Tent, "Çadır", "#8B7355", 1.6f, 1.2f, "Başıboş savaşçıların çadırı."),
-            E(PH.Merchant, "Gezgin Tüccar", "#B08A3E", 0.7f, 1.0f, "Köylü, hardal-toprak tonu; yanında yük hayvanı."),
+            E(PH.Merchant, "Gezgin Tüccar", "#B08A3E", 0.7f, 1.0f, "Köylü, hardal-toprak tonu; yaya."),
             E(PH.RedMerchant, "Kızıl Tüccar", "#7D1F1F", 0.7f, 1.0f, "Köylü, koyu kızıl; zincirli kafile."),
             E(PH.ConvoySlave, "Köle", "#B9B4AA", 0.65f, 0.95f, "Kafiledeki soluk köylüler."),
             E(PH.Traveller, "Yolcu", "#9C8F7A", 0.7f, 1.0f, "Yoldaki Emanet: kervan ya da önemli kişi."),
@@ -249,7 +246,6 @@ namespace KingOfNothing.Visuals
             E(PH.Fruit, "Meyve", "#E0703A", 0.35f, 0.35f, "Meyve çalısı ürünü."),
             E(PH.Grain, "Tahıl", "#E8C95A", 0.4f, 0.45f, "Tahıl ekini (fırında ekmek olur)."),
             E(PH.Seed, "Tohum", "#9C7A3C", 0.3f, 0.25f, "Tarla tohumu."),
-            E(PH.Wool, "Yün", "#EDE6D6", 0.4f, 0.3f, "Tüccar malı."),
             E(PH.WaterBucket, "Su Kovası", "#4A90D9", 0.3f, 0.35f, "Sulama ve yangın söndürme."),
             E(PH.Skull, "Kafatası", "#E6DFC8", 0.4f, 0.35f, "Taşınabilir kafatası (kırılır, Can XP)."),
             E(PH.GoldCoin, "Altın", "#FFD700", 0.3f, 0.3f, "Altın para (para birimi)."),

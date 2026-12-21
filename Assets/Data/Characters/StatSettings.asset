@@ -17,7 +17,7 @@ MonoBehaviour:
   xpGrowth: 1.15
   speedBase: 0.7
   speedPerLevel: 0.03
-  workHitSeconds: 1.6
+  workHitSeconds: 0.9
   buildXpPerPoint: 1
   buildFinishShare: 0.25
   goldOreXp: 100
@@ -30,10 +30,9 @@ MonoBehaviour:
   bakeSatietyXp: 2
   bakeCoinXp: 60
   carryXpPerItem: 10
-  templateXpPerMaterial: 10
+  templateXpPerMaterial: 2.5
   defenseHitXp: 20
   defenseBlockXp: 1
-  defenseWeatherXp: 5
   walkXpPerCell: 5
   healXpPerPoint: 1
   healFullRestoreXp: 50
@@ -48,9 +47,13 @@ MonoBehaviour:
   aptitudeBonus: 0.25
   giantBoneBonus: 0.2
   giantBoneMax: 3
+  giantBoneXpMultiplier: 5
+  giantBoneHelperShare: 0.5
   titleBonus: 0.15
   witnessBonus: 0.05
   inscriptionBonus: 0.1
+  firstSilenceBonus: 0.15
+  firstSilenceMoodCap: 20
   hillBonus: 0.1
   hearthMeatMultiplier: 2
   hearthMeatDays: 2
@@ -63,7 +66,7 @@ MonoBehaviour:
   - 15
   maxTrainings: 3
   maxTrainingsAptitude: 4
-  trainingXpShare: 0.5
+  trainingXpShare: 0.2
   schoolCosts:
   - stat: 0
     gold: 15
@@ -159,13 +162,11 @@ MonoBehaviour:
     bonus: 2
   innateTableMax: 37000000500000005a0000006100000064000000
   aptitudeTableMax: 080000000f0000001300000014000000
-  heightSpread: 0.1
   toolDieSides: 4
   archeryDieSides: 6
   swordDieSides: 8
   spearDieSides: 6
   healingDieSides: 4
-  wearReductionPerLevel: 0.02
   foundationPerLevel: 0.02
   masterHandSpeed: 1.5
   masterHandCrit: 0.2
@@ -280,7 +281,6 @@ MonoBehaviour:
   lungeCells: 3
   lastWordThreshold: 0.25
   lastWordDamage: 1.5
-  lastWordSpeed: 0.25
   spearReachBase: 1
   spearReachPerLevel: 0.1
   spearBlockPerLevel: 0.015
@@ -363,4 +363,4 @@ MonoBehaviour:
   negativeBase: 1.25
   positiveBase: 0.75
   moodFactorStep: 0.025
-  dataVersion: 15
+  dataVersion: 16

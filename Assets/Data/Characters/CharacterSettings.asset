@@ -25,7 +25,6 @@ MonoBehaviour:
   freeTimeMoodPerHour: 1.5
   favouriteWorkMoodPerHour: 0.25
   starvingMoodPerHour: 2
-  kinslayerMoodPerHour: 0.5
   ozanSilentDrop: 3
   homelessPassive: -5
   bondagePassive: -5
@@ -53,7 +52,6 @@ MonoBehaviour:
   starvingHealthShare: 0.03
   lanternSleepHeal: 2
   bornFromAshesHeal: 5
-  limpSpeed: 0.9
   fatigueWork: 0.9
   woundSpeed: 0.8
   slaveHeavyWork: 1.1
@@ -61,6 +59,14 @@ MonoBehaviour:
   plainDeepSleepChance: 0.25
   eatThreshold: 50
   rawFoodMood: 2
+  rawFoodHealthLoss: 4
+  rottenSatiety: 5
+  rottenHealthLoss: 10
+  hiredHealthCap: 145
+  hiredDamageCap: 20
+  mercenaryExtraHunger: 2
+  goldCoin: {fileID: 11400000, guid: 6669335e14754394cb37c774b5981891, type: 2}
+  masterMeatHeal: 5
   cookedMeatMood: 2
   foodSearchRadius: 40
   mealSeconds: 2
@@ -80,7 +86,6 @@ MonoBehaviour:
   wood: {fileID: 11400000, guid: 84b4c11467022ff4896d4d95d158e3b3, type: 2}
   stone: {fileID: 11400000, guid: 7159892eb7cf8fa41892075218a83164, type: 2}
   goldOre: {fileID: 11400000, guid: 2c1ee34b62ec06a4b8af6848d378f072, type: 2}
-  boneDust: {fileID: 11400000, guid: 8f762a7c01a40da4e9c3f4befeb2bd3b, type: 2}
   scrollDefinition: {fileID: 11400000, guid: 8778043454fe4e74b8e3cfa4cbae077d, type: 2}
   nectarWiltHours: 12
   nectarDays: 3
@@ -98,8 +103,26 @@ MonoBehaviour:
   endOfWallsBonus: 0.1
   shieldTitleReduction: 0.05
   keeperHealBonus: 0.1
+  book:
+    desks:
+    - {fileID: 2800000, guid: 5ba05f9638ddedf41b781ab577bf521f, type: 3}
+    - {fileID: 2800000, guid: 5b73e7ff067f52d48b2002f3eee9bddd, type: 3}
+    - {fileID: 2800000, guid: 916c0a082cba5a64cae69f55f99e5cc2, type: 3}
+    - {fileID: 2800000, guid: 552fe6624b8c8604cbeffb8a3590a390, type: 3}
+    page: {fileID: 2800000, guid: b152f27e29764c449a6c7b846f53dfdc, type: 3}
+    pageBorder: 30
+    ribbon: {fileID: 2800000, guid: 52138e6c2b04f4542bc779184ef2b651, type: 3}
+    tab: {fileID: 2800000, guid: a5b5f909fe6ac5e47a3fb7d0c2649ff7, type: 3}
+    tabActive: {fileID: 2800000, guid: 85bc976fb75bef746963648059ab1276, type: 3}
+    portraitFrame: {fileID: 2800000, guid: b37fff46a802bf8428e96546fcf0a18c, type: 3}
+    slotFrame: {fileID: 2800000, guid: 28c2aba59f2e6c34aaa75032bba29ca2, type: 3}
+    check: {fileID: 2800000, guid: 349dcc8e5c68e864b9f42562588e57f1, type: 3}
+    pixelScale: 1.75
   bubbleCooldown: 30
   penBubbleChance: 0.2
+  faces: []
+  moodBubbleInterval: 20
+  moodBubbleChance: 0.08
   equipSeconds: 8
   startHour: 6
   defaultSchedule: 020000000200000002000000020000000200000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000100000001000000010000000200000002000000
@@ -115,13 +138,14 @@ MonoBehaviour:
   foodStockTarget: 10
   scarecrowArcherDistance: 4.5
   thinkInterval: 0.5
-  heatSeekRadius: 60
   xpArrow: {fileID: 21300000, guid: fbee8984e8c234190b7c5f6e10dbd4a7, type: 3}
   popupSeconds: 3
   popupFadeSeconds: 2
   popupRiseSpeed: 0.15
   popupHeight: 1.6
   popupCharacterSize: 0.045
+  xpPopupInterval: 30
+  xpPopupScale: 0.6
   chopMark: {fileID: 21300000, guid: 49df2e0fb77954f0aa56465bfe992c16, type: 3}
   mineMark: {fileID: 21300000, guid: c3ff625e78b1145eaa2ebed586379354, type: 3}
   harvestMark: {fileID: 21300000, guid: f79e783d7d44f49c0a1cef17b11c736a, type: 3}
@@ -152,7 +176,7 @@ MonoBehaviour:
   - {fileID: 5630160346097760845, guid: 56645d102e97241eeb6d01ca2987467d, type: 3}
   - {fileID: 5439255145328125195, guid: 56645d102e97241eeb6d01ca2987467d, type: 3}
   - {fileID: -8736350461500244166, guid: 56645d102e97241eeb6d01ca2987467d, type: 3}
-  sheepScale: 0.5
+  sheepScale: 1
   sheepWalkSpeed: 0.8
   sheepFleeSpeed: 2.4
   sheepFleeSeconds: 4
@@ -177,4 +201,4 @@ MonoBehaviour:
   copperLambChance: 0.03
   lambChancePerDay: 0.2
   maxSheep: 60
-  dataVersion: 15
+  dataVersion: 16

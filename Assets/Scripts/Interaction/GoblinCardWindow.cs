@@ -250,9 +250,9 @@ namespace KingOfNothing.Interaction
                             var info = Gifts.Info(gift);
                             var inside = new Rect(r.x + 5f, r.y + 5f, 26f, 26f);
                             CharacterWindows.DrawPlaceholder(inside, block.placeholderId);
-                            string tip = GoblinKnowledge.Knows(gift) && info != null ? $"{info.Name}: {info.Card}" : GrukCipher.Render("Gruk grok. Gruk.", 0f);
+                            string tip = GoblinKnowledge.ShowsGift(gift) && info != null ? $"{info.Name}: {info.Card}" : GrukCipher.Render("Gruk grok. Gruk.", 0f);
                             GUI.Label(r, new GUIContent("", tip));
-                            if (GoblinKnowledge.Knows(gift) && info != null)
+                            if (GoblinKnowledge.ShowsGift(gift) && info != null)
                                 GUI.Label(new Rect(r.x - 10f, r.yMax, 56f, 14f), info.Name, new GUIStyle(small) { fontSize = 9, alignment = TextAnchor.UpperCenter });
                         }
                     }
@@ -276,6 +276,7 @@ namespace KingOfNothing.Interaction
                 GUILayout.Label(campLine, new GUIStyle(small) { alignment = TextAnchor.MiddleRight });
             }
             if (shown == null) GUILayout.Label("Düştü.", small);
+            if (GoblinKnowledge.Revealed) DrawDeveloper(gifts);
             if (GUILayout.Button("Kapat", PaperUi.Button)) Close();
             if (!string.IsNullOrEmpty(GUI.tooltip))
             {
@@ -285,6 +286,28 @@ namespace KingOfNothing.Interaction
                 GUI.Box(new Rect(m.x + 12f, m.y + 10f, 240f, h), content, tooltip);
             }
             GUI.DragWindow();
+        }
+
+        /// <summary>Developer mode: every Gift it carries, written out, and the rolled numbers behind the card.</summary>
+        void DrawDeveloper(List<Gift> gifts)
+        {
+            var dev = new GUIStyle(small) { fontSize = 13, wordWrap = true };
+            GUILayout.Space(4f);
+            GUILayout.Label("Geliştirici görünümü (normal modda gizli)", new GUIStyle(small) { fontSize = 13, fontStyle = FontStyle.Bold });
+            if (gifts == null || gifts.Count == 0) GUILayout.Label("Gift taşımıyor.", dev);
+            else
+                foreach (var gift in gifts)
+                {
+                    var info = Gifts.Info(gift);
+                    GUILayout.Label(info != null ? $"• {info.Name} (No.{info.Scroll}): {info.Card}" : $"• {gift}", dev);
+                }
+            if (shown != null)
+            {
+                var g = shown;
+                GUILayout.Label($"Tür: {g.Block.typeName} · Seviye {g.Level} · Can {Mathf.CeilToInt(g.Health)}/{Mathf.RoundToInt(g.MaxHealth)} · " +
+                                $"Hasar {g.BaseDamage} · ZS {g.ArmorClass} · İsabet +{g.HitBonus} · Hız {g.Block.speed:0.##} · Algı {g.Block.perception:0.#}", dev);
+                GUILayout.Label($"Grup: {GoblinCards.CampLine(g)} · Davranış: {(g.Brain != null ? g.Brain.Current.ToString() : "-")}", dev);
+            }
         }
 
         void Badge(Color color, string value, string tip, int shape)

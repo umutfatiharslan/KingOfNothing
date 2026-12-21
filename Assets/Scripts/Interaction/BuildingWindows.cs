@@ -242,7 +242,7 @@ namespace KingOfNothing.Interaction
             priest.Memory.miracleDay = GameCalendar.Day;
             priest.SetMoodShare(priest.MoodShare * (1f - StatSettings.Current.miracleMoodCost));
             v.AddJournal(JournalLines.Revived);
-            KingOfNothing.Visuals.Effects.Play(KingOfNothing.Visuals.FxKind.Heal, v.GroundPoint + new Vector2(0f, 0.5f), 1.2f);
+            KingOfNothing.Visuals.Effects.HealRing(v.transform, 1f);
             Say($"{v.DisplayName} karanlıktan geri döndü.");
         }
 

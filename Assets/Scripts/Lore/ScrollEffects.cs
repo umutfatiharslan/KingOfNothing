@@ -69,7 +69,6 @@ namespace KingOfNothing.Lore
                     foreach (var place in WorldFeatures.FindAll(FeatureKeys.ForestPiper)) Archive.Mark("Kavalcının Ormanı", place.Center);
                     break;
                 case 24:
-                    Archive.Meet("Yük Hayvanı");
                     if (reader != null) reader.Memory.bargainBonus = 1;
                     break;
                 case 41:

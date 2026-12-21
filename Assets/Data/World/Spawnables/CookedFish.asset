@@ -40,9 +40,9 @@ MonoBehaviour:
   damagedFrames: []
   movableByCharacters: 1
   interactionTool: 0
-  dataVersion: 15
+  dataVersion: 16
   stump: {fileID: 0}
-  foodValue: 45
+  foodValue: 20
   rawFood: 0
   cookedEquivalent: 0
   freshDays: 4

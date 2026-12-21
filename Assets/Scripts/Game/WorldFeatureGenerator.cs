@@ -27,20 +27,8 @@ namespace KingOfNothing.Game
     public static class WorldFeatureGenerator
     {
         [Serializable]
-        public class RuinSiteData
-        {
-            public float x, y;
-            public string definition;
-            public bool looted;
-            public int settlement;
-        }
-
-        [Serializable]
         class State
         {
-            public List<RuinSiteData> sites = new List<RuinSiteData>();
-            public List<int> enteredSettlements = new List<int>();
-            public List<float> settlementCenters = new List<float>();
             // map objects this world put down (ruins, bones, lanterns, the Gruk scroll): a new game takes them away
             public List<PlacedObject> objects = new List<PlacedObject>();
         }
@@ -54,7 +42,6 @@ namespace KingOfNothing.Game
 
         static State st = new State();
         static bool hooked;
-        static readonly List<RuinSite> live = new List<RuinSite>();
         static readonly List<Vector2> used = new List<Vector2>();
         static System.Random rng;
 
@@ -71,13 +58,11 @@ namespace KingOfNothing.Game
             {
                 var json = data.Get("worldGen");
                 st = string.IsNullOrEmpty(json) ? new State() : JsonUtility.FromJson<State>(json) ?? new State();
-                RebuildSites();
             };
             CharacterSave.NewGameStarted += () =>
             {
                 RemoveWorldObjects();
                 st = new State();
-                RebuildSites();
                 // the beings of the old world go with it
                 foreach (var m in MercyBeing.AllMercy.ToArray()) if (m != null) UnityEngine.Object.Destroy(m.gameObject);
             };
@@ -88,7 +73,6 @@ namespace KingOfNothing.Game
         {
             st = new State();
             hooked = false;
-            live.Clear();
             used.Clear();
         }
 
@@ -115,6 +99,9 @@ namespace KingOfNothing.Game
 
         static readonly string[] MercyNames = { "Sessizlik", "Körlük", "Sağırlık" };
 
+        /// <summary>Something the start of a new world put down (the castle): a newer world takes it away.</summary>
+        public static void TrackStart(WorldObject o) => Track(o);
+
         static T Track<T>(T o) where T : WorldObject
         {
             if (o != null) st.objects.Add(new PlacedObject { uid = o.Uid, x = o.Cell.x, y = o.Cell.y });
@@ -138,6 +125,7 @@ namespace KingOfNothing.Game
             PlaceZones(map, start);
             PlaceRuins(map, start);
             PlaceBones(map, start);
+            PlaceSkulls(map, start);
             PlaceLanterns(map, start);
             PlaceGruk(map, start);
             PlaceCamps(map, start);
@@ -214,17 +202,6 @@ namespace KingOfNothing.Game
             Zone(FeatureKeys.PurplePlain, "Mor Taçlı Ova", s.plainRadius, c => HasTag(map, c, BiomeTags.Grassland));
             Zone(FeatureKeys.SealedJars, "Mühürlü Küpler Vadisi", s.zoneRadius);
             Zone(FeatureKeys.HillOfTheLiving, "Yaşayanların Tepesi", s.zoneRadius);
-            // the jars of the valley
-            var valley = WorldFeatures.Find(FeatureKeys.SealedJars);
-            if (valley != null)
-            {
-                int jars = Mathf.Max(1, Roll(s.jarCount));
-                for (int i = 0; i < jars; i++)
-                {
-                    var p = valley.Center + new Vector2(Next(-1f, 1f), Next(-1f, 1f)) * (valley.radius - 1f);
-                    WorldFeatures.Add(FeatureKeys.Jar, "Mühürlü Küp", p, 0.5f);
-                }
-            }
             // The First Death's Scream: rocky land, far away
             if (FindPoint(map, start, s.screamMinDistance, far, s.screamRadius + 10f, out var scream, c => HasTag(map, c, BiomeTags.Rocky)) ||
                 FindPoint(map, start, s.screamMinDistance, far, s.screamRadius + 10f, out scream))
@@ -248,50 +225,130 @@ namespace KingOfNothing.Game
         {
             var s = S;
             var defs = new List<BuildingDefinition>();
+            BuildingDefinition bridgeH = null, bridgeV = null;
             foreach (var d in map.Gameplay.buildMenu)
-                if (d != null && d.destroyedHealth > 0 && d.buildingType != BuildingType.Castle && !d.UsesPlaceholder) defs.Add(d);
-            int count = Mathf.Max(0, Roll(s.ruins));
-            float far = MaxDistance(map) * 0.55f;
-            for (int k = 0; k < count; k++)
+            {
+                if (d == null) continue;
+                if (d.isBridge)
+                {
+                    if (d.Footprint.x >= d.Footprint.y) bridgeH = bridgeH ?? d;
+                    else bridgeV = bridgeV ?? d;
+                    continue;
+                }
+                if (d.destroyedHealth > 0 && d.buildingType != BuildingType.Castle && d.buildingType != BuildingType.Bridge && !d.UsesPlaceholder) defs.Add(d);
+            }
+            int count = Mathf.Max(0, Mathf.RoundToInt(Roll(s.ruins) * Mathf.Max(0f, s.ruinCountMultiplier)));
+            float far = MaxDistance(map) * 0.6f;
+            var taken = new List<RectInt>();
+            for (int k = 0; k < count && defs.Count > 0; k++)
             {
                 if (!FindPoint(map, start, s.ruinMinDistance, far, 14f, out var center)) continue;
                 int level = 1 + rng.Next(3);
-                int buildings = Mathf.Max(1, Roll(level == 1 ? s.ruinLevel1 : level == 2 ? s.ruinLevel2 : s.ruinLevel3));
-                int settlement = st.settlementCenters.Count / 2;
-                st.settlementCenters.Add(center.x);
-                st.settlementCenters.Add(center.y);
-                WorldFeatures.Add(FeatureKeys.Ruin, "Harabe", center, 6f + level * 2f);
-                for (int i = 0; i < buildings && defs.Count > 0; i++)
+                float spread = 4f + level * 2.5f;
+                int wanted = Mathf.Max(1, Roll(level == 1 ? s.ruinLevel1 : level == 2 ? s.ruinLevel2 : s.ruinLevel3));
+                var placed = new List<Building>();
+                for (int i = 0; i < wanted; i++)
                 {
                     var def = defs[rng.Next(defs.Count)];
-                    var fp = def.Footprint;
-                    Vector2 p = center;
+                    Vector2Int cell = default;
                     bool found = false;
-                    for (int t = 0; t < 30 && !found; t++)
+                    for (int t = 0; t < 40 && !found; t++)
                     {
-                        p = center + new Vector2(Next(-1f, 1f), Next(-1f, 1f)) * (4f + level * 2.5f);
-                        var c = MapData.WorldToCell(p);
-                        found = map.InBounds(c) && map.InBounds(c + fp) && map.CanPlaceStructure(new RectInt(c, fp));
+                        var p = center + new Vector2(Next(-1f, 1f), Next(-1f, 1f)) * spread;
+                        cell = MapData.WorldToCell(p) - new Vector2Int(def.Footprint.x / 2, 0);
+                        found = SitePlacement.Fits(map, def, cell, s.ruinEdgeDistance, taken);
                     }
                     if (!found) continue;
-                    var cell = MapData.WorldToCell(p);
-                    if (Next(0f, 1f) < s.ruinDestroyedShare)
-                    {
-                        // destroyed: a real building in ruins (it can be repaired and becomes the kingdom's)
-                        var o = Track(WorldObjectFactory.Create(def, cell, Vector2.zero, null, map));
-                        if (o is Building b && !b.SetRuined()) b.Remove();
-                    }
-                    else
-                    {
-                        var site = new RuinSiteData { x = p.x, y = p.y, definition = def.name, settlement = settlement };
-                        st.sites.Add(site);
-                        SpawnSite(site);
-                        // an intact building blocks the cells like a building
-                    }
+                    SitePlacement.ClearFootprint(map, def, cell);
+                    var b = Track(WorldObjectFactory.Create(def, cell, Vector2.zero, null, map)) as Building;
+                    if (b == null) continue;
+                    taken.Add(SitePlacement.Room(def, cell));
+                    placed.Add(b);
                 }
+                if (placed.Count == 0) continue;
+                // destroyed ones: at least one, so the place has to be won back
+                bool anyRuined = false;
+                foreach (var b in placed)
+                    if (Next(0f, 1f) < s.ruinDestroyedShare && b.SetRuined()) anyRuined = true;
+                if (!anyRuined) placed[rng.Next(placed.Count)].SetRuined();
+                float radius = spread + 3f;
+                WorldFeatures.Add(FeatureKeys.Ruin, "Terk Edilmiş Yerleşke", center, radius);
+                AbandonedKingdoms.Add(center, radius, placed);
+                // by the water: a bridge across a narrow water, or a short pier (whole or broken)
+                if (bridgeH != null && bridgeV != null) PlaceWaterside(map, center, radius + 4f, bridgeH, bridgeV);
                 // a goblin camp near some abandoned kingdoms
                 if (rng.Next(20) + 1 >= s.ruinCampMin && FindPoint(map, center, 12f, 25f, 8f, out var campAt))
                     GoblinCamps.Create(campAt, Mathf.Max(1, Roll(new DiceSpec(1, 4, 1))), rng);
+            }
+        }
+
+        static readonly Vector2Int[] Sides = { Vector2Int.right, Vector2Int.left, Vector2Int.up, Vector2Int.down };
+
+        /// <summary>
+        /// Bridges only stand over water: near an abandoned place by the water either a bridge across a narrow water
+        /// (land on both sides, at most ruinBridgeMaxCells of water) or a short pier going out from the shore. Some of
+        /// them are broken (repairable).
+        /// </summary>
+        static void PlaceWaterside(MapData map, Vector2 center, float radius, BuildingDefinition bridgeH, BuildingDefinition bridgeV)
+        {
+            var s = S;
+            if (Next(0f, 1f) > s.ruinWatersideChance) return;
+            var c0 = MapData.WorldToCell(center);
+            int r = Mathf.CeilToInt(radius);
+            // shore cells: land with water right next to it
+            var shores = new List<(Vector2Int cell, Vector2Int dir)>();
+            for (int y = c0.y - r; y <= c0.y + r; y++)
+            for (int x = c0.x - r; x <= c0.x + r; x++)
+            {
+                var c = new Vector2Int(x, y);
+                if (!map.InBounds(c) || !map.IsLand(c)) continue;
+                foreach (var d in Sides)
+                    if (map.InBounds(c + d) && map.IsWater(c + d)) shores.Add((c, d));
+            }
+            if (shores.Count == 0) return;
+            for (int attempt = 0; attempt < 12; attempt++)
+            {
+                var (shore, dir) = shores[rng.Next(shores.Count)];
+                var def = dir.x != 0 ? bridgeH : bridgeV;
+                int length = Mathf.Max(1, Mathf.Max(def.Footprint.x, def.Footprint.y));
+                // how much water lies ahead (until land or the limit)
+                int water = 0;
+                bool across = false;
+                for (int i = 1; i <= s.ruinBridgeMaxCells + 1; i++)
+                {
+                    var c = shore + dir * i;
+                    if (!map.InBounds(c)) break;
+                    if (map.IsLand(c)) { across = i > 1; break; }
+                    water++;
+                }
+                int pieces = across ? Mathf.CeilToInt(water / (float)length) : Mathf.Min(rng.Next(1, 3), water / length);
+                if (pieces <= 0 || pieces > 3) continue;
+                var cells = new List<Vector2Int>();
+                bool free = true;
+                for (int p = 0; p < pieces && free; p++)
+                {
+                    // the first water cell of this piece; a piece going left / down starts at its far end
+                    var first = shore + dir * (1 + p * length);
+                    var origin = dir.x > 0 || dir.y > 0 ? first : first + dir * (length - 1);
+                    var area = new RectInt(origin, def.Footprint);
+                    var found = new List<WorldObject>();
+                    map.CollectObjects(area, found);
+                    if (found.Count > 0) free = false;
+                    // a pier stands over water only
+                    if (!across)
+                        for (int y = area.yMin; y < area.yMax; y++)
+                        for (int x = area.xMin; x < area.xMax; x++)
+                            if (!map.InBounds(new Vector2Int(x, y)) || map.IsLand(new Vector2Int(x, y))) free = false;
+                    cells.Add(origin);
+                }
+                if (!free) continue;
+                bool broken = Next(0f, 1f) < s.ruinBridgeBrokenShare;
+                foreach (var origin in cells)
+                {
+                    var o = Track(WorldObjectFactory.Create(def, origin, Vector2.zero, null, map));
+                    if (broken && o is Building b && Next(0f, 1f) < 0.6f) b.SetRuined();
+                }
+                return;
             }
         }
 
@@ -309,15 +366,64 @@ namespace KingOfNothing.Game
                         WorldFeatures.Add(FeatureKeys.GiantSkull, "Dev Kafatası", p, 2f);
                     }
             }
-            if (s.giantBonePileDefinition != null)
+            var bones = new List<SpawnableDefinition>();
+            if (s.giantBonePileDefinition != null) bones.Add(s.giantBonePileDefinition);
+            if (s.giantBone2Definition != null) bones.Add(s.giantBone2Definition);
+            if (bones.Count == 0) return;
+            int count = Roll(s.giantBonePiles);
+            for (int i = 0; i < count; i++)
             {
-                int n = Roll(s.giantBonePiles);
-                for (int i = 0; i < n; i++)
-                    if (FindPoint(map, start, 25f, far, 10f, out var p, null, 300, s.giantBonePileDefinition.Footprint))
-                    {
-                        Track(WorldObjectFactory.Create(s.giantBonePileDefinition, MapData.WorldToCell(p), Vector2.zero, null, map));
-                        WorldFeatures.Add(FeatureKeys.GiantBonePile, "Dev Kemik Yığını", p, 2f);
-                    }
+                var def = bones[rng.Next(bones.Count)];
+                if (FindPoint(map, start, 25f, far, 10f, out var p, null, 300, def.Footprint))
+                {
+                    Track(WorldObjectFactory.Create(def, MapData.WorldToCell(p), Vector2.zero, null, map));
+                    WorldFeatures.Add(FeatureKeys.GiantBonePile, "Dev Kemik", p, 2f);
+                }
+            }
+            // The Giant Bone Field: one place made only of giant bones
+            if (!FindPoint(map, start, s.boneFieldMinDistance, far, s.boneFieldRadius + 10f, out var field, null, 400)) return;
+            WorldFeatures.Add(FeatureKeys.BoneField, "Dev Kemik Mezarlığı", field, s.boneFieldRadius);
+            int wanted = Mathf.Max(5, Roll(s.boneFieldBones));
+            int placed = 0;
+            for (int t = 0; t < wanted * 30 && placed < wanted; t++)
+            {
+                var def = bones[rng.Next(bones.Count)];
+                var p = field + new Vector2(Next(-1f, 1f), Next(-1f, 1f)) * s.boneFieldRadius;
+                var c = MapData.WorldToCell(p);
+                var area = new RectInt(c, def.Footprint);
+                if (!map.InBounds(c) || !map.InBounds(c + def.Footprint) || map.IsAreaBlocked(area)) continue;
+                // a cell of room around every bone (they never overlap)
+                var around = new List<WorldObject>();
+                map.CollectObjects(new RectInt(c.x - 1, c.y - 1, def.Footprint.x + 2, def.Footprint.y + 2), around);
+                if (around.Exists(o => o != null && o.Definition != null && (o.Definition.Kind == WorldObjectKind.Bone || o.Definition.Kind == WorldObjectKind.Skull))) continue;
+                Track(WorldObjectFactory.Create(def, c, Vector2.zero, null, map));
+                placed++;
+            }
+        }
+
+        /// <summary>Small skulls with up to three bones (Bone1 / Bone2) one cell around them, all over the land.</summary>
+        static void PlaceSkulls(MapData map, Vector2 start)
+        {
+            var s = S;
+            var skull = CharacterSettings.Current.skull;
+            if (skull == null || skull.UsesPlaceholder) return;
+            int n = Roll(s.skullSpots);
+            float far = MaxDistance(map) * 0.7f;
+            for (int i = 0; i < n; i++)
+            {
+                if (!FindPoint(map, start, 12f, far, 6f, out var p, null, 200)) continue;
+                var c = MapData.WorldToCell(p);
+                Track(WorldObjectFactory.Create(skull, c, Vector2.zero, null, map));
+                if (s.smallBones == null || s.smallBones.Length == 0) continue;
+                int bones = rng.Next(0, 4);
+                for (int b = 0; b < bones; b++)
+                {
+                    var bone = s.smallBones[rng.Next(s.smallBones.Length)];
+                    if (bone == null) continue;
+                    var at = c + new Vector2Int(rng.Next(-1, 2), rng.Next(-1, 2));
+                    if (at == c || !map.InBounds(at) || !map.IsLand(at) || map.GetObjectAt(at) != null) continue;
+                    Track(WorldObjectFactory.Create(bone, at, Vector2.zero, null, map));
+                }
             }
         }
 
@@ -439,142 +545,6 @@ namespace KingOfNothing.Game
                     WorldFeatures.Add(FeatureKeys.SheepPleas, "Koyun", p, 1f);
                     SpecialSheep.CreatePleas(p);
                 }
-        }
-
-        // ------------------------------------------------------------------ intact ruins
-
-        static void RebuildSites()
-        {
-            foreach (var r in live) if (r != null) UnityEngine.Object.Destroy(r.gameObject);
-            live.Clear();
-            foreach (var site in st.sites) SpawnSite(site);
-        }
-
-        static void SpawnSite(RuinSiteData data)
-        {
-            var go = new GameObject("Ruin");
-            go.transform.position = new Vector2(data.x, data.y);
-            var r = go.AddComponent<RuinSite>();
-            r.Setup(data, FindDefinition(data.definition));
-            live.Add(r);
-        }
-
-        static BuildingDefinition FindDefinition(string name)
-        {
-            var map = MapData.Instance;
-            if (map == null) return null;
-            foreach (var d in map.Gameplay.buildMenu) if (d != null && d.name == name) return d;
-            return null;
-        }
-
-        /// <summary>The first villager in an abandoned kingdom: a line in his journal.</summary>
-        internal static void Entered(int settlement, Villager v)
-        {
-            if (st.enteredSettlements.Contains(settlement)) return;
-            st.enteredSettlements.Add(settlement);
-            v.AddJournal(JournalLines.Ruins);
-        }
-    }
-
-    /// <summary>
-    /// An intact building of an abandoned kingdom (pale grey, nobody lives there). The first villager who walks in finds
-    /// what was left: 4d6+6 wood or stone, on 1d20 15+ 3d6+2 gold, on 1d20 17+ a scroll (any scroll).
-    /// </summary>
-    public class RuinSite : MonoBehaviour, IBookSubject
-    {
-        WorldFeatureGenerator.RuinSiteData data;
-        SpriteRenderer sr;
-        PlaceholderVisual placeholder;
-        float nextCheck;
-        static readonly Color Pale = new Color(0.72f, 0.72f, 0.7f, 1f);
-
-        public void Setup(WorldFeatureGenerator.RuinSiteData site, BuildingDefinition def)
-        {
-            data = site;
-            var frames = def != null ? def.Frames : null;
-            if (frames != null && frames.Length > 0 && frames[0] != null)
-            {
-                sr = gameObject.AddComponent<SpriteRenderer>();
-                sr.sprite = frames[0];
-                sr.color = Pale;
-                transform.localScale = Vector3.one * (def != null ? def.VisualScale : 1f);
-                sr.sortingOrder = MapSorting.Order(transform.position.x, transform.position.y);
-            }
-            else
-            {
-                placeholder = PlaceholderVisual.Attach(gameObject, PH.Ruin, 1f, Vector2.zero, false);
-                placeholder.UpdateSorting();
-            }
-            BookSubjects.Add(this);
-        }
-
-        void OnDestroy() => BookSubjects.Remove(this);
-
-        void Update()
-        {
-            if (data == null || Time.time < nextCheck) return;
-            nextCheck = Time.time + 1f;
-            foreach (var v in Villager.All)
-            {
-                if (v == null || !v.IsAlive || (v.GroundPoint - (Vector2)transform.position).sqrMagnitude > 9f) continue;
-                WorldFeatureGenerator.Entered(data.settlement, v);
-                if (!data.looted) Loot(v);
-                return;
-            }
-        }
-
-        void Loot(Villager v)
-        {
-            data.looted = true;
-            var s = SpecialSettings.Current;
-            var map = MapData.Instance;
-            var c = CharacterSettings.Current;
-            var drops = new List<DropEntry>();
-            var stuff = Dice.Chance(0.5f) ? c.wood : c.stone;
-            if (stuff != null) drops.Add(new DropEntry(stuff, s.ruinResources.Roll()));
-            if (Dice.D20() >= s.ruinGoldMin && map != null && map.Gameplay.goldCoin != null) drops.Add(new DropEntry(map.Gameplay.goldCoin, s.ruinGold.Roll()));
-            var cell = MapData.WorldToCell(transform.position);
-            if (map != null && drops.Count > 0) ItemDropper.Drop(drops, new RectInt(cell, Vector2Int.one), null, map);
-            if (Dice.D20() >= s.ruinScrollMin)
-            {
-                int n = ScrollDrops.Pick(ScrollSpot.Ruin);
-                if (n > 0) ScrollDrops.Give(n, transform.position, v);
-            }
-            BodyLanguage.Play(v, BodyCue.LookAround, 1.5f);
-            if (sr != null) sr.color = new Color(Pale.r * 0.9f, Pale.g * 0.9f, Pale.b * 0.9f, 1f);
-        }
-
-        // ------------------------------------------------------------------ book
-        public string BookTitle => "Harabe";
-        public bool NeedsVisitor => false;
-        public Vector2 BookAnchor => transform.position;
-        public string BookPicture => PH.Ruin;
-        public void OnBookOpened() { }
-
-        public bool BookHit(Vector2 world)
-        {
-            Vector2 p = transform.position;
-            return world.x > p.x - 1.2f && world.x < p.x + 1.2f && world.y > p.y - 0.3f && world.y < p.y + 2.2f;
-        }
-
-        public List<string> BookLines() => new List<string>
-        {
-            "Terk edilmiş bir krallığın ayakta kalan yapısı. Kimse yaşamıyor.",
-            data != null && data.looted ? "İçinde işe yarar bir şey kalmamış." : "İçinde bir şeyler kalmış olabilir.",
-        };
-
-        public List<(string label, Action action)> BookActions()
-        {
-            var list = new List<(string, Action)>();
-            if (data != null && !data.looted)
-                list.Add(("Yağmala", () =>
-                {
-                    var sel = KingOfNothing.Units.SelectionManager.Instance != null ? KingOfNothing.Units.SelectionManager.Instance.Selected : null;
-                    if (sel == null) return;
-                    foreach (var u in sel)
-                        if (u != null) u.MoveTo((Vector2)transform.position + UnityEngine.Random.insideUnitCircle);
-                }));
-            return list;
         }
     }
 }

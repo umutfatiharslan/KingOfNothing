@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Swamp (color5)
   previewColor: {r: 0.3137255, g: 0.43137255, b: 0.27450982, a: 1}
   groundTiles: {fileID: 11400000, guid: 5ab5affff3767ff40b0af02d694c5e0b, type: 2}
-  movementSpeedMultiplier: 0.25
+  movementSpeedMultiplier: 0.5
   generation:
     placementMode: 1
     referencePlacement: 0

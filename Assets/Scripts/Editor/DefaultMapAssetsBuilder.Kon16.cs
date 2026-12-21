@@ -173,6 +173,8 @@ namespace KingOfNothing.EditorTools
                 swamp.EditorSetSpeed(0.5f);
                 EditorUtility.SetDirty(swamp);
             }
+
+            BuildKon18(s, it, settings);
         }
     }
 }

@@ -116,6 +116,10 @@ namespace KingOfNothing.Special
         public float strayBetrayalReputation = 10f;
         [Tooltip("A villager must be this close to the camp to make the deal (cells).")]
         public float strayInviteRadius = 6f;
+        [Tooltip("The band has no home: it walks on every this many game hours...")]
+        [Min(0.25f)] public float strayWanderHours = 6f;
+        [Tooltip("...to a place at most this many cells away.")]
+        public float strayWanderDistance = 25f;
 
         [Header("Ancient Giant White Sheep")]
         public DiceSpec giantHealth = new DiceSpec(60, 100, 0);
@@ -168,10 +172,6 @@ namespace KingOfNothing.Special
         public float springMood = 5f;
         [Tooltip("Purple Crowned Plain: villagers see only this far inside.")]
         public float plainVision = 4f;
-        public DiceSpec jarCount = new DiceSpec(2, 4, 4);
-        public DiceSpec jarHealth = new DiceSpec(4, 10, 20);
-        [Tooltip("A broken jar: a scroll on 1d20 at or above this, else grave soil.")]
-        public int jarScrollMin = 16;
         [Tooltip("A night spent in the valley: that night's wandering goblin group chance x this.")]
         public float jarNightGoblins = 2f;
         public float hillStunSeconds = 5f;
@@ -217,6 +217,22 @@ namespace KingOfNothing.Special
         public int ruinCampMin = 17;
         [Range(0f, 1f)] public float ruinDestroyedShare = 0.5f;
         public float ruinMinDistance = 30f;
+        [Tooltip("The rolled number of abandoned kingdoms is multiplied by this.")]
+        [Min(0f)] public float ruinCountMultiplier = 2.5f;
+        [Tooltip("Abandoned buildings stay at least this many cells from the edge of the map.")]
+        [Min(0)] public int ruinEdgeDistance = 6;
+        [Tooltip("Chance that an abandoned place by the water gets a bridge across a narrow water or a short pier.")]
+        [Range(0f, 1f)] public float ruinWatersideChance = 0.8f;
+        [Tooltip("A bridge goes across water at most this many cells wide; wider water gets a short pier.")]
+        [Min(1)] public int ruinBridgeMaxCells = 9;
+        [Tooltip("Share of these bridges and piers that are found broken (repairable).")]
+        [Range(0f, 1f)] public float ruinBridgeBrokenShare = 0.5f;
+        [Tooltip("The Giant Bone Field: one place of the world made only of giant bones.")]
+        public DiceSpec boneFieldBones = new DiceSpec(1, 6, 4);
+        public float boneFieldRadius = 9f;
+        public float boneFieldMinDistance = 35f;
+        [Tooltip("Skulls (Dead_Skull) lying in the land of a new world, each with 0-3 small bones around it.")]
+        public DiceSpec skullSpots = new DiceSpec(3, 6, 10);
         public DiceSpec lanternBeds = new DiceSpec(2, 4, 4);
         public DiceSpec lanternFlowers = new DiceSpec(1, 4, 2);
         public float lanternMinDistance = 15f;
@@ -237,6 +253,10 @@ namespace KingOfNothing.Special
         [Header("World feature objects (filled by the asset builder)")]
         public KingOfNothing.World.SpawnableDefinition giantSkullDefinition;
         public KingOfNothing.World.SpawnableDefinition giantBonePileDefinition;
+        [Tooltip("The second giant bone (Bone2, enlarged).")]
+        public KingOfNothing.World.SpawnableDefinition giantBone2Definition;
+        [Tooltip("The small bones lying around a skull (Bone1, Bone2); the skull is the Character Settings' skull.")]
+        public KingOfNothing.World.SpawnableDefinition[] smallBones = new KingOfNothing.World.SpawnableDefinition[0];
         [Tooltip("The five Night Lantern flowers (work, step, defense, attack, knowledge).")]
         public KingOfNothing.World.SpawnableDefinition[] lanternDefinitions = new KingOfNothing.World.SpawnableDefinition[0];
 

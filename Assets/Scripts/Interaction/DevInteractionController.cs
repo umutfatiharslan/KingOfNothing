@@ -67,6 +67,11 @@ namespace KingOfNothing.Interaction
         List<SpawnableDefinition> sortedPalette;
         int paletteSourceCount = -1;
         int spawnRole;
+        // Developer goblins: chosen level (0 = rolled) and Gift (-1 = rolled, 0 = none, else the Gift number)
+        int spawnLevel;
+        int spawnGift = -1;
+        bool eventsOpen = true;
+        string eventMessage;
         SpriteRenderer placeGhost;
         Vector2 paletteScroll;
         Rect windowRect = new Rect(10, 52, 330, 120);
@@ -315,8 +320,10 @@ namespace KingOfNothing.Interaction
             {
                 // a goblin of the chosen kind
                 var type = SpawnGoblins[Mathf.Clamp(spawnRole - SpawnRoles.Length, 0, SpawnGoblins.Length - 1)];
-                KingOfNothing.Goblins.Goblin.Spawn(type, world);
-                if (logActions) Debug.Log($"[Dev] Added goblin ({type})");
+                var g = spawnLevel > 0 || spawnGift >= 0
+                    ? KingOfNothing.Goblins.Goblin.SpawnChosen(type, world, spawnLevel, spawnGift)
+                    : KingOfNothing.Goblins.Goblin.Spawn(type, world);
+                if (logActions) Debug.Log($"[Dev] Added goblin ({type}, level {(g != null ? g.Level : 0)}, gifts {(g != null ? string.Join(", ", g.Carried) : "-")})");
                 return;
             }
             var role = SpawnRoles[Mathf.Clamp(spawnRole, 0, SpawnRoles.Length - 1)];
@@ -530,6 +537,7 @@ namespace KingOfNothing.Interaction
                         : "Bir nesneye tıkla ya da birkaçının üzerine kutu çiz.");
                     break;
             }
+            DrawEvents();
             int count = ObjectSelection.Count;
             if (count > 0)
             {
@@ -694,6 +702,77 @@ namespace KingOfNothing.Interaction
             }
             int gPick = GUILayout.SelectionGrid(spawnRole >= SpawnRoles.Length ? spawnRole - SpawnRoles.Length : -1, goblinNames, 3);
             if (gPick >= 0 && gPick + SpawnRoles.Length != spawnRole) spawnRole = gPick + SpawnRoles.Length;
+            // the goblin's level and Gift
+            using (new GUILayout.HorizontalScope())
+            {
+                GUILayout.Label(spawnLevel > 0 ? $"Seviye: {spawnLevel}" : "Seviye: zar", GUILayout.Width(110f));
+                spawnLevel = Mathf.RoundToInt(GUILayout.HorizontalSlider(spawnLevel, 0, 5));
+            }
+            using (new GUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("<", GUILayout.Width(26f))) spawnGift = PrevGift(spawnGift);
+                GUILayout.Label("Gift: " + GiftLabel(spawnGift));
+                if (GUILayout.Button(">", GUILayout.Width(26f))) spawnGift = NextGift(spawnGift);
+            }
+        }
+
+        /// <summary>The Gifts the developer can give: rolled (-1), none (0), the 32 of the pool and the ancient ones.</summary>
+        static List<int> GiftChoices()
+        {
+            var list = new List<int> { -1, 0 };
+            foreach (var info in KingOfNothing.Goblins.Gifts.All)
+                if (info != null && !info.Sheep && (int)info.Gift > 0 && !list.Contains((int)info.Gift)) list.Add((int)info.Gift);
+            list.Sort();
+            return list;
+        }
+
+        static int NextGift(int current)
+        {
+            var list = GiftChoices();
+            int i = list.IndexOf(current);
+            return list[(i + 1 + list.Count) % list.Count];
+        }
+
+        static int PrevGift(int current)
+        {
+            var list = GiftChoices();
+            int i = list.IndexOf(current);
+            return list[(i - 1 + list.Count) % list.Count];
+        }
+
+        static string GiftLabel(int gift)
+        {
+            if (gift < 0) return "zar (rastgele)";
+            if (gift == 0) return "yok";
+            var name = KingOfNothing.Goblins.Gifts.Name((KingOfNothing.Goblins.Gift)gift);
+            return string.IsNullOrEmpty(name) ? ((KingOfNothing.Goblins.Gift)gift).ToString() : name;
+        }
+
+        /// <summary>Developer mode: brings an event at once (merchants, the Smiling Knight, a goblin raid).</summary>
+        void DrawEvents()
+        {
+            eventsOpen = GUILayout.Toggle(eventsOpen, eventsOpen ? "▼ Olayı hemen başlat" : "► Olayı hemen başlat", GUI.skin.button);
+            if (!eventsOpen) return;
+            using (new GUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("Gezgin Tüccar"))
+                    eventMessage = KingOfNothing.Economy.Merchant.Current != null ? "Köyde zaten bir tüccar var." :
+                        KingOfNothing.Economy.Merchant.Spawn(KingOfNothing.Economy.MerchantKind.Travelling) != null ? "Gezgin Tüccar geldi." : "Gelemedi.";
+                if (GUILayout.Button("Köle Tüccarı"))
+                    eventMessage = KingOfNothing.Economy.Merchant.ArriveSlaver() != null ? "Köle Tüccarı geldi." : "Köyde zaten bir tüccar var.";
+                if (GUILayout.Button("Kızıl Tüccar"))
+                    eventMessage = KingOfNothing.Economy.RedMerchant.Arrive() != null ? "Kızıl Tüccar geldi." :
+                        KingOfNothing.Economy.RedMerchant.Banned ? "Kızıl Tüccar bir daha gelmez (saldırıldı)." : "Köyde zaten bir tüccar var.";
+            }
+            using (new GUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("Gülen Şövalye"))
+                    eventMessage = KingOfNothing.Special.SmilingKnight.IsPresent ? "Şövalye zaten burada." :
+                        KingOfNothing.Special.SmilingKnight.Arrive() ? "Gülen Şövalye geldi." : "Şövalye gelemedi.";
+                if (GUILayout.Button("Goblin akını"))
+                    eventMessage = KingOfNothing.Goblins.GoblinDirector.DeveloperRaid() != null ? "Goblin akını yola çıktı." : "Akın için yer bulunamadı.";
+            }
+            if (!string.IsNullOrEmpty(eventMessage)) GUILayout.Label(eventMessage);
         }
     }
 }

@@ -25,6 +25,7 @@ namespace KingOfNothing.Characters
         Playing,
         Equipping,
         Captive,
+        Defending,
     }
 
     /// <summary>
@@ -201,6 +202,8 @@ namespace KingOfNothing.Characters
                 Set(Activity.PlayerOrder, current.Activity);
                 return;
             }
+            // Soldiers (and hired warriors) fall on any goblin that comes within their reach by themselves
+            if (Defend(current)) return;
             // Something worth watching (the Smiling Knight's duel): villagers on their routine stop and look
             if (Spectacle != null)
             {
@@ -270,6 +273,29 @@ namespace KingOfNothing.Characters
                     break;
                 default: Work(current); break;
             }
+        }
+
+        /// <summary>A soldier outdoors attacks the nearest goblin within C.soldierAggroRadius cells.</summary>
+        bool Defend(UnitJob current)
+        {
+            if (!(villager.IsSoldier || villager.IsHired) || unit.Host != null || !AttackJob.CanAttack(unit)) return false;
+            if (current is AttackJob && activity == Activity.Defending) return true;
+            KingOfNothing.Goblins.Goblin best = null;
+            float bestD = C.soldierAggroRadius;
+            Vector2 p = villager.GroundPoint;
+            foreach (var g in KingOfNothing.Goblins.Goblin.All)
+            {
+                if (g == null || !g.IsAlive || KingOfNothing.Visuals.FogOfWar.IsHidden(g.GroundPoint)) continue;
+                float d = Vector2.Distance(p, g.GroundPoint);
+                if (d < bestD)
+                {
+                    bestD = d;
+                    best = g;
+                }
+            }
+            if (best == null) return false;
+            Assign(new AttackJob(new List<ICombatTarget> { best }), Activity.Defending);
+            return true;
         }
 
         bool NeedsRest(ScheduleBlock block)
@@ -367,6 +393,16 @@ namespace KingOfNothing.Characters
             }
             var bed = Housing.BedFor(villager);
             if (bed != null && JobTargets.RecentlyFailed(bed)) bed = null;
+            // Only a bed within reach: no walk across the whole map for a night. With no house near (and far from the
+            // settlement too) the villager goes on with his work instead.
+            float reach = C.sleepSearchRadius;
+            Vector2 at = villager.GroundPoint;
+            if (bed != null && (bed.DoorPoint - at).sqrMagnitude > reach * reach) bed = null;
+            if (bed == null && (Settlement.Center - at).sqrMagnitude > reach * reach)
+            {
+                Work(current);
+                return;
+            }
             var spot = Settlement.Center + Random.insideUnitCircle * 3f;
             Assign(new SleepJob(bed, spot), Activity.Sleeping);
         }

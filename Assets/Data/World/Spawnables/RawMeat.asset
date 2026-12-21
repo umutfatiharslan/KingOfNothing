@@ -41,11 +41,11 @@ MonoBehaviour:
   damagedFrames: []
   movableByCharacters: 1
   interactionTool: 0
-  dataVersion: 15
+  dataVersion: 16
   stump: {fileID: 0}
-  foodValue: 20
+  foodValue: 10
   rawFood: 1
-  cookedEquivalent: 65
+  cookedEquivalent: 25
   freshDays: 3
   placeholderId: 
   healthDice:

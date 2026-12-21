@@ -115,7 +115,6 @@ namespace KingOfNothing.Characters
         public SpawnableDefinition fruit;
         public SpawnableDefinition grain;
         public SpawnableDefinition seed;
-        public SpawnableDefinition wool;
         public SpawnableDefinition smallBone;
         public SpawnableDefinition skull;
         public SpawnableDefinition wood;
@@ -151,6 +150,12 @@ namespace KingOfNothing.Characters
         [Header("Speech bubbles")]
         [Tooltip("Seconds between two bubbles of one villager.")]
         public float bubbleCooldown = 30f;
+        [Header("Soldiers")]
+        [Tooltip("Soldiers and hired warriors outdoors attack by themselves any goblin within this many cells.")]
+        public float soldierAggroRadius = 7f;
+        [Header("Sleep")]
+        [Tooltip("A villager only walks to a bed (or to the settlement to sleep) within this many cells; farther away he keeps working.")]
+        public float sleepSearchRadius = 30f;
         [Range(0f, 1f)] public float penBubbleChance = 0.2f;
         [Tooltip("Faces of the bubbles (short kaomoji) by feeling. Empty = the defaults of Faces.cs (its comment holds the table of when each is shown).")]
         public List<FaceSet> faces = new List<FaceSet>();

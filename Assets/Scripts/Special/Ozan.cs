@@ -237,7 +237,7 @@ namespace KingOfNothing.Special
             {
                 if (x == null || x.IsDead || (x.GroundPoint - v.GroundPoint).sqrMagnitude > 49f) continue;
                 x.Heal(20f, null, false);
-                Effects.Play(FxKind.Heal, x.GroundPoint + new Vector2(0f, 0.5f), 0.6f);
+                Effects.HealRing(x.transform, 0.6f);
             }
         }
 

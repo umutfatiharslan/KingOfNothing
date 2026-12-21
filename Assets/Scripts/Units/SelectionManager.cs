@@ -227,22 +227,10 @@ namespace KingOfNothing.Units
             Vector2 world = cam.ScreenToWorldPoint(screen);
             // An enemy under the cursor (goblin, goblin house or tower, special being): the selected fighters attack it
             var enemy = EnemyAt(world);
-            if (enemy != null && selected.Count > 0)
+            if (enemy != null)
             {
-                var targets = new List<ICombatTarget> { enemy };
-                bool any = false;
-                foreach (var u in selected)
-                {
-                    if (u == null || !AttackJob.CanAttack(u)) continue;
-                    if (!UnitWorker.Hears(u))
-                    {
-                        u.Villager?.Say(KingOfNothing.Visuals.PH.SymQuestion, 1f, true);
-                        continue;
-                    }
-                    u.Worker?.Assign(new AttackJob(targets));
-                    any = true;
-                }
-                if (any) return;
+                commands.OpenEnemyMenu(enemy, screen, selected);
+                return;
             }
             // Characters and sheep have their own menus
             var clickedUnit = UnitAt(world);

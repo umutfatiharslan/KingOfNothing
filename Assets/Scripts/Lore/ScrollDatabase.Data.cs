@@ -260,7 +260,7 @@ Kadim kehanet der ki: Ormanın derinliklerinde kendi adımlarının ardından ge
                 Number = 24, Title = @"Uzak Yolların Yük Hayvanları", Category = CategoryOf(24), Paper = ScrollPaper.Written, Type = @"YAŞAYAN",
                 Header = @"Uzak Yolların Yük Hayvanları",
                 Found = @"Tüccarlar, yollar",
-                Effect = @"Gezgin tüccarın yük hayvanı Arşiv'e yazılır; okuyan köylü pazarlıkta bir sonraki denemesinde +1 alır (hayvanı tanıyan, sahibini de tanır)",
+                Effect = @"Okuyan köylü pazarlıkta bir sonraki denemesinde +1 alır (yolları tanıyan, yolcuyu da tanır)",
                 Text = @"Gezginler ve tüccarlar, diyarlar arasında yol alırken atlara benzeyen tuhaf yaratıklara binerler. Uzun ve ince bacakları, kambur sırtları ve yere dek uzanan boyunları vardır. Atların aksine, başlarını neredeyse hiç kaldırmaz; yürürken taşları ve toprağı koklayarak ilerlerler.
 
 Bu yaratıkların ne ürktüğü ne de yorulduğu görülmüştür. Açlığa ve susuzluğa günlerce dayanabilir, en sarp geçitlerden yükleriyle birlikte aşabilirler. Nereden geldikleri bilinmez. Kimi, tüccarların onları uzak diyarlarda evcilleştirdiğini söyler; kimi ise bu yaratıkların yolların kendisi kadar eski olduğuna inanır.",

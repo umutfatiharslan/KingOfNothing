@@ -27,6 +27,8 @@ namespace KingOfNothing.Characters
         public Texture2D check;
         [Tooltip("Size of one texel of the desk and the pages in book units (the book is 768 x 560 texels of desk).")]
         public float pixelScale = 1.75f;
+        [Tooltip("How much bigger the writing, bars and buttons on the pages are drawn (1 = the old small writing).")]
+        [Range(1f, 2.5f)] public float contentZoom = 1.4f;
 
         public bool Ready => page != null && desks != null && desks.Length > 0;
     }

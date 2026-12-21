@@ -22,6 +22,8 @@ namespace KingOfNothing.World.Fire
         public FireStage Stage { get; private set; }
         public int BucketsLeft { get; set; }
         public float SmolderLeftHours { get; set; }
+        /// <summary>Game hours left before the flames of a building die out by themselves.</summary>
+        public float FlameLeftHours { get; set; }
         float nextTick;
         float nextSmoke;
         SpriteRenderer flame;
@@ -40,6 +42,7 @@ namespace KingOfNothing.World.Fire
             if (stage != FireStage.Burning) return;
             var box = Target != null ? Target.VisualBounds : new Bounds(transform.position, Vector3.one);
             float size = Mathf.Clamp(Mathf.Max(box.size.x, box.size.y) * 0.45f, 0.4f, 1.6f);
+            FlameLeftHours = WorldRules.Current.buildingBurnHours;
             if (flame == null) flame = Effects.Loop(transform, size > 0.9f ? FxKind.FireBig : FxKind.Fire, new Vector2(0f, Mathf.Max(0.2f, box.extents.y * 0.6f)), size, null, 3);
             nextTick = Time.time + TickSeconds;
         }
@@ -64,6 +67,15 @@ namespace KingOfNothing.World.Fire
                 if (SmolderLeftHours <= 0f) FireSystem.Flare(this);
                 return;
             }
+            if (Target is KingOfNothing.World.Buildings.Building)
+            {
+                FlameLeftHours -= GameClock.HoursFromSeconds(Time.deltaTime);
+                if (FlameLeftHours <= 0f)
+                {
+                    FireSystem.Extinguish(Target, false);
+                    return;
+                }
+            }
             if (Time.time < nextTick) return;
             nextTick = Time.time + TickSeconds;
             FireSystem.Tick(this);
@@ -85,7 +97,8 @@ namespace KingOfNothing.World.Fire
     /// Fires (Zaman): something set alight (torch goblins, dynamite, a burning neighbour) smoulders for an hour (thin
     /// grey smoke); a villager pouring a bucket of water puts it out, otherwise it bursts into flames. A burning object
     /// loses health every 10 game minutes and rolls d20 against every flammable neighbour (11+ to spread). A wetted
-    /// object does not catch fire that day. Fires never start by themselves (no season, no drought).
+    /// object does not catch fire that day. The flames of a building die out by themselves after
+    /// WorldRules.buildingBurnHours. Fires never start by themselves (no season, no drought).
     /// </summary>
     public class FireSystem : MonoBehaviour
     {

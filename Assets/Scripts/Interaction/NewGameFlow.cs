@@ -68,7 +68,11 @@ namespace KingOfNothing.Interaction
             step = Step.None;
             GameSession.BeginNew(color, seed);
             CharacterSave.RaiseNewGame();
-            spawner.StartNewGame(list);
+            // The Castle stands at a new fair place every world; the villagers and the camera start at its door
+            var at = StartSite.PlaceCastle(seed);
+            spawner.StartNewGame(list, at);
+            var camera = Camera.main != null ? Camera.main.GetComponent<KingOfNothing.CameraControl.RTSCameraController>() : null;
+            if (camera != null) camera.FocusOn(at, true);
             Building.RefreshAllLooks();
             WorldFeatureGenerator.Generate(seed);
             EventCalendar.StartNew();

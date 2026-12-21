@@ -14,10 +14,11 @@ using UnityEngine;
 namespace KingOfNothing.Economy
 {
     /// <summary>
-    /// The Red Merchant (Kızıl Tüccar; Tüccarlar ve Ekonomi 3.7): comes first after 2d6+8 days, then every 2d6+6 days,
-    /// with a chained convoy of 1d4+1 slaves (3d20+20 gold each) and scroll No.15 (1.5 x his dearest slave). No
-    /// bargaining; his prices ignore the reputation. When he leaves, every unsold slave goes to the Mother of the Red
-    /// Lake. Attacking him frees the convoy (they join as free villagers), costs 30 reputation and he never returns.
+    /// The Red Merchant (Kızıl Tüccar; Tüccarlar ve Ekonomi 3.7): a slave merchant, but the only one of his kind (a
+    /// special character). He comes first after 2d6+8 days, then every 2d6+6 days, on foot with a chained convoy of
+    /// slaves (World Rules: Red slave count and price) and scroll No.15 (1.5 x his dearest slave). No bargaining; his
+    /// prices ignore the reputation. When he leaves, every unsold slave goes to the Mother of the Red Lake. Attacking
+    /// him frees the convoy (they join as free villagers), costs 30 reputation and he never returns.
     /// </summary>
     public static class RedMerchant
     {
@@ -29,11 +30,8 @@ namespace KingOfNothing.Economy
 
         static State st = new State();
         static bool hooked;
-        static readonly List<CharacterSave.VillagerSave> convoy = new List<CharacterSave.VillagerSave>();
-        static readonly List<NpcFigure> figures = new List<NpcFigure>();
 
         public static bool Banned => st.banned;
-        public static IReadOnlyList<CharacterSave.VillagerSave> Convoy => convoy;
 
         public static void Ensure()
         {
@@ -53,91 +51,31 @@ namespace KingOfNothing.Economy
         {
             st = new State();
             hooked = false;
-            convoy.Clear();
-            figures.Clear();
         }
 
         public static Merchant Arrive()
         {
             if (st.banned || Merchant.Current != null) return null;
-            var m = Merchant.Spawn(true);
+            var m = Merchant.Spawn(MerchantKind.Red);
             m.Goods.Clear();
-            convoy.Clear();
-            figures.Clear();
-            var spawner = StartingPartySpawner.Instance;
-            int count = Dice.Roll(1, 4, 1);
-            var saves = spawner != null ? spawner.RollCandidates(count) : new List<CharacterSave.VillagerSave>();
-            float dearest = 0f;
-            for (int i = 0; i < saves.Count; i++)
-            {
-                convoy.Add(saves[i]);
-                float price = Dice.Roll(3, 20, 20);
-                dearest = Mathf.Max(dearest, price);
-                m.Goods.Add(new Goods { kind = GoodsKind.Slave, name = saves[i].name, price = price, stock = 1, slaveIndex = i });
-                var f = NpcFigure.Create(saves[i].name, PH.ConvoySlave, m.Figure.GroundPoint + new Vector2(-1f - i * 0.8f, -0.4f), 30f);
-                f.Speed = 1.3f;
-                f.GoblinPrey = false;
-                figures.Add(f);
-            }
+            var r = WorldRules.Current;
+            float dearest = m.BringSlaves(r.redSlaveCount, r.redSlavePrice);
             if (!Archive.WasFound(15)) m.Goods.Add(new Goods { kind = GoodsKind.Scroll, name = "Kızıl Göl'ün Anası (No.15)", price = Mathf.Round(dearest * 1.5f), stock = 1, scroll = 15 });
             return m;
         }
 
-        /// <summary>The convoy walks behind him, heads down.</summary>
-        public static void FollowConvoy(Merchant m)
-        {
-            if (m == null || !m.IsRed || m.Figure == null) return;
-            var lead = m.Figure.GroundPoint;
-            for (int i = 0; i < figures.Count; i++)
-                if (figures[i] != null) figures[i].MoveTo(lead + new Vector2(-1f - i * 0.8f, -0.3f));
-        }
-
-        public static void BuySlave(Merchant m, Goods g, Vector2 at)
-        {
-            var spawner = StartingPartySpawner.Instance;
-            if (spawner == null || g.slaveIndex < 0 || g.slaveIndex >= convoy.Count || convoy[g.slaveIndex] == null) return;
-            var save = convoy[g.slaveIndex];
-            convoy[g.slaveIndex] = null;
-            if (g.slaveIndex < figures.Count && figures[g.slaveIndex] != null)
-            {
-                at = figures[g.slaveIndex].GroundPoint;
-                figures[g.slaveIndex].Leave();
-                figures[g.slaveIndex] = null;
-            }
-            var v = spawner.SpawnFromCandidate(save, at, VillagerOrigin.Slave);
-            if (v != null) v.AddJournal(JournalLines.JoinedSlave);
-            Reputation.Change(-2f, "Köle satın alındı");
-        }
-
         /// <summary>He leaves: every unsold slave goes into the Red Lake.</summary>
-        public static void OnLeaving(Merchant m)
+        public static void OnLeaving(int unsold)
         {
-            int unsold = 0;
-            foreach (var s in convoy) if (s != null) unsold++;
-            foreach (var f in figures) if (f != null) f.Leave();
-            figures.Clear();
-            convoy.Clear();
             if (unsold > 0) MotherOfRedLake.Feed(unsold);
         }
 
-        /// <summary>The kingdom attacked him: the convoy is free and joins, he never returns.</summary>
-        public static void Attacked(Merchant m)
+        /// <summary>The kingdom attacked him: he never returns (the convoy is freed by the merchant).</summary>
+        public static void Attacked()
         {
             if (st.banned) return;
             st.banned = true;
             Reputation.Change(-30f, "Kızıl Tüccar'a saldırıldı");
-            var spawner = StartingPartySpawner.Instance;
-            for (int i = 0; i < convoy.Count; i++)
-            {
-                var save = convoy[i];
-                if (save == null || spawner == null) continue;
-                var at = i < figures.Count && figures[i] != null ? figures[i].GroundPoint : m.Figure != null ? m.Figure.GroundPoint : Settlement.Center;
-                var v = spawner.SpawnFromCandidate(save, at, VillagerOrigin.Free);
-                if (v != null) v.AddJournal(JournalLines.Freed);
-                convoy[i] = null;
-            }
-            foreach (var f in figures) if (f != null) f.Leave();
-            figures.Clear();
         }
 
         // ------------------------------------------------------------------ slaves

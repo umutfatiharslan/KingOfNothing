@@ -143,7 +143,7 @@ namespace KingOfNothing.Goblins
         void BuildVisual()
         {
             look = S.Look(type == GoblinType.CampChief || type == GoblinType.GreatChief || type == GoblinType.LastJudgement ? GoblinType.Normal : type);
-            float scale = size * (Block != null ? Block.scale : 1f);
+            float scale = BodyScale;
             if (look != null)
             {
                 var go = new GameObject("Body");
@@ -168,6 +168,8 @@ namespace KingOfNothing.Goblins
             {
                 if (motherChild) return S.motherChildTint;
                 if (type == GoblinType.Mother) return new Color(0.557f, 0.165f, 0.133f);
+                // the Chain Guards are drawn as black lancers: their own colours
+                if (type == GoblinType.ChainGuard && look != null) return Color.white;
                 var tints = S.tints;
                 return tints != null && tints.Length > 0 ? tints[Mathf.Clamp(tintIndex, 0, tints.Length - 1)] : Color.white;
             }
@@ -175,7 +177,7 @@ namespace KingOfNothing.Goblins
 
         public void RefreshScale()
         {
-            float scale = size * (Block != null ? Block.scale : 1f) * GiftEffects.SizeMultiplier(this);
+            float scale = BodyScale * GiftEffects.SizeMultiplier(this);
             if (body != null && look != null)
             {
                 float s = look.scale * scale;

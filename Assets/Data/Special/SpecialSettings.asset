@@ -106,35 +106,13 @@ MonoBehaviour:
     count: 2
     sides: 4
     bonus: 2
-  strayInviteFood:
-    count: 4
-    sides: 20
-    bonus: 20
-  strayLoyaltyStart: 6
-  strayLoyaltyMax: 10
-  strayFedDay: 1
-  strayHungryDay: -2
-  strayMemberDied: -2
-  strayBigRaid: 2
-  strayLowLoyalty: 4
-  strayRefuseChance: 0.2
-  strayLeaveFood:
-    count: 2
-    sides: 10
-    bonus: 0
-  strayWeapon:
+  strayPricePerWarrior: 4
+  strayPricePerStrength: 0.6
+  strayPriceRandom:
     count: 1
-    sides: 6
-    bonus: 6
-  strayDefense:
-    count: 1
-    sides: 6
-    bonus: 4
-  strayHunting:
-    count: 1
-    sides: 6
-    bonus: 2
-  strayHungerEarlier: 1
+    sides: 41
+    bonus: -21
+  strayBetrayalReputation: 10
   strayInviteRadius: 6
   giantHealth:
     count: 60
@@ -195,9 +173,6 @@ MonoBehaviour:
   plainRadius: 20
   springRestHours: 1
   springMood: 5
-  emberRadius: 6
-  emberGazeChance: 0.1
-  emberGazeMood: 3
   plainVision: 4
   jarCount:
     count: 2
@@ -309,4 +284,34 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 909c6e91280a5a34ea7941b24504345f, type: 2}
   - {fileID: 11400000, guid: 3bc8b2caa523a894ab754e034eb5e27d, type: 2}
   - {fileID: 11400000, guid: 554148ce171d0974ea12ea1071b31a20, type: 2}
+  zoneTrees:
+  - {fileID: 6215267202064938543, guid: c5a6a054a96fc4546851fdd38f73c8bb, type: 3}
+  - {fileID: 5354429476588687777, guid: 3b3745d65073b4ba1a9da4c2861fd353, type: 3}
+  - {fileID: -1922301785, guid: 9606510127d3043a5bbdf980402c1628, type: 3}
+  - {fileID: 2052243219, guid: 7649734177ed34f78a801612ab90a3a2, type: 3}
+  zoneBushes:
+  - {fileID: -3885278797278204714, guid: a84dffbcf25d54440af977606896fc46, type: 3}
+  - {fileID: -9069723417043114871, guid: 3974238adf8a646d6a2b3ad76793ae41, type: 3}
+  - {fileID: -2460423728298319197, guid: 72dc8fc77fc8f43bb9ce7f50bbf11d67, type: 3}
+  - {fileID: -1604862082099773515, guid: 35328aa4331c645f39768db2fd54501e, type: 3}
+  zoneRocks:
+  - {fileID: 21300000, guid: 8ea2ea1f28e7447ac943714f1ef7fae9, type: 3}
+  - {fileID: 21300000, guid: 819d349f0d3f54eecac2ed309d6f97a1, type: 3}
+  - {fileID: 21300000, guid: 2ab63786853d5408b94f25ec2c8883b7, type: 3}
+  - {fileID: 21300000, guid: 50ba275dcd62e47b0b07e37b43a997fa, type: 3}
+  zoneStumps:
+  - {fileID: 21300000, guid: 7951e8106b28e48e0b11aed17a9978d1, type: 3}
+  - {fileID: 21300000, guid: e69d4329a5c024684ba584f285d76c98, type: 3}
+  - {fileID: 21300000, guid: 8cc2c4a44620a491ca2059a03ec22ae5, type: 3}
+  - {fileID: 21300000, guid: 85fedf14a36494c44b6f7dcd3a0b8bc2, type: 3}
+  zoneWaterRocks:
+  - {fileID: -5483390788980850787, guid: 19b6464b474a84161a73091940dcf706, type: 3}
+  - {fileID: 5133423978288803193, guid: 618171edcc04144e494e247b59b1a3de, type: 3}
+  - {fileID: 8384835515757780555, guid: bb68d4e8344244269927452bde734770, type: 3}
+  - {fileID: 3873779795923698762, guid: e7c2ddf93d1804a55ab4242b09ca43ca, type: 3}
+  willowTint: {r: 0.86, g: 0.9, b: 0.94, a: 1}
+  purpleCrownTint: {r: 0.66, g: 0.48, b: 0.8, a: 1}
+  purpleMistTint: {r: 0.62, g: 0.5, b: 0.78, a: 0.45}
+  hillTint: {r: 0.62, g: 0.75, b: 0.52, a: 1}
+  screamTint: {r: 0.55, g: 0.55, b: 0.58, a: 1}
   dataVersion: 0

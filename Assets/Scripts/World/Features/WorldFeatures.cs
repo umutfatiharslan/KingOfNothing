@@ -24,8 +24,8 @@ namespace KingOfNothing.World.Features
         public const string GiantSkull = "giant_skull";
         public const string LanternBed = "lantern_bed";
         public const string SheepPleas = "sheep_pleas";
-        public const string Jar = "sealed_jar_pot";
         public const string GiantBonePile = "giant_bone_pile";
+        public const string BoneField = "giant_bone_field";
     }
 
     /// <summary>One named place of the world (a zone centre with its radius).</summary>

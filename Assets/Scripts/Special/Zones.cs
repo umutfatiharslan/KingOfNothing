@@ -141,7 +141,7 @@ namespace KingOfNothing.Special
     /// <summary>
     /// The places of the world that act on villagers (Harita ve Dünya): Silver Willow Spring (an hour of rest: +5 mood
     /// once a day; goblins never come in), Purple Crowned Plain (sight 4 cells, the fog closes behind; sleeping there 25%: next day
-    /// work x0.9), Sealed Jars Valley (jars give a scroll on 16+, else grave soil; a night there
+    /// work x0.9), Sealed Jars Valley (a story place, no jars on the map; a night there
     /// doubles the goblins of that night), Hill of the Living (sleeping there: no sleep mood, next day XP +0.10;
     /// striking it stuns every villager 5 s), the First Death's Scream (walk x0.5, -15 mood an hour, over 3 hours the
     /// mood cap drops by 10 for good, at mood 0 the villager collapses and must be led out by another within 12 hours or
@@ -155,7 +155,6 @@ namespace KingOfNothing.Special
         [Serializable]
         class State
         {
-            public List<float> jarHealth = new List<float>();
             public bool screamFound;
             public int jarNightDay = -99;
             public int extraGoblinsDay = -99;
@@ -330,20 +329,6 @@ namespace KingOfNothing.Special
                         }
                         break;
                     }
-                    case FeatureKeys.Jar:
-                    {
-                        int i = z.index;
-                        while (st.jarHealth.Count <= i) st.jarHealth.Add(-1f);
-                        if (st.jarHealth[i] == 0f) break;
-                        if (st.jarHealth[i] < 0f) st.jarHealth[i] = s.jarHealth.Roll();
-                        var jar = FeatureObject.Create("Mühürlü Küp", PH.SealedJar, z.Center, st.jarHealth[i], false);
-                        jar.Lines.Add("Ağzı katranla mühürlenmiş koyu toprak küp.");
-                        jar.SetHealth(st.jarHealth[i]);
-                        int index = i;
-                        jar.Broken += (j, by) => JarBroken(index, j, by);
-                        visuals.Add(jar.gameObject);
-                        break;
-                    }
                     case FeatureKeys.FirstDeathScream:
                     {
                         // dead grey woods: stumps and grey stones around the silent middle
@@ -420,19 +405,6 @@ namespace KingOfNothing.Special
                 var w = v.Movement != null ? v.Movement.Worker : null;
                 if (w != null && w.Current is AttackJob aj && ReferenceEquals(aj.TargetObject, hill)) w.ClearJobs();
             }
-        }
-
-        void JarBroken(int index, FeatureObject jar, Component by)
-        {
-            while (st.jarHealth.Count <= index) st.jarHealth.Add(-1f);
-            st.jarHealth[index] = 0f;
-            var finder = by is Unit u ? u.Villager : null;
-            if (Dice.D20() >= S.jarScrollMin)
-            {
-                int n = ScrollDrops.Pick(ScrollSpot.Jar);
-                if (n > 0) ScrollDrops.Give(n, jar.GroundPoint, finder);
-            }
-            else Decor(PH.GraveSoil, jar.GroundPoint, 1f);
         }
 
         // ------------------------------------------------------------------ every half second

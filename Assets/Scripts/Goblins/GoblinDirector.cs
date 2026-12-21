@@ -305,6 +305,15 @@ namespace KingOfNothing.Goblins
             return grp;
         }
 
+        /// <summary>Developer mode: a goblin raid comes for the village at once (from the spawn ring, the peace days ignored).</summary>
+        public static GoblinGroup DeveloperRaid()
+        {
+            if (!RingPoint(out var at)) return null;
+            var s = S;
+            int size = Mathf.Max(3, s.groupSize.Roll()) + Mathf.Min(s.groupGrowthMax, GameCalendar.Day / Mathf.Max(1, s.groupGrowthDays));
+            return SpawnRaid(at, size, s.campRaidMix, GroupKind.Wandering, false);
+        }
+
         /// <summary>A raid of a given make-up (camp raids, the Mother's Children, the Overflowing Shadow).</summary>
         public static GoblinGroup SpawnRaid(Vector2 from, int count, Vector3 mix, GroupKind kind, bool motherChildren, int camp = -1)
         {

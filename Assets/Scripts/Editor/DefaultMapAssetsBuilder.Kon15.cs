@@ -15,7 +15,7 @@ using UnityEngine;
 namespace KingOfNothing.EditorTools
 {
     /// <summary>
-    /// kon15 (the fourteen design documents): the new items (bread, fish, harvest, grain, seed, wool, bones, scroll...),
+    /// kon15 (the fourteen design documents): the new items (bread, fish, harvest, grain, seed, bones, scroll...),
     /// Turkish names of every object and building, food values and fresh days, health dice and flammable flags, fruit
     /// bushes and wild vegetables, the new buildings (Kuyu, Tarla, Depo, Çit, Kapı, Kamp Ateşi, Meşale Direği), the
     /// bakery's recipes, the Kukla, the five player colours of buildings and units, the rule assets (World Rules,
@@ -30,7 +30,7 @@ namespace KingOfNothing.EditorTools
 
         sealed class Items15
         {
-            public SpawnableDefinition Bread, RawFish, CookedFish, Vegetable, Fruit, Grain, Seed, Wool, Skull, Scroll;
+            public SpawnableDefinition Bread, RawFish, CookedFish, Vegetable, Fruit, Grain, Seed, Skull, Scroll;
             public SpawnableDefinition GiantSkull, GiantBonePile;
             public SpawnableDefinition[] Lanterns = new SpawnableDefinition[5];
         }
@@ -115,7 +115,6 @@ namespace KingOfNothing.EditorTools
                 Fruit = PlaceholderItem("Fruit", "Meyve", PH.Fruit),
                 Grain = PlaceholderItem("Grain", "Tahıl", PH.Grain),
                 Seed = PlaceholderItem("Seed", "Tohum", PH.Seed),
-                Wool = PlaceholderItem("Wool", "Yün", PH.Wool),
                 Scroll = PlaceholderItem("ScrollItem", "Parşömen", PH.ScrollWritten),
             };
             // A carried skull is hit like a bone (it is put down first)
@@ -147,7 +146,7 @@ namespace KingOfNothing.EditorTools
             Food15(it.Fruit, 25, false, 0, 6f);
             Food15(s.PumpkinItem, 25, false, 0, 6f);
             Food15(s.Mushrooms[1], 25, false, 0, 6f);
-            foreach (var x in new[] { it.Bread, it.RawFish, it.CookedFish, it.Vegetable, it.Fruit, it.Grain, it.Seed, it.Wool, s.CookedMeat, s.MasterMeat, s.FeastMeat, s.RawMeat, s.PumpkinItem })
+            foreach (var x in new[] { it.Bread, it.RawFish, it.CookedFish, it.Vegetable, it.Fruit, it.Grain, it.Seed, s.CookedMeat, s.MasterMeat, s.FeastMeat, s.RawMeat, s.PumpkinItem })
                 Done15(x);
 
             // Giant skulls and bone piles (placed with the world; broken where they lie)
@@ -457,7 +456,6 @@ namespace KingOfNothing.EditorTools
             c.fruit = Keep(c.fruit, it.Fruit);
             c.grain = Keep(c.grain, it.Grain);
             c.seed = Keep(c.seed, it.Seed);
-            c.wool = Keep(c.wool, it.Wool);
             c.smallBone = Keep(c.smallBone, s.Bone1);
             c.skull = Keep(c.skull, it.Skull);
             c.wood = Keep(c.wood, s.WoodResource);

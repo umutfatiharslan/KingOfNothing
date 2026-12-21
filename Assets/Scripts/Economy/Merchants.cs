@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using KingOfNothing.Animals;
 using KingOfNothing.Characters;
 using KingOfNothing.Core;
+using KingOfNothing.Game;
 using KingOfNothing.Lore;
 using KingOfNothing.Units;
 using KingOfNothing.Visuals;
@@ -43,12 +44,26 @@ namespace KingOfNothing.Economy
         public SpawnableDefinition Item => item != null ? item : item = ItemNames.Definition(itemId);
     }
 
+    /// <summary>The kinds of merchant who come to the kingdom.</summary>
+    public enum MerchantKind
+    {
+        /// <summary>The wandering merchant (Gezgin Tüccar): goods, scrolls, mercenaries; buys the kingdom's goods.</summary>
+        Travelling,
+        /// <summary>A slave merchant (Köle Tüccarı): one of many, sells only the slaves of his convoy.</summary>
+        Slaver,
+        /// <summary>The Red Merchant (Kızıl Tüccar): a slave merchant too, but there is only one (a special character).</summary>
+        Red,
+    }
+
     /// <summary>
-    /// The wandering merchant (Tüccarlar ve Ekonomi 3.1): comes every 2d4+3 days in the morning and walks around the
-    /// Castle with his pack animal for a day. His stock, his purse (4d100 gold) and his Patience (1d4+2) are rolled on
-    /// arrival. Bargaining: 1d20 + bonus against DC 10 / 14 / 18 for 1d6+4% / 2d6+8% / 3d6+12% off one purchase; every
-    /// failure costs a point of Patience and +5% on that purchase; at 0 Patience he sulks (x1.2 for the visit,
-    /// reputation -2); a natural 1 and he leaves. Prices follow the kingdom's reputation. Gold coins are the money.
+    /// A merchant in the village (Tüccarlar ve Ekonomi 3.1, 3.7). Merchants walk on foot and are drawn like villagers;
+    /// there are no pack animals. The wandering merchant comes every 2d4+3 days in the morning and walks around the
+    /// Castle for a day; his stock, his purse and his Patience are rolled on arrival. Slave merchants (many) and the
+    /// Red Merchant (only one) come with a chained convoy of slaves. Bargaining (not with the Red Merchant): 1d20 +
+    /// bonus against DC 10 / 14 / 18 for 1d6+4% / 2d6+8% / 3d6+12% off one purchase; every failure costs a point of
+    /// Patience and +5% on that purchase; at 0 Patience he sulks (x1.2 for the visit, reputation -2); a natural 1 and
+    /// he leaves. Prices follow the kingdom's reputation (not the Red Merchant's). Every price is in the World Rules.
+    /// Gold coins are the money.
     /// </summary>
     public class Merchant : MonoBehaviour
     {
@@ -56,49 +71,71 @@ namespace KingOfNothing.Economy
         public static event Action<Merchant> Arrived;
 
         public NpcFigure Figure { get; private set; }
-        public NpcFigure Pack { get; private set; }
         public readonly List<Goods> Goods = new List<Goods>();
         public int Purse;
         public int Patience;
         public bool Sulking;
-        public bool IsRed;
+        public MerchantKind Kind;
+        public bool IsRed => Kind == MerchantKind.Red;
+        /// <summary>Slave merchants (the Red Merchant too) sell only slaves and buy nothing.</summary>
+        public bool SellsSlaves => Kind != MerchantKind.Travelling;
         public int LeaveDay;
         public bool Tracked;
         float nextStroll;
         Vector2 home;
         bool leaving;
 
+        /// <summary>The slaves of the convoy (bought ones are null) and their chained figures.</summary>
+        public readonly List<CharacterSave.VillagerSave> Convoy = new List<CharacterSave.VillagerSave>();
+        readonly List<NpcFigure> convoyFigures = new List<NpcFigure>();
+
         static CharacterSettings C => CharacterSettings.Current;
+        static WorldRules R => WorldRules.Current;
         static SpawnableDefinition Gold => MapData.Instance != null ? MapData.Instance.Gameplay.goldCoin : null;
 
-        public static Merchant Spawn(bool red)
+        public string Title => Kind == MerchantKind.Red ? "Kızıl Tüccar" : Kind == MerchantKind.Slaver ? "Köle Tüccarı" : "Gezgin Tüccar";
+
+        /// <summary>A colour of the villager sprite that is not the player's (merchants are strangers).</summary>
+        static PlayerColor Stranger(PlayerColor wanted, PlayerColor other) =>
+            KingOfNothing.Game.GameSession.PlayerColor == wanted ? other : wanted;
+
+        public static Merchant Spawn(MerchantKind kind)
         {
             var center = Settlement.Center;
             var castle = CastleDoor();
-            bool edge = !red && Reputation.Value < 40f;
+            bool edge = kind != MerchantKind.Red && Reputation.Value < 40f;
             var at = edge ? center + UnityEngine.Random.insideUnitCircle.normalized * 12f : castle + new Vector2(2.5f, -1.5f);
-            var go = new GameObject(red ? "Red Merchant" : "Merchant");
+            var go = new GameObject(kind == MerchantKind.Red ? "Red Merchant" : kind == MerchantKind.Slaver ? "Slave Merchant" : "Merchant");
             var m = go.AddComponent<Merchant>();
-            m.IsRed = red;
+            m.Kind = kind;
             m.home = at;
-            m.Figure = NpcFigure.Create(red ? "Kızıl Tüccar" : "Gezgin Tüccar", red ? PH.RedMerchant : PH.Merchant, at, 40f);
+            m.Figure = NpcFigure.Create(m.Title, kind == MerchantKind.Red ? PH.RedMerchant : PH.Merchant, at, 40f);
+            var gameplay = MapData.Instance != null ? MapData.Instance.Gameplay : GameplaySettings.Fallback;
+            var color = kind == MerchantKind.Red ? Stranger(PlayerColor.Red, PlayerColor.Black)
+                      : kind == MerchantKind.Slaver ? Stranger(PlayerColor.Purple, PlayerColor.Black)
+                      : Stranger(PlayerColor.Yellow, PlayerColor.Purple);
+            m.Figure.UseAnimations(gameplay.AnimationsFor(VillagerRole.Villager, color));
             m.Figure.HasOwnWindow = true;
             m.Figure.Speed = 1.4f;
             m.Figure.Died += _ => m.OnMerchantDied();
             m.Figure.Struck += (f, hit, dmg) => m.OnStruck(hit);
-            if (!red)
-            {
-                m.Pack = NpcFigure.Create("Yük Hayvanı", PH.PackAnimal, at + new Vector2(1f, 0f), 60f);
-                m.Pack.Speed = 1.4f;
-            }
             m.LeaveDay = GameCalendar.Day + 1;
             Effects.Play(FxKind.DustBig, at, 1.5f);
             Current = m;
+            if (kind == MerchantKind.Travelling) m.RollGoods();
+            else if (kind == MerchantKind.Slaver)
+            {
+                m.Patience = Mathf.Max(1, R.merchantPatience.Roll()) + RoadsideTrust.PatienceBonus;
+                m.BringSlaves(R.slaveCount, R.slavePrice);
+            }
             Arrived?.Invoke(m);
             foreach (var v in Villager.All)
                 if (v != null && !v.IsDead && UnityEngine.Random.value < 0.3f) v.AddJournal(JournalLines.MerchantCame);
             return m;
         }
+
+        /// <summary>A slave merchant (not the Red Merchant) arrives, unless another merchant is in the village.</summary>
+        public static Merchant ArriveSlaver() => Current != null ? null : Spawn(MerchantKind.Slaver);
 
         static Vector2 CastleDoor()
         {
@@ -107,52 +144,136 @@ namespace KingOfNothing.Economy
             return Settlement.Center;
         }
 
-        /// <summary>The wandering merchant's stock of this visit.</summary>
+        /// <summary>The wandering merchant's stock of this visit (the World Rules price list).</summary>
         public void RollGoods()
         {
             Goods.Clear();
-            Purse = Dice.Roll(4, 100, 0);
-            Patience = Dice.Roll(1, 4, 2) + RoadsideTrust.PatienceBonus;
+            var r = R;
+            Purse = Mathf.Max(0, r.merchantPurse.Roll());
+            Patience = Mathf.Max(1, r.merchantPatience.Roll()) + RoadsideTrust.PatienceBonus;
             var c = C;
-            void Item(SpawnableDefinition def, string label, float price, float buy, int stock, int bundle = 1)
+            void Item(SpawnableDefinition def, string label, PriceLine line)
             {
-                if (def == null) return;
-                Goods.Add(new Goods { kind = GoodsKind.Item, name = label, itemId = def.name, item = def, price = price, buyBack = buy, stock = stock, bundle = bundle });
+                if (def == null || line == null) return;
+                string name = line.bundle > 1 ? $"{label} ({line.bundle})" : label;
+                Goods.Add(new Goods { kind = GoodsKind.Item, name = name, itemId = def.name, item = def, price = line.sell, buyBack = line.buy,
+                    stock = Mathf.Max(0, line.stock.Roll()), bundle = Mathf.Max(1, line.bundle) });
             }
-            Item(c.bread, "Ekmek", 2f, 1f, Dice.Roll(2, 10, 0));
-            Item(c.rawMeat, "Çiğ Et", 2f, 1f, Dice.Roll(1, 10, 0));
-            Item(c.rawFish, "Çiğ Balık", 2f, 1f, Dice.Roll(1, 10, 0));
-            Item(c.cookedMeat, "Pişmiş Et", 3f, 1.5f, Dice.Roll(1, 6, 0));
-            Item(c.cookedFish, "Pişmiş Balık", 3f, 1.5f, Dice.Roll(1, 6, 0));
-            Item(c.vegetable, "Sebze", 1f, 0.5f, Dice.Roll(2, 10, 0));
-            Item(c.fruit, "Meyve", 1f, 0.5f, Dice.Roll(2, 10, 0));
-            Item(c.seed, "Tohum", 2f, 1f, Dice.Roll(1, 10, 0));
-            Item(c.wood, "Odun (10)", 6f, 3f, Dice.Roll(3, 20, 0) / 10, 10);
-            Item(c.stone, "Taş (10)", 8f, 4f, Dice.Roll(3, 20, 0) / 10, 10);
-            Item(c.smallBone, "Küçük Kemik", 6f, 3f, Dice.Roll(1, 4, 0));
-            Item(c.skull, "Kafatası", 12f, 6f, Dice.D20() >= 13 ? 1 : 0);
-            Item(c.wool, "Yün", 2f, 1f, 0);
-            if (Dice.D20() >= 15) Goods.Add(new Goods { kind = GoodsKind.Sheep, name = "Koyun", price = 10f, buyBack = 5f, stock = Dice.Range(1, 2) });
+            Item(c.bread, "Ekmek", r.bread);
+            Item(c.rawMeat, "Çiğ Et", r.rawMeat);
+            Item(c.rawFish, "Çiğ Balık", r.rawFish);
+            Item(c.cookedMeat, "Pişmiş Et", r.cookedMeat);
+            Item(c.cookedFish, "Pişmiş Balık", r.cookedFish);
+            Item(c.vegetable, "Sebze", r.vegetable);
+            Item(c.fruit, "Meyve", r.fruit);
+            Item(c.seed, "Tohum", r.seed);
+            Item(c.wood, "Odun", r.wood);
+            Item(c.stone, "Taş", r.stone);
+            Item(c.smallBone, "Küçük Kemik", r.smallBone);
+            Item(c.skull, "Kafatası", r.skull);
+            if (Dice.D20() >= r.sheepMin)
+                Goods.Add(new Goods { kind = GoodsKind.Sheep, name = "Koyun", price = r.sheep.sell, buyBack = r.sheep.buy, stock = Mathf.Max(1, r.sheep.stock.Roll()) });
             if (Dice.D20() >= 15)
             {
                 int n = ScrollDrops.Pick(ScrollSpot.Merchant);
-                if (n > 0) Goods.Add(new Goods { kind = GoodsKind.SealedScroll, name = "Mühürlü Parşömen", price = Dice.Roll(4, 10, 18), stock = 1, scroll = n });
+                if (n > 0) Goods.Add(new Goods { kind = GoodsKind.SealedScroll, name = "Mühürlü Parşömen", price = r.sealedScrollPrice.Roll(), stock = 1, scroll = n });
             }
             if (Dice.D20() >= 18)
             {
                 int n = PickInscription();
-                if (n > 0) Goods.Add(new Goods { kind = GoodsKind.Inscription, name = "Kadim Yazıt", price = Dice.Roll(6, 10, 40), buyBack = Dice.Roll(3, 10, 20), stock = 1, scroll = n });
+                if (n > 0) Goods.Add(new Goods { kind = GoodsKind.Inscription, name = "Kadim Yazıt", price = r.inscriptionPrice.Roll(), buyBack = r.inscriptionBuy.Roll(), stock = 1, scroll = n });
             }
-            else Goods.Add(new Goods { kind = GoodsKind.Inscription, name = "Kadim Yazıt", price = 0f, buyBack = Dice.Roll(3, 10, 20), stock = 0 });
+            else Goods.Add(new Goods { kind = GoodsKind.Inscription, name = "Kadim Yazıt", price = 0f, buyBack = r.inscriptionBuy.Roll(), stock = 0 });
             if (!Archive.HasRead(10)) Goods.Add(new Goods { kind = GoodsKind.Scroll, name = "Gruk Sözlüğü (No.10)", price = 15f, stock = 1, scroll = 10 });
             if (!Archive.HasRead(11) && !Archive.WasFound(11) && Dice.D20() >= 17)
-                Goods.Add(new Goods { kind = GoodsKind.Scroll, name = "Goblin Hiyerarşisi (No.11)", price = Dice.Roll(4, 10, 18), stock = 1, scroll = 11 });
+                Goods.Add(new Goods { kind = GoodsKind.Scroll, name = "Goblin Hiyerarşisi (No.11)", price = r.sealedScrollPrice.Roll(), stock = 1, scroll = 11 });
             if (GameCalendar.Day >= 35)
             {
                 if (!Archive.HasRead(12)) Goods.Add(new Goods { kind = GoodsKind.Scroll, name = "Goblinlerin Son Kralı (No.12)", price = 20f, stock = 1, scroll = 12 });
                 if (!Archive.HasRead(13)) Goods.Add(new Goods { kind = GoodsKind.Scroll, name = "Dört Zincirin Yemini (No.13)", price = 20f, stock = 1, scroll = 13 });
             }
-            if (Dice.D20() >= 11) Goods.Add(new Goods { kind = GoodsKind.Mercenary, name = "Paralı Asker (3 gün)", price = Dice.Roll(3, 20, 30), stock = Dice.Range(1, 3) });
+            if (Dice.D20() >= 11) Goods.Add(new Goods { kind = GoodsKind.Mercenary, name = "Paralı Asker (3 gün)", price = r.mercenaryPrice.Roll(), stock = Dice.Range(1, 3) });
+        }
+
+        // ------------------------------------------------------------------ the convoy (slave merchants, the Red Merchant)
+
+        /// <summary>Rolls the slaves of the convoy (rolled like villagers) and chains them behind him. Returns the dearest price.</summary>
+        public float BringSlaves(DiceSpec count, DiceSpec price)
+        {
+            Convoy.Clear();
+            foreach (var f in convoyFigures) if (f != null) f.Leave();
+            convoyFigures.Clear();
+            var spawner = StartingPartySpawner.Instance;
+            int n = Mathf.Max(1, count.Roll());
+            var saves = spawner != null ? spawner.RollCandidates(n) : new List<CharacterSave.VillagerSave>();
+            var gameplay = MapData.Instance != null ? MapData.Instance.Gameplay : GameplaySettings.Fallback;
+            float dearest = 0f;
+            for (int i = 0; i < saves.Count; i++)
+            {
+                Convoy.Add(saves[i]);
+                float p = Mathf.Max(1, price.Roll());
+                dearest = Mathf.Max(dearest, p);
+                Goods.Add(new Goods { kind = GoodsKind.Slave, name = saves[i].name, price = p, stock = 1, slaveIndex = i });
+                var f = NpcFigure.Create(saves[i].name, PH.ConvoySlave, Figure.GroundPoint + new Vector2(-1f - i * 0.8f, -0.4f), 30f);
+                f.UseAnimations(gameplay.AnimationsFor(VillagerRole.Villager, PlayerColor.Black));
+                f.Speed = 1.3f;
+                f.GoblinPrey = false;
+                convoyFigures.Add(f);
+            }
+            return dearest;
+        }
+
+        /// <summary>The convoy walks behind him, heads down.</summary>
+        void FollowConvoy()
+        {
+            if (Figure == null) return;
+            var lead = Figure.GroundPoint;
+            for (int i = 0; i < convoyFigures.Count; i++)
+                if (convoyFigures[i] != null) convoyFigures[i].MoveTo(lead + new Vector2(-1f - i * 0.8f, -0.3f));
+        }
+
+        void BuySlave(Goods g, Vector2 at)
+        {
+            var spawner = StartingPartySpawner.Instance;
+            if (spawner == null || g.slaveIndex < 0 || g.slaveIndex >= Convoy.Count || Convoy[g.slaveIndex] == null) return;
+            var save = Convoy[g.slaveIndex];
+            Convoy[g.slaveIndex] = null;
+            if (g.slaveIndex < convoyFigures.Count && convoyFigures[g.slaveIndex] != null)
+            {
+                at = convoyFigures[g.slaveIndex].GroundPoint;
+                convoyFigures[g.slaveIndex].Leave();
+                convoyFigures[g.slaveIndex] = null;
+            }
+            var v = spawner.SpawnFromCandidate(save, at, VillagerOrigin.Slave);
+            if (v != null) v.AddJournal(JournalLines.JoinedSlave);
+            Reputation.Change(-2f, "Köle satın alındı");
+        }
+
+        /// <summary>Slaves not bought (the Red Merchant feeds them to the Red Lake; other slavers take them along).</summary>
+        int ReleaseConvoy()
+        {
+            int unsold = 0;
+            foreach (var s in Convoy) if (s != null) unsold++;
+            foreach (var f in convoyFigures) if (f != null) f.Leave();
+            convoyFigures.Clear();
+            Convoy.Clear();
+            return unsold;
+        }
+
+        /// <summary>The kingdom attacked him: the convoy is free and joins the village.</summary>
+        void FreeConvoy()
+        {
+            var spawner = StartingPartySpawner.Instance;
+            for (int i = 0; i < Convoy.Count; i++)
+            {
+                var save = Convoy[i];
+                if (save == null || spawner == null) continue;
+                var at = i < convoyFigures.Count && convoyFigures[i] != null ? convoyFigures[i].GroundPoint : Figure != null ? Figure.GroundPoint : Settlement.Center;
+                var v = spawner.SpawnFromCandidate(save, at, VillagerOrigin.Free);
+                if (v != null) v.AddJournal(JournalLines.Freed);
+                Convoy[i] = null;
+            }
+            ReleaseConvoy();
         }
 
         static int PickInscription()
@@ -218,7 +339,7 @@ namespace KingOfNothing.Economy
                     Mercenaries.Hire(at + new Vector2(UnityEngine.Random.Range(-1f, 1f), -1.5f));
                     break;
                 case GoodsKind.Slave:
-                    RedMerchant.BuySlave(this, g, at);
+                    BuySlave(g, at);
                     break;
             }
         }
@@ -226,6 +347,7 @@ namespace KingOfNothing.Economy
         /// <summary>The kingdom sells one unit to the merchant (from the stores; paid from his purse).</summary>
         public string Sell(Goods g, InventoryItem inscription = null, Villager holder = null)
         {
+            if (SellsSlaves) return "Köle tüccarı mal almaz.";
             int pay = Mathf.RoundToInt(BuyBackOf(g));
             if (pay <= 0) return "Bunu almaz.";
             if (Purse < pay) return "Kesesinde para kalmadı.";
@@ -284,10 +406,10 @@ namespace KingOfNothing.Economy
                 Reputation.Change(-2f, "Tüccar küstü");
                 bargainer.AddJournal(JournalLines.BargainLost);
             }
-            return "Tüccar küstü, yük hayvanına döndü: bu ziyaret her şey pahalı.";
+            return "Tüccar küstü, sırtını döndü: bu ziyaret her şey pahalı.";
         }
 
-        public string PatienceText => IsRed ? "Soğuk ve aceleci." : Sulking ? "Küs; yük hayvanıyla uğraşıyor." : Patience >= 4 ? "Sakin, keyfi yerinde." : Patience >= 2 ? "Sabırsızlanıyor, kollarını kavuşturdu." : "Başını çevirdi; az kaldı.";
+        public string PatienceText => IsRed ? "Soğuk ve aceleci." : Sulking ? "Küs; yüzünü çevirmiş, yükünü topluyor." : Patience >= 4 ? "Sakin, keyfi yerinde." : Patience >= 2 ? "Sabırsızlanıyor, kollarını kavuşturdu." : "Başını çevirdi; az kaldı.";
 
         // ------------------------------------------------------------------ life
 
@@ -303,13 +425,14 @@ namespace KingOfNothing.Economy
                 Leave();
                 return;
             }
-            // Goblins in the village: he hides behind his pack animal
+            // Goblins in the village: he hides by the castle door
             bool danger = false;
             foreach (var g in KingOfNothing.Goblins.Goblin.All)
                 if (g != null && !g.IsDead && (g.GroundPoint - Figure.GroundPoint).sqrMagnitude < 100f) { danger = true; break; }
-            if (danger && Pack != null)
+            if (danger)
             {
-                Figure.MoveTo(Pack.GroundPoint + new Vector2(0.6f, 0f));
+                Figure.MoveTo(CastleDoor() + new Vector2(1.2f, -0.6f));
+                FollowConvoy();
                 return;
             }
             if (Time.time < nextStroll) return;
@@ -317,21 +440,20 @@ namespace KingOfNothing.Economy
             var center = IsRed || Reputation.Value >= 40f ? CastleDoor() : home;
             var p = center + UnityEngine.Random.insideUnitCircle.normalized * UnityEngine.Random.Range(3f, 6f);
             Figure.MoveTo(p);
-            if (Pack != null) Pack.MoveTo(p + new Vector2(1f, 0f));
-            RedMerchant.FollowConvoy(this);
+            FollowConvoy();
         }
 
         public void Leave()
         {
             if (leaving) return;
             leaving = true;
-            if (IsRed) RedMerchant.OnLeaving(this);
+            int unsold = ReleaseConvoy();
+            if (IsRed) RedMerchant.OnLeaving(unsold);
             if (Figure != null)
             {
                 Effects.Play(FxKind.DustBig, Figure.GroundPoint, 1.2f);
                 Figure.Leave();
             }
-            if (Pack != null) Pack.Leave();
             if (Current == this) Current = null;
             Destroy(gameObject);
         }
@@ -346,7 +468,7 @@ namespace KingOfNothing.Economy
                 foreach (var g in Goods) if (g.kind == GoodsKind.Item && g.Item != null && g.stock > 0) drops.Add(new DropEntry(g.Item, g.stock * g.bundle));
                 ItemDropper.Drop(drops, new RectInt(MapData.WorldToCell(Figure.GroundPoint), Vector2Int.one), null, map);
             }
-            if (!IsRed) Reputation.Change(-10f, "Tüccar köyde öldü");
+            if (!SellsSlaves) Reputation.Change(-10f, "Tüccar köyde öldü");
             Figure = null;
             Leave();
         }
@@ -357,8 +479,9 @@ namespace KingOfNothing.Economy
         {
             if (attacked || hit.Attacker == null || hit.Attacker.Villager == null) return;
             attacked = true;
-            if (IsRed) RedMerchant.Attacked(this);
-            else Reputation.Change(-30f, "Tüccara saldırıldı");
+            if (IsRed) RedMerchant.Attacked();
+            else Reputation.Change(Kind == MerchantKind.Slaver ? -10f : -30f, Kind == MerchantKind.Slaver ? "Köle tüccarına saldırıldı" : "Tüccara saldırıldı");
+            if (SellsSlaves) FreeConvoy();
         }
     }
 }

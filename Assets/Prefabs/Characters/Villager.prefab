@@ -186,7 +186,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.Units.Unit
   moveSpeed: 3
   useTerrainSpeed: 1
-  usePathfinding: 1
   collideWithObjects: 1
   waterSinkDepth: 0.25
   body: {fileID: 8754380273933319773}
@@ -242,12 +241,6 @@ MonoBehaviour:
     value: 35
     capDelta: 0
     sleepHoursToday: 0
-  climate:
-    cold: 0
-    heat: 0
-    wetHours: 0
-    frost: 0
-    heatStroke: 0
   inventory: []
   titles:
     active: 0
@@ -258,6 +251,11 @@ MonoBehaviour:
   priorities: []
   journal: []
   memory:
+    readScrolls: 
+    inscriptionStats: 
+    firstSilence: 0
+    carriedGold: 0
+    strayCamp: -1
     homeUid: 0
     manualHold: 0
     commandBoostUntil: 0
@@ -299,7 +297,6 @@ MonoBehaviour:
     giantBoneUids: 
     screamHours: 0
     screamCapPenalty: 0
-    readAncientBook: 0
     springRestDay: -99
     springRestHours: 0
     pipedImmuneUntil: 0
@@ -323,7 +320,6 @@ MonoBehaviour:
     contractFee: 0
     renewalOffered: 0
     hungryDays: 0
-    yetiRead: 0
     fluteImmune: 0
     bargainBonus: 0
     equipRole: -1

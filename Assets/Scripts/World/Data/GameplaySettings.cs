@@ -33,6 +33,22 @@ namespace KingOfNothing.World
         [Tooltip("Length of one game day in real minutes.")]
         [Min(0.05f)] public float dayLengthMinutes = 24f;
 
+        [Header("Start of the game (the Castle's place, new every world)")]
+        [Tooltip("Random cells tried for the start.")]
+        [Min(1)] public int startTries = 4000;
+        [Tooltip("Fair starts compared before the best is taken.")]
+        [Min(1)] public int startCandidates = 40;
+        [Tooltip("The castle stands at least this many cells from the edge of the map.")]
+        [Min(1)] public int startEdgeDistance = 20;
+        [Tooltip("No goblin or goblin building this close to the start.")]
+        public float startGoblinDistance = 45f;
+        [Tooltip("At least this many trees within Start Tree Radius cells.")]
+        public int startMinTrees = 8;
+        public int startTreeRadius = 12;
+        [Tooltip("At least this many stones within Start Stone Radius cells.")]
+        public int startMinStones = 2;
+        public int startStoneRadius = 20;
+
         [Header("Construction")]
         [Tooltip("Key that opens / closes the build menu.")]
         public Key buildMenuKey = Key.B;

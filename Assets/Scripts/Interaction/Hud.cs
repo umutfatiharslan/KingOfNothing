@@ -9,7 +9,7 @@ namespace KingOfNothing.Interaction
 {
     /// <summary>
     /// The top of the screen: date and clock ("Kış, Gün 4 · 2. Yıl", 14:30), the part of the day, game speed (x1, x2,
-    /// x10; keys 1 / 2 / 3; Space pauses), the Archive and the settings (brightness; in Developer mode the fog of war
+    /// x10, x24; keys 1 / 2 / 3 / 4; Space pauses), the Archive and the settings (brightness; in Developer mode the fog of war
     /// switch). The settings pause the game, except while a being of the Mercy of the God is being fought.
     /// </summary>
     public class Hud : MonoBehaviour
@@ -43,6 +43,7 @@ namespace KingOfNothing.Interaction
             if (kb.digit1Key.wasPressedThisFrame || kb.numpad1Key.wasPressedThisFrame) TimeControl.SetSpeed(0);
             if (kb.digit2Key.wasPressedThisFrame || kb.numpad2Key.wasPressedThisFrame) TimeControl.SetSpeed(1);
             if (kb.digit3Key.wasPressedThisFrame || kb.numpad3Key.wasPressedThisFrame) TimeControl.SetSpeed(2);
+            if (kb.digit4Key.wasPressedThisFrame || kb.numpad4Key.wasPressedThisFrame) TimeControl.SetSpeed(3);
             // Space pauses (a reading screen closes with Space itself: that press does not pause)
             bool reading = TimeControl.IsReading;
             if (kb.spaceKey.wasPressedThisFrame && !reading && !wasReading) TimeControl.TogglePlayerPause();
@@ -82,7 +83,7 @@ namespace KingOfNothing.Interaction
             if (NewGameFlow.IsOpen) return;
             Styles();
             GUI.depth = 10;
-            float w = 520f;
+            float w = 580f;
             var r = new Rect((Screen.width - w) * 0.5f, 6f, w, 40f);
             GUI.Box(r, GUIContent.none, bar);
             GUI.Label(new Rect(r.x + 10f, r.y + 2f, 230f, 20f), GameCalendar.DateText, label);
@@ -131,7 +132,7 @@ namespace KingOfNothing.Interaction
                 if (next != hide) FogOfWar.HiddenByDeveloper = next;
             }
             GUILayout.Space(6f);
-            GUILayout.Label("Hız: 1 / 2 / 3 · Duraklat: Boşluk · İnşa: B");
+            GUILayout.Label("Hız: 1 / 2 / 3 / 4 · Duraklat: Boşluk · İnşa: B");
             if (GUILayout.Button("Kapat")) SetSettings(false);
             GUI.DragWindow(new Rect(0f, 0f, 10000f, 22f));
         }

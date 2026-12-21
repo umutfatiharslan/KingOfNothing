@@ -18,7 +18,7 @@ MonoBehaviour:
   animate: 0
   animationFps: 10
   prefabOverride: {fileID: 0}
-  visualScale: 1
+  visualScale: 3
   tint: {r: 1, g: 1, b: 1, a: 1}
   footprint: {x: 3, y: 2}
   groundInset: 0.2
@@ -37,13 +37,13 @@ MonoBehaviour:
   damagedFrames: []
   movableByCharacters: 0
   interactionTool: 2
-  dataVersion: 15
+  dataVersion: 16
   stump: {fileID: 0}
   foodValue: 0
   rawFood: 0
   cookedEquivalent: 0
   freshDays: 0
-  placeholderId: giant_skull
+  placeholderId: item_skull
   healthDice:
     count: 15
     sides: 20
