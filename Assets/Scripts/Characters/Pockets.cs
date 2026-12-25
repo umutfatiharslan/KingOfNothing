@@ -28,7 +28,7 @@ namespace KingOfNothing.Characters
 
         /// <summary>Walks to the pile and takes as much of it as fits.</summary>
         public static UnitJob TakeJob(WorldObject pile) =>
-            new ReachJob(pile.GroundPoint, "Heybesine alıyor", v => Take(v, pile), true);
+            new ReachJob(pile.GroundPoint, "Envanterine alıyor", v => Take(v, pile), true);
 
         public static int Take(Villager v, WorldObject pile)
         {

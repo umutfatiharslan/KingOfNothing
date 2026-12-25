@@ -30,7 +30,6 @@ namespace KingOfNothing.Visuals
         public const string RawFish = "item_raw_fish";
         public const string CookedFish = "item_cooked_fish";
         public const string Vegetable = "item_vegetable";
-        public const string Fruit = "item_fruit";
         public const string Grain = "item_grain";
         public const string Seed = "item_seed";
         public const string WaterBucket = "item_water_bucket";
@@ -50,7 +49,6 @@ namespace KingOfNothing.Visuals
         public const string LanternDefense = "lantern_defense";
         public const string LanternAttack = "lantern_attack";
         public const string LanternKnowledge = "lantern_knowledge";
-        public const string FruitOnBush = "fruit_on_bush";
         public const string GiantSkull = "giant_skull";
         public const string SealedJar = "sealed_jar";
         public const string SilverWillow = "silver_willow_spring";
@@ -243,7 +241,6 @@ namespace KingOfNothing.Visuals
             E(PH.RawFish, "Çiğ Balık", "#7FA7C9", 0.5f, 0.25f, "Tutulan balık."),
             E(PH.CookedFish, "Pişmiş Balık", "#C98A5A", 0.5f, 0.25f, "Fırında pişmiş balık."),
             E(PH.Vegetable, "Sebze", "#7BB661", 0.4f, 0.4f, "Tarla ve yabani sebze ürünü."),
-            E(PH.Fruit, "Meyve", "#E0703A", 0.35f, 0.35f, "Meyve çalısı ürünü."),
             E(PH.Grain, "Tahıl", "#E8C95A", 0.4f, 0.45f, "Tahıl ekini (fırında ekmek olur)."),
             E(PH.Seed, "Tohum", "#9C7A3C", 0.3f, 0.25f, "Tarla tohumu."),
             E(PH.WaterBucket, "Su Kovası", "#4A90D9", 0.3f, 0.35f, "Sulama ve yangın söndürme."),
@@ -263,7 +260,6 @@ namespace KingOfNothing.Visuals
             E(PH.LanternDefense, "Gece Kandili", "#8FB3D9", 0.35f, 0.5f, "Çiçek 3 (Savunma özü rengi); gece parlar."),
             E(PH.LanternAttack, "Gece Kandili", "#D9534F", 0.35f, 0.5f, "Çiçek 4 (Saldırı özü rengi); gece parlar."),
             E(PH.LanternKnowledge, "Gece Kandili", "#9B7FD1", 0.35f, 0.5f, "Çiçek 5 (Bilgi özü rengi); gece parlar."),
-            E(PH.FruitOnBush, "Meyve", "#E0703A", 0.25f, 0.25f, "Olgun meyve çalısının meyveleri."),
             E(PH.GiantSkull, "Dev Kafatası", "#E6DFC8", 3.0f, 2.6f, "8-10 köylü boyunda kafatası (taşınamaz)."),
             E(PH.SealedJar, "Mühürlü Küp", "#4A3A2A", 0.7f, 0.9f, "Ağzı katranlı koyu toprak küp."),
             E(PH.SilverWillow, "Gümüş Söğütlü Pınar", "#C7CED6", 3.0f, 3.0f, "Keşif bölgesi."),

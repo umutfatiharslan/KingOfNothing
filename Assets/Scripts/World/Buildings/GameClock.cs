@@ -68,6 +68,14 @@ namespace KingOfNothing.World.Buildings
             if (instance == this) instance = null;
         }
 
+        /// <summary>A new game: day 1 at the start hour (CharacterSettings.startHour).</summary>
+        public void StartNewGame()
+        {
+            var characters = Settings.characters;
+            int startHour = characters != null ? characters.startHour : 6;
+            SetTime(1, Settings.HourSeconds * startHour);
+        }
+
         /// <summary>Sets the time (loading a save).</summary>
         public void SetTime(int day, float secondsIntoDay)
         {

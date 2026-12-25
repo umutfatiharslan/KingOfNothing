@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2cf45faf275e6814980a0b3fd997feb6, type: 3}
+  m_Name: Bard
+  m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.Units.PawnAnimationSet
+  idle:
+  - {fileID: 4712501842120054078, guid: e4bd239de84a65b4c909b817df68ebe7, type: 3}
+  - {fileID: -48643166233751108, guid: e4bd239de84a65b4c909b817df68ebe7, type: 3}
+  - {fileID: 3902843602478370842, guid: e4bd239de84a65b4c909b817df68ebe7, type: 3}
+  - {fileID: -7175189784887637859, guid: e4bd239de84a65b4c909b817df68ebe7, type: 3}
+  - {fileID: 8651697739202581697, guid: e4bd239de84a65b4c909b817df68ebe7, type: 3}
+  - {fileID: -1423562481314296535, guid: e4bd239de84a65b4c909b817df68ebe7, type: 3}
+  - {fileID: -7673792214463074086, guid: e4bd239de84a65b4c909b817df68ebe7, type: 3}
+  - {fileID: -1420647889954366436, guid: e4bd239de84a65b4c909b817df68ebe7, type: 3}
+  run:
+  - {fileID: -3529016509646934869, guid: 86272cf9dbe58b349a5f98669f22aef9, type: 3}
+  - {fileID: -558306312099511640, guid: 86272cf9dbe58b349a5f98669f22aef9, type: 3}
+  - {fileID: -5823176331372153851, guid: 86272cf9dbe58b349a5f98669f22aef9, type: 3}
+  - {fileID: 3876085053068781020, guid: 86272cf9dbe58b349a5f98669f22aef9, type: 3}
+  - {fileID: -1391499847288169137, guid: 86272cf9dbe58b349a5f98669f22aef9, type: 3}
+  - {fileID: 5256301881025932927, guid: 86272cf9dbe58b349a5f98669f22aef9, type: 3}
+  framesPerSecond: 10
+  tools: []
+  sing:
+  - {fileID: -5311556995842913645, guid: d3baa6312bf8a2349aa38f15e852e0dd, type: 3}
+  - {fileID: 5480690606363580319, guid: d3baa6312bf8a2349aa38f15e852e0dd, type: 3}
+  - {fileID: 3020282470740982341, guid: d3baa6312bf8a2349aa38f15e852e0dd, type: 3}
+  - {fileID: 339765233558719998, guid: d3baa6312bf8a2349aa38f15e852e0dd, type: 3}
+  - {fileID: 3807871504429779139, guid: d3baa6312bf8a2349aa38f15e852e0dd, type: 3}
+  - {fileID: 4225957513638614185, guid: d3baa6312bf8a2349aa38f15e852e0dd, type: 3}
+  - {fileID: 661088839641028898, guid: d3baa6312bf8a2349aa38f15e852e0dd, type: 3}
+  - {fileID: 1350268493499552927, guid: d3baa6312bf8a2349aa38f15e852e0dd, type: 3}
+  - {fileID: -8843119399336153274, guid: d3baa6312bf8a2349aa38f15e852e0dd, type: 3}
+  - {fileID: -7371513174096377394, guid: d3baa6312bf8a2349aa38f15e852e0dd, type: 3}
+  guard: []
+  idleWood: []
+  runWood: []
+  idleGold: []
+  runGold: []
+  idleMeat: []
+  runMeat: []
+  holdIdle: []
+  holdRun: []
+  heldItemOffset: {x: 0, y: 0.42}
+  heldItemSize: 0.42

@@ -30,6 +30,9 @@ namespace KingOfNothing.Game
             public List<int> looted = new List<int>();
             public bool entered;
             public bool claimed;
+            /// <summary>The buildings found destroyed when the world was made: the place is won by repairing all of them.</summary>
+            public List<int> ruined = new List<int>();
+            public bool ruinedKnown;
         }
 
         [Serializable]
@@ -83,8 +86,10 @@ namespace KingOfNothing.Game
             {
                 if (b == null) continue;
                 place.buildings.Add(b.Uid);
+                if (b.Phase == BuildingPhase.Destroyed) place.ruined.Add(b.Uid);
                 b.SetAbandoned(true);
             }
+            place.ruinedKnown = true;
             st.places.Add(place);
             return place;
         }
@@ -116,17 +121,29 @@ namespace KingOfNothing.Game
         {
             var center = new Vector2(p.x, p.y);
             bool anyDestroyed = false;
+            int found = 0;
             var standing = new List<Building>();
             foreach (int uid in p.buildings)
             {
-                if (!(map.FindObject(uid) is Building b) || b.IsDepleted) continue;
+                if (!(map.FindObject(uid) is Building b)) continue;
+                found++;
                 if (!p.claimed && !b.IsAbandoned) b.SetAbandoned(true);
-                if (b.Phase != BuildingPhase.Complete) anyDestroyed = true;
+                // a building burnt down to nothing or broken to 0 health is still a destroyed one of the place
+                if (b.IsDepleted || b.Phase != BuildingPhase.Complete) anyDestroyed = true;
                 else standing.Add(b);
             }
             Visit(map, p, center, standing);
-            // nothing of it found (all torn down, or the map is still coming back): nothing to hand over
             if (p.claimed || anyDestroyed || standing.Count == 0) return;
+            // won only by the player's repairs: every building found destroyed at the start must stand again
+            // (one that is gone from the map cannot be repaired: the place stays abandoned); an older save without
+            // that list needs every building of the place found and standing
+            if (p.ruinedKnown)
+            {
+                if (p.ruined.Count == 0) return;
+                foreach (int uid in p.ruined)
+                    if (!(map.FindObject(uid) is Building r) || r.IsDepleted || r.Phase != BuildingPhase.Complete) return;
+            }
+            else if (found < p.buildings.Count) return;
             p.claimed = true;
             foreach (var b in standing) b.SetAbandoned(false);
             Debug.Log($"[AbandonedKingdoms] The abandoned place at {center} is the kingdom's now ({standing.Count} standing buildings).");

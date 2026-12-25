@@ -66,6 +66,8 @@ namespace KingOfNothing.Interaction
             foreach (int i in chosen) list.Add(candidates[i]);
             int seed = Random.Range(1, int.MaxValue);
             step = Step.None;
+            // the new world starts on the first day of Autumn at the start hour, not where the old one stopped
+            GameClock.Ensure().StartNewGame();
             GameSession.BeginNew(color, seed);
             CharacterSave.RaiseNewGame();
             // The Castle stands at a new fair place every world; the villagers and the camera start at its door
@@ -77,6 +79,8 @@ namespace KingOfNothing.Interaction
             WorldFeatureGenerator.Generate(seed);
             EventCalendar.StartNew();
             FogOfWar.Reveal(Settlement.Center, 24f);
+            // the camera opens on the Castle (also after everything above has run)
+            KingOfNothing.Game.CastleCameraFocus.Schedule();
             TimeControl.Resume(this);
             ScrollReaderWindow.Open(1, null, null);
             CharacterSave.Save();

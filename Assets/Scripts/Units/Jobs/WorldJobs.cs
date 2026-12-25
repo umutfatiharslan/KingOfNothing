@@ -108,7 +108,7 @@ namespace KingOfNothing.Units
         protected override Rect Box => field != null ? field.WorkBox : default;
         protected override WorldObject Target => field;
         protected override StatType Stat => StatType.Farming;
-        protected override InteractionTool Tool => mode == Mode.Till ? InteractionTool.Pickaxe : InteractionTool.Knife;
+        protected override InteractionTool Tool => mode == Mode.Till ? InteractionTool.Hoe : InteractionTool.Knife;
         protected override bool StillValid => field != null && plot != null && plot.Usable && (mode == Mode.Till ? true : plot.Stage == FieldStage.Ripe || plot.Stage == FieldStage.Tilled);
         protected override bool Finished => plot == null || (mode == Mode.Till ? plot.Stage != FieldStage.Untilled : plot.Stage != FieldStage.Ripe);
 
@@ -410,6 +410,7 @@ namespace KingOfNothing.Units
         }
 
         public override string Label => role == VillagerRole.Villager ? "Zırhını çıkarıyor" : "Kuşanıyor";
+        public override bool GoesOnInside => true;
         public override object TargetObject => barracks;
 
         public override void Begin(Unit unit)
@@ -423,6 +424,8 @@ namespace KingOfNothing.Units
         {
             var v = unit.Villager;
             if (barracks == null || !barracks.IsUsable || v == null) return JobState.Failed;
+            var weapon = VillagerRoles.WeaponStat(role);
+            if (weapon.HasValue && !v.Stats.CanDo(weapon.Value)) return JobState.Failed;
             if (!inside)
             {
                 var door = barracks.DoorPoint;

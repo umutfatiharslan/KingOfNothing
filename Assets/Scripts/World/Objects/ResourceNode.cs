@@ -130,6 +130,8 @@ namespace KingOfNothing.World.Objects
             if (notify && before != health) AnyHealthChanged?.Invoke(this, before, health);
         }
 
+        public override int LookState => showsDamagedFrames ? 1 : 0;
+
         /// <summary>After the first hit some objects look different for good (gold stones lose their highlight).</summary>
         void UpdateDamagedLook()
         {

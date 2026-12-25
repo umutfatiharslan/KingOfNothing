@@ -32,7 +32,9 @@ namespace KingOfNothing.Units
             if (!pile.IsCarried) pile.PickUp();
             held = pile;
             resource = pile is ResourceNode node ? node.ResourceType : ResourceType.None;
-            shownByPawn = unit.ShowsCarried(resource);
+            // wood and gold have their own pawn sheets; every other pile is held above the head
+            unit.LoadSprite = unit.LoadPictureFor(pile, resource);
+            shownByPawn = unit.LoadSprite != null || unit.ShowsCarried(resource);
             Refresh();
         }
 
@@ -44,6 +46,7 @@ namespace KingOfNothing.Units
             if (pile != null) SetPileVisible(pile, true);
             if (unit != null)
             {
+                unit.LoadSprite = null;
                 unit.SetCarrying(ResourceType.None);
                 unit.WorkSpeedModifier = 1f;
             }
@@ -74,6 +77,7 @@ namespace KingOfNothing.Units
             if (!held.IsCarried)
             {
                 held = null;
+                unit.LoadSprite = null;
                 unit.SetCarrying(ResourceType.None);
                 unit.WorkSpeedModifier = 1f;
                 return;
@@ -84,7 +88,7 @@ namespace KingOfNothing.Units
         void Refresh()
         {
             var settings = MapData.Instance != null ? MapData.Instance.Interaction : InteractionSettings.Fallback;
-            unit.SetCarrying(shownByPawn ? resource : ResourceType.None);
+            unit.SetCarrying(shownByPawn && unit.LoadSprite == null ? resource : ResourceType.None);
             unit.WorkSpeedModifier = settings.carrySpeedMultiplier;
             SetPileVisible(held, !shownByPawn && !unit.IsHidden);
             Vector2 feet = unit.transform.position;

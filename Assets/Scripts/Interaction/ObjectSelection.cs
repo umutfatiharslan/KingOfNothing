@@ -72,7 +72,7 @@ namespace KingOfNothing.Interaction
             {
                 var o = map.GetObjectAt(new Vector2Int(x, y));
                 if (o == null || scratch.Contains(o)) continue;
-                if (world.Contains(o.GroundPoint)) scratch.Add(o);
+                if (world.Contains(o.GroundPoint) && !KingOfNothing.Visuals.FogOfWar.IsHidden(o.GroundPoint)) scratch.Add(o);
             }
             foreach (var o in scratch) Add(o);
         }

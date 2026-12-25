@@ -217,8 +217,8 @@ namespace KingOfNothing.Special
         public int ruinCampMin = 17;
         [Range(0f, 1f)] public float ruinDestroyedShare = 0.5f;
         public float ruinMinDistance = 30f;
-        [Tooltip("The rolled number of abandoned kingdoms is multiplied by this.")]
-        [Min(0f)] public float ruinCountMultiplier = 2.5f;
+        [Tooltip("The rolled number of abandoned kingdoms is multiplied by this (kon19: x3 = 7.5). Overgrown places are cleared for them.")]
+        [Min(0f)] public float ruinCountMultiplier = 7.5f;
         [Tooltip("Abandoned buildings stay at least this many cells from the edge of the map.")]
         [Min(0)] public int ruinEdgeDistance = 6;
         [Tooltip("Chance that an abandoned place by the water gets a bridge across a narrow water or a short pier.")]
@@ -227,6 +227,12 @@ namespace KingOfNothing.Special
         [Min(1)] public int ruinBridgeMaxCells = 9;
         [Tooltip("Share of these bridges and piers that are found broken (repairable).")]
         [Range(0f, 1f)] public float ruinBridgeBrokenShare = 0.5f;
+        [Tooltip("Cacti (Cactus, Cactus_Flower, Mini_Cactus, Mini_Cactus_Flower): only in the desert, about this many on 100 desert cells.")]
+        public KingOfNothing.World.SpawnableDefinition[] cactusDefinitions = new KingOfNothing.World.SpawnableDefinition[0];
+        [Min(0f)] public float cactiPer100DesertCells = 1.5f;
+        [Tooltip("Small bushes (seven colours): scattered on the green land, about this many on 1000 cells.")]
+        public KingOfNothing.World.SpawnableDefinition[] smallBushDefinitions = new KingOfNothing.World.SpawnableDefinition[0];
+        [Min(0f)] public float smallBushesPer1000Cells = 4f;
         [Tooltip("The Giant Bone Field: one place of the world made only of giant bones.")]
         public DiceSpec boneFieldBones = new DiceSpec(1, 6, 4);
         public float boneFieldRadius = 9f;
@@ -239,6 +245,9 @@ namespace KingOfNothing.Special
         [Tooltip("Gruk Dictionary (scroll No.10) lies this many cells from the start.")]
         public DiceSpec grukDistance = new DiceSpec(1, 8, 7);
         public int grukScroll = 10;
+        [Tooltip("Goblin camps stand only in swamps: at least this share of their village circle is swamp ground; and never closer than campMinStartDistance cells to the kingdom.")]
+        [Range(0.5f, 1f)] public float campSwampShare = 0.95f;
+        public float campMinStartDistance = 30f;
         public DiceSpec campsSmall = new DiceSpec(2, 4, 4);
         public float campsSmallDistance = 40f;
         public DiceSpec campsOba = new DiceSpec(1, 4, 2);

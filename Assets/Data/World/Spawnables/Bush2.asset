@@ -12,24 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10a4a630219e95a47ad23e0674ee93b3, type: 3}
   m_Name: Bush2
   m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.World.SpawnableDefinition
-  displayName: "\xC7al\u0131 2"
+  displayName: "\xC7al\u0131"
   kind: 3
   frames:
-  - {fileID: -9069723417043114871, guid: 3974238adf8a646d6a2b3ad76793ae41, type: 3}
-  - {fileID: -7778263734086926754, guid: 3974238adf8a646d6a2b3ad76793ae41, type: 3}
-  - {fileID: 3895201711064650226, guid: 3974238adf8a646d6a2b3ad76793ae41, type: 3}
-  - {fileID: -2894652072077081880, guid: 3974238adf8a646d6a2b3ad76793ae41, type: 3}
-  - {fileID: 1807178129982459359, guid: 3974238adf8a646d6a2b3ad76793ae41, type: 3}
-  - {fileID: 6747323300473403140, guid: 3974238adf8a646d6a2b3ad76793ae41, type: 3}
-  - {fileID: 718926110461049310, guid: 3974238adf8a646d6a2b3ad76793ae41, type: 3}
-  - {fileID: -6038184156430089592, guid: 3974238adf8a646d6a2b3ad76793ae41, type: 3}
-  animate: 1
+  - {fileID: 1505163307, guid: e3f813de93dafc6449423c9a0c14c0e4, type: 3}
+  animate: 0
   animationFps: 10
   prefabOverride: {fileID: 0}
   visualScale: 1
   tint: {r: 1, g: 1, b: 1, a: 1}
   footprint: {x: 1, y: 1}
-  groundInset: 0.3
+  groundInset: 0.02
   blocksBuilding: 0
   walkThrough: 1
   walkThroughSpeed: 0.7
@@ -48,12 +41,53 @@ MonoBehaviour:
   damagedFrames: []
   movableByCharacters: 0
   interactionTool: 0
-  dataVersion: 15
+  dataVersion: 20
   stump: {fileID: 0}
   foodValue: 0
   rawFood: 0
   cookedEquivalent: 0
   freshDays: 0
+  growthLooks:
+  - name: 1Bush
+    stages:
+    - {fileID: 1505163307, guid: e3f813de93dafc6449423c9a0c14c0e4, type: 3}
+    - {fileID: -317719028, guid: c5d02b6fc17e2714da04614c65985e0d, type: 3}
+    - {fileID: 310844719, guid: f512b15ec52a31a44bb203e7937e36e0, type: 3}
+  - name: 2Bush
+    stages:
+    - {fileID: -142217933, guid: f20b1cdfa79338e479d621216da5e43b, type: 3}
+    - {fileID: 1213560359, guid: eff135eb9a7386141b82a6195aa33b76, type: 3}
+    - {fileID: -1636134245, guid: 56264ce3e39563b40907a7f558221a62, type: 3}
+  - name: 3Bush
+    stages:
+    - {fileID: 1264010080, guid: 1c725e0e1a4b92e4f962ee2e8d6d3513, type: 3}
+    - {fileID: 1619239411, guid: 4f02004854ee48046b627b857dcc9791, type: 3}
+    - {fileID: -359078560, guid: cacf5e108c1ad16469c6f5a0eb5ae282, type: 3}
+  - name: 4Bush
+    stages:
+    - {fileID: -1156734231, guid: 1e8660264241a564bb94d1fa4aacb1ed, type: 3}
+    - {fileID: 907149126, guid: c7e2aeda7da009143a84f68d58bca836, type: 3}
+    - {fileID: 1745886289, guid: 8ee4777e2df2f944ea42d5cc7da4a8b1, type: 3}
+  - name: 5Bush
+    stages:
+    - {fileID: -440600805, guid: 5416a3023ae0b5d49a1d11ff90c54257, type: 3}
+    - {fileID: -1407705377, guid: 61605ec12b8657b408a32cdc71651466, type: 3}
+    - {fileID: -968928964, guid: 016fad2d6c0a27747a76f36556a64256, type: 3}
+  - name: 6Bush
+    stages:
+    - {fileID: -267716977, guid: 6683d8f24547b434ebc4bd2451ddaadc, type: 3}
+    - {fileID: 589273927, guid: b83a72ce0bf14044d80998df98946aec, type: 3}
+    - {fileID: 218773758, guid: 564e6b0e0c8d5da4799717ba9181af69, type: 3}
+  growthStageHours: 24
+  fruitOverlay: {fileID: -1332680476, guid: d396c23461a72db41b6f68907304b6d2, type: 3}
+  fruitOverlayOffset: {x: 0, y: 0.0546875}
+  fruitItem: {fileID: 11400000, guid: 28fb864d8291fb64cbd345732e93345c, type: 2}
+  fruitAmount: 3
+  fruitHours: 36
+  lightRadius: 0
+  lightColor: {r: 1, g: 0.72, b: 0.35, a: 0.32}
+  burnsOutHours: 0
+  burntInto: {fileID: 0}
   placeholderId: 
   healthDice:
     count: 0

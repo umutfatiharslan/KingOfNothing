@@ -72,18 +72,56 @@ namespace KingOfNothing.Characters
             if (v.Stats.Base(stat) >= v.Stats.Cap(stat)) { reason = "Statın tavanında"; return false; }
             if (v.Stats.Trainings(stat) >= MaxTrainings(v, stat)) { reason = "Bütün eğitimleri bitti"; return false; }
             var p = v.Stats.Progress(stat);
-            if (!p.trainingPaid && !Building.CanAfford(Cost(v, stat))) { reason = "Bedel depolarda yok"; return false; }
+            if (!p.trainingPaid && !HasCost(school, Cost(v, stat))) { reason = "Bedel okulun deposunda yok"; return false; }
             return true;
         }
 
-        /// <summary>Starts (or continues) a training: the cost is paid from the stores the first time.</summary>
+        /// <summary>The school pays from its own store (not from the kingdom's); developer mode is free.</summary>
+        static bool HasCost(Building school, List<DropEntry> cost)
+        {
+            if (Building.DevInfinite) return true;
+            foreach (var c in cost)
+                if (c != null && c.item != null && school.Inventory.Count(c.item) < c.amount) return false;
+            return true;
+        }
+
+        static void PayFrom(Building school, List<DropEntry> cost)
+        {
+            if (Building.DevInfinite) return;
+            foreach (var c in cost)
+                if (c != null && c.item != null) school.Withdraw(c.item, c.amount);
+        }
+
+        /// <summary>Something of the cost is missing in the school but lies in the kingdom's stores: haulers can bring it.</summary>
+        public static bool CanRequest(Villager v, Building school, StatType stat)
+        {
+            if (v == null || !IsSchool(school) || !school.IsUsable || v.Stats.Progress(stat).trainingPaid) return false;
+            foreach (var c in Cost(v, stat))
+            {
+                int missing = c.amount - school.Inventory.Count(c.item);
+                if (missing > school.Requested(c.item) && Building.TreasuryCount(c.item) > 0) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Asks the haulers (Efficiency) to bring what is missing for the training into the school's store.</summary>
+        public static void RequestCost(Villager v, Building school, StatType stat)
+        {
+            foreach (var c in Cost(v, stat))
+            {
+                int missing = c.amount - school.Inventory.Count(c.item);
+                if (missing > school.Requested(c.item)) school.Request(c.item, missing);
+            }
+        }
+
+        /// <summary>Starts (or continues) a training: the cost is paid from the school's own store the first time.</summary>
         public static bool Start(Villager v, Building school, StatType stat)
         {
             if (!CanStart(v, school, stat, out _)) return false;
             var p = v.Stats.Progress(stat);
             if (!p.trainingPaid)
             {
-                if (!Building.Pay(Cost(v, stat))) return false;
+                PayFrom(school, Cost(v, stat));
                 p.trainingPaid = true;
                 p.trainingHours = 0f;
             }

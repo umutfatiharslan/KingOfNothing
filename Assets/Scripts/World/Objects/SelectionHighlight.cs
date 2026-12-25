@@ -12,6 +12,8 @@ namespace KingOfNothing.World.Objects
     {
         WorldObject target;
         bool pinned;
+        // each sprite's own colour before the selection (given back exactly when deselected)
+        readonly System.Collections.Generic.Dictionary<SpriteRenderer, Color> original = new System.Collections.Generic.Dictionary<SpriteRenderer, Color>();
 
         public static void Show(WorldObject o)
         {
@@ -32,6 +34,9 @@ namespace KingOfNothing.World.Objects
         {
             if (target == o) return;
             target = o;
+            original.Clear();
+            foreach (var r in o.Renderers)
+                if (r != null) original[r] = r.color;
             if (o is ResourceNode node && !node.IsCollectable)
             {
                 HealthBar.Pin(node);
@@ -50,7 +55,9 @@ namespace KingOfNothing.World.Objects
             foreach (var r in target.Renderers)
             {
                 if (r == null) continue;
-                r.color = new Color(tint.r, tint.g, tint.b, r.color.a);
+                // only this object's own sprites: given back as they were
+                var c = !on && original.TryGetValue(r, out var was) ? was : tint;
+                r.color = new Color(c.r, c.g, c.b, r.color.a);
             }
         }
 

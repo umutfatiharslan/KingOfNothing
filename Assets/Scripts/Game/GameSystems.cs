@@ -76,6 +76,7 @@ namespace KingOfNothing.Game
             KingOfNothing.Interaction.NewGameFlow.Ensure();
             // Screens that listen to clicks
             KingOfNothing.Interaction.Hud.Ensure();
+            KingOfNothing.Interaction.CursorController.Ensure();
             KingOfNothing.Interaction.BookSetup.Ensure();
             KingOfNothing.Interaction.SpecialBookWindow.Ensure();
             KingOfNothing.Interaction.GoblinCardWindow.Ensure();
@@ -117,12 +118,69 @@ namespace KingOfNothing.Game
             GameCalendar.Ensure().ResetSeason();
             var fog = data.Get("fog");
             if (!string.IsNullOrEmpty(fog)) FogOfWar.Load(fog);
+            CastleCameraFocus.Schedule();
         }
 
         static void OnNewGame()
         {
             GameCalendar.Ensure().ResetSeason();
             FogOfWar.ResetAll();
+            CastleCameraFocus.Schedule();
+        }
+    }
+
+    /// <summary>
+    /// Every started game (a new world or a loaded one) opens with the camera on the kingdom's Castle; nothing set
+    /// later in the start (the map's own start point) moves it away. Runs a few frames after the start.
+    /// </summary>
+    public class CastleCameraFocus : MonoBehaviour
+    {
+        const int Frames = 10;
+        const float LongestWait = 10f;
+
+        int frames = Frames;
+        float since = -1f;
+
+        public static void Schedule()
+        {
+            var existing = FindAnyObjectByType<CastleCameraFocus>();
+            if (existing != null)
+            {
+                existing.frames = Frames;
+                existing.since = -1f;
+                return;
+            }
+            new GameObject("Castle Camera Focus").AddComponent<CastleCameraFocus>();
+        }
+
+        /// <summary>The point the camera looks at: the Castle's door, else the middle of the settlement.</summary>
+        public static Vector2 CastlePoint()
+        {
+            foreach (var b in Building.All)
+                if (b != null && b.Type == KingOfNothing.World.BuildingType.Castle && !b.IsTemplate) return b.DoorPoint + new Vector2(0f, 1f);
+            return Settlement.Center;
+        }
+
+        static bool CastleStands()
+        {
+            foreach (var b in Building.All)
+                if (b != null && b.Type == KingOfNothing.World.BuildingType.Castle && !b.IsTemplate) return true;
+            return false;
+        }
+
+        public static void FocusNow()
+        {
+            var cam = Camera.main != null ? Camera.main.GetComponent<KingOfNothing.CameraControl.RTSCameraController>() : null;
+            if (cam != null) cam.FocusOn(CastlePoint(), true);
+        }
+
+        void LateUpdate()
+        {
+            if (since < 0f) since = Time.unscaledTime;
+            FocusNow();
+            // the Castle of a loaded game can come a little later than the villagers: wait for it
+            if (!CastleStands() && Time.unscaledTime - since < LongestWait) return;
+            if (--frames <= 0) Destroy(gameObject);
         }
     }
 }

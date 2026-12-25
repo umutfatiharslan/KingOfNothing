@@ -14,18 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.World.BuildingDefinition
   displayName: "F\u0131r\u0131n"
   kind: 16
-  frames: []
+  frames:
+  - {fileID: -1178413143, guid: 67e1cacb8d7c6c448b73a65fee867113, type: 3}
   animate: 0
   animationFps: 10
   prefabOverride: {fileID: 0}
   visualScale: 1
   tint: {r: 1, g: 1, b: 1, a: 1}
   footprint: {x: 2, y: 1}
-  groundInset: 0.67
+  groundInset: 0.2
   blocksBuilding: 1
   walkThrough: 0
   walkThroughSpeed: 1
-  hitboxSize: {x: 1.4, y: 0.8}
+  hitboxSize: {x: 2, y: 0.9}
   hitboxOffset: {x: 0, y: -0.15}
   fadeWhenHidingCharacter: 0
   movementConfigured: 1
@@ -43,7 +44,18 @@ MonoBehaviour:
   rawFood: 0
   cookedEquivalent: 0
   freshDays: 0
-  placeholderId: bld_bakery
+  growthLooks: []
+  growthStageHours: 24
+  fruitOverlay: {fileID: 0}
+  fruitOverlayOffset: {x: 0, y: 0.05}
+  fruitItem: {fileID: 0}
+  fruitAmount: 3
+  fruitHours: 24
+  lightRadius: 0
+  lightColor: {r: 1, g: 0.72, b: 0.35, a: 0.32}
+  burnsOutHours: 0
+  burntInto: {fileID: 0}
+  placeholderId: 
   healthDice:
     count: 0
     sides: 0
@@ -60,7 +72,7 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
-  finishedScale: 1
+  finishedScale: 0.82474226
   centerOnFootprint: 0
   drawUnderCharacters: 0
   constructionStages: []
@@ -100,6 +112,7 @@ MonoBehaviour:
   healAmount: 20
   allowsClassChange: 0
   privateStorage: 0
+  wallSpan: {x: -1.25, y: 1.2242268}
   furnaceInputA: {fileID: 11400000, guid: 2c1ee34b62ec06a4b8af6848d378f072, type: 2}
   furnaceInputAAmount: 1
   furnaceInputB: {fileID: 11400000, guid: 84b4c11467022ff4896d4d95d158e3b3, type: 2}
@@ -166,8 +179,8 @@ MonoBehaviour:
   - {fileID: -7625881852923091777, guid: dc61687b6a5c544dd919bee8fb6648ab, type: 3}
   - {fileID: -1636112882996861530, guid: dc61687b6a5c544dd919bee8fb6648ab, type: 3}
   smokeHeight: 3
-  smokeOffset: {x: 0.15, y: 1.3}
-  smokeInterval: 0.35
+  smokeOffset: {x: -0.8311856, y: 2.451031}
+  smokeInterval: 0.22
   smokeLifetime: 2.4
   smokeScale: 0.8
   isBridge: 0

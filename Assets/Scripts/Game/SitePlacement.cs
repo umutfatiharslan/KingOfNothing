@@ -34,7 +34,44 @@ namespace KingOfNothing.Game
         }
 
         /// <summary>Can the world put this building here?</summary>
-        public static bool Fits(MapData map, BuildingDefinition def, Vector2Int cell, int edge, IList<RectInt> taken = null)
+        public static bool Fits(MapData map, BuildingDefinition def, Vector2Int cell, int edge, IList<RectInt> taken = null) =>
+            Fits(map, def, cell, edge, taken, false);
+
+        /// <summary>
+        /// Can the world put this building here if it first clears the nature in its way (trees, stumps, bushes, rocks,
+        /// decorations)? Buildings, item piles, mines and special objects still block.
+        /// </summary>
+        public static bool FitsClearing(MapData map, BuildingDefinition def, Vector2Int cell, int edge, IList<RectInt> taken = null) =>
+            Fits(map, def, cell, edge, taken, true);
+
+        /// <summary>Natural things the world may clear away for a place it builds (never resources of value or special objects).</summary>
+        public static bool IsNature(WorldObject o)
+        {
+            if (o == null || o is Building || o.Definition == null) return false;
+            switch (o.Definition.Kind)
+            {
+                case WorldObjectKind.Tree:
+                case WorldObjectKind.Bush:
+                case WorldObjectKind.Stone:
+                case WorldObjectKind.Stump:
+                case WorldObjectKind.Decoration:
+                case WorldObjectKind.Mushroom:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>Removes the nature (IsNature) from the room of a building before the world puts it down.</summary>
+        public static void ClearRoom(MapData map, BuildingDefinition def, Vector2Int cell)
+        {
+            var found = new List<WorldObject>();
+            map.CollectObjects(Room(def, cell), found);
+            foreach (var o in found)
+                if (o != null && !o.IsCarried && IsNature(o)) o.Remove();
+        }
+
+        static bool Fits(MapData map, BuildingDefinition def, Vector2Int cell, int edge, IList<RectInt> taken, bool clearing)
         {
             if (map == null || def == null) return false;
             var fp = def.Footprint;
@@ -55,7 +92,7 @@ namespace KingOfNothing.Game
             var found = new List<WorldObject>();
             map.CollectObjects(room, found);
             foreach (var o in found)
-                if (Blocks(o)) return false;
+                if (Blocks(o) && !(clearing && IsNature(o))) return false;
             return true;
         }
 

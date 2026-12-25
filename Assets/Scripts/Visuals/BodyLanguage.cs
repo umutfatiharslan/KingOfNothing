@@ -45,6 +45,7 @@ namespace KingOfNothing.Visuals
     {
         Transform body;
         SpriteRenderer bodyRenderer;
+        KingOfNothing.Units.Unit unit;
         Vector3 originalScale = Vector3.one;
         BodyCue cue;
         float cueStart, cueUntil;
@@ -148,15 +149,18 @@ namespace KingOfNothing.Visuals
             if (body == null) return;
             float rot = 0f, sx = 1f, sy = 1f;
             float t = Time.time;
-            // Posture
+            // Posture. Everyone has the same size (x1): a posture never makes the body taller or smaller, and the
+            // walking postures (heavy steps, limping) show only while walking - standing, the body stands still.
+            if (unit == null) unit = GetComponent<KingOfNothing.Units.Unit>();
+            bool walking = unit != null && unit.IsMoving;
             switch (posture)
             {
-                case BodyPosture.Upright: sy = 1.03f; break;
-                case BodyPosture.HeadDown: rot = -6f; sy = 0.97f; break;
-                case BodyPosture.HeavySteps: sy = 1f - Mathf.Abs(Mathf.Sin(t * 5f)) * 0.04f; break;
-                case BodyPosture.Limp: rot = Mathf.Sin(t * 6f) * 5f; break;
+                case BodyPosture.Upright: break;
+                case BodyPosture.HeadDown: rot = -6f; break;
+                case BodyPosture.HeavySteps: if (walking) sy = 1f - Mathf.Abs(Mathf.Sin(t * 5f)) * 0.04f; break;
+                case BodyPosture.Limp: if (walking) rot = Mathf.Sin(t * 6f) * 5f; break;
                 case BodyPosture.Sway: rot = Mathf.Sin(t * 1.6f + seed) * 8f; break;
-                case BodyPosture.Frozen: sx = 0.96f; break;
+                case BodyPosture.Frozen: break;
                 case BodyPosture.Sitting: sy = 0.78f; break;
                 case BodyPosture.Dragging: rot = -4f; sy = 0.95f - Mathf.Abs(Mathf.Sin(t * 3f)) * 0.03f; break;
             }

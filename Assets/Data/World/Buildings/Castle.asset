@@ -44,6 +44,17 @@ MonoBehaviour:
   rawFood: 0
   cookedEquivalent: 0
   freshDays: 0
+  growthLooks: []
+  growthStageHours: 24
+  fruitOverlay: {fileID: 0}
+  fruitOverlayOffset: {x: 0, y: 0.05}
+  fruitItem: {fileID: 0}
+  fruitAmount: 3
+  fruitHours: 24
+  lightRadius: 0
+  lightColor: {r: 1, g: 0.72, b: 0.35, a: 0.32}
+  burnsOutHours: 0
+  burntInto: {fileID: 0}
   placeholderId: 
   healthDice:
     count: 0
@@ -69,12 +80,14 @@ MonoBehaviour:
     groundInset: 0.14
     belowHealth: 800
     repeatPerCell: 0
+    wallSpan: {x: -2.078125, y: 2.078125}
   destroyedStages:
   - sprite: {fileID: 21300000, guid: e6d1069928921704bb98972874ebab38, type: 3}
     scale: 1
     groundInset: 0.03
     belowHealth: 2147483647
     repeatPerCell: 0
+    wallSpan: {x: -2.359375, y: 2.484375}
   destroyedHealth: 800
   spawnDestroyed: 0
   activeSprite: {fileID: 0}
@@ -99,7 +112,7 @@ MonoBehaviour:
   priestsCanEnter: 1
   doorOffset: {x: 0, y: -0.35}
   inventorySlots: 9
-  slotCapacity: 100
+  slotCapacity: 150
   perchOffset: {x: 0, y: 2.3}
   mannedHealthBonus: 20
   archerRangeMultiplier: 2
@@ -113,6 +126,7 @@ MonoBehaviour:
   healAmount: 20
   allowsClassChange: 0
   privateStorage: 0
+  wallSpan: {x: -2.125, y: 2.125}
   furnaceInputA: {fileID: 0}
   furnaceInputAAmount: 1
   furnaceInputB: {fileID: 0}

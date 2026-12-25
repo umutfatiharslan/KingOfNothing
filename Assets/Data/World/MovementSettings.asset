@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c9ffead7d337704884b4701bb09f974, type: 3}
   m_Name: MovementSettings
   m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.World.MovementSettings
-  wadeableWaterDepth: 5
+  wadeableWaterDepth: 0
   shallowWaterSpeed: 0.5
   deepWaterWalkable: 0
   deepWaterSpeed: 0.35
@@ -21,8 +21,17 @@ MonoBehaviour:
   characterCollisionRadius: 0.2
   characterBodySize: {x: 0.6, y: 1.1}
   stuckRepathTime: 0.75
+  usePathfinding: 1
+  pathCellsPerFrame: 6000
+  pathMaxCells: 120000
+  pathStraightDistance: 2.5
+  pathGoalReach: 2.5
+  bodySpacing: 0.6
+  bodySpacingSpeed: 2.5
+  facingDeadZone: 0.3
+  facingMinSeconds: 0.25
   occludedAlpha: 0.75
   fadeSpeed: 6
   showHitboxes: 0
   hitboxColor: {r: 1, g: 0.3, b: 0.2, a: 0.9}
-  dataVersion: 1
+  dataVersion: 2

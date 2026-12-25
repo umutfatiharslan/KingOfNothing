@@ -125,8 +125,8 @@ namespace KingOfNothing.Core
         public static bool IsFirstDayOfSeason => DayInSeason == 1;
         public static bool IsLastDayOfSeason => DayInSeason == SeasonLength(Season);
 
-        /// <summary>The part of the day by the clock (the same hours all year).</summary>
-        public static DayPhase Phase => R.dayParts.PhaseAt(Hour);
+        /// <summary>The part of the day by the clock; the hours change with the season (WorldRules).</summary>
+        public static DayPhase Phase => R.DayPartsOf(Season).PhaseAt(Hour);
         /// <summary>Night hours on the clock (for the few night stories: Night Lantern, Sealed Jars, Sheep's Pleas).</summary>
         public static bool IsNight => Phase == DayPhase.Night;
 

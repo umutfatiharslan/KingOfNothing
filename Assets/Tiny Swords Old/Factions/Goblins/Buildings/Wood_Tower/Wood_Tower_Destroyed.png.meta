@@ -46,7 +46,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -113,23 +113,23 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Wood_Tower_Destroyed_0
+      name: Wood_Tower_Destroyed
       rect:
         serializedVersion: 2
-        x: 72
-        y: 17
-        width: 117
-        height: 110
+        x: 0
+        y: 0
+        width: 256
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 1511b91851ac7e1e0800000000000000
-      internalID: -2168542501838057135
+      spriteID: f9b71c10dc8b29a44a200a086010e199
+      internalID: 1687285500
       vertices: []
       indices: 
       edges: []
@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Wood_Tower_Destroyed: 1687285500
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

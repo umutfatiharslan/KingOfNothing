@@ -63,7 +63,7 @@ namespace KingOfNothing.Characters
     /// <summary>
     /// Rewards when work finishes (Stat Tablosu milestones): felled trees (finish bonus, Wood Pile, Sprouting,
     /// Falling Giant, Forest Guardian, scroll in a tree hollow), broken stones (finish bonus, extra resource, veins,
-    /// hidden compartments), gathered wild vegetables and fruit (harvest XP, seeds).
+    /// hidden compartments), gathered wild vegetables (harvest XP, seeds).
     /// </summary>
     public static class WoodcuttingRewards
     {

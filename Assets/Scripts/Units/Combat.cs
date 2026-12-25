@@ -35,6 +35,8 @@ namespace KingOfNothing.Units
         public int Damage;
         /// <summary>The dice part of Damage (counted twice on a critical hit).</summary>
         public int DicePart;
+        /// <summary>The blow never does more than this, critical and bonuses included (hired warriors); 0 = no limit.</summary>
+        public int DamageCap;
         /// <summary>Product of the % damage bonuses (0 = none).</summary>
         public float Multiplier;
         /// <summary>Extra multiplier against buildings and structures (goblins' building multiplier, War Hammer x2).</summary>

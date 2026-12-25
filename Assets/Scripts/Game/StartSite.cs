@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using KingOfNothing.Characters;
 using KingOfNothing.Goblins;
+using KingOfNothing.Special;
 using KingOfNothing.World;
 using KingOfNothing.World.Buildings;
 using KingOfNothing.World.Generation;
@@ -68,6 +69,13 @@ namespace KingOfNothing.Game
             if (castle == null) return MapData.CellCenter(best);
             WorldFeatureGenerator.TrackStart(castle);
             Debug.Log($"[StartSite] The castle stands at {best}.");
+            // the first stores: bread enough for the first days
+            var characters = KingOfNothing.Characters.CharacterSettings.Current;
+            if (characters != null && characters.bread != null && characters.startingBread > 0)
+            {
+                int stocked = castle.Stock(characters.bread, characters.startingBread);
+                Debug.Log($"[StartSite] {stocked} {characters.bread.DisplayName} put in the castle.");
+            }
             return castle.DoorPoint + Vector2.down * 1.2f;
         }
 
@@ -91,6 +99,10 @@ namespace KingOfNothing.Game
                 if (g != null && ((Vector2)g.transform.position - p).sqrMagnitude < d2) return true;
             foreach (var s in GoblinStructure.All)
                 if (s != null && (s.GroundPoint - p).sqrMagnitude < d2) return true;
+            // the camps of the world, also the sleeping ones (never right next to the kingdom)
+            float camp = Mathf.Max(distance, SpecialSettings.Current.campMinStartDistance);
+            foreach (var c in GoblinCamps.AllCamps)
+                if (c != null && !c.destroyed && (c.Center - p).sqrMagnitude < camp * camp) return true;
             return false;
         }
 

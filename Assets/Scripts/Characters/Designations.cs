@@ -100,7 +100,13 @@ namespace KingOfNothing.Characters
             Stale.Clear();
             foreach (var pair in Marks)
             {
-                if (pair.Key == null || !(pair.Key is ResourceNode n) || !n.CanBeHit) { Stale.Add(pair.Key); continue; }
+                if (pair.Key == null || !(pair.Key is ResourceNode n)) { Stale.Add(pair.Key); continue; }
+                if (!n.CanBeHit)
+                {
+                    // a berry bush rests for a moment after its berries were picked: its mark stays for the next berries
+                    if (n.IsDepleted || !(n is KingOfNothing.World.Nature.Gatherable g && g.BearsFruit)) Stale.Add(pair.Key);
+                    continue;
+                }
                 if (pair.Value == type) list.Add(pair.Key);
             }
             foreach (var o in Stale) Unmark(o);

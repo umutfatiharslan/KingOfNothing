@@ -81,7 +81,7 @@ namespace KingOfNothing.Lore
                 case ScrollCategory.Map: return "Harita";
                 case ScrollCategory.Creatures: return "Hikâyelerdeki Canlılar";
                 case ScrollCategory.AncientInscriptions: return "Kadim Yazıtlar";
-                default: return "Gifts of the Gods";
+                default: return "Tanrıların Hediyeleri";
             }
         }
 

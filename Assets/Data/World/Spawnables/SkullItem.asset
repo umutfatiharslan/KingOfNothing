@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.World.SpawnableDefinition
   displayName: "Kafatas\u0131"
   kind: 10
-  frames: []
+  frames:
+  - {fileID: -1270129555, guid: 5c1a4f7e53dfb274e93ea9ad03f4745e, type: 3}
   animate: 0
   animationFps: 10
   prefabOverride: {fileID: 0}
@@ -37,12 +38,23 @@ MonoBehaviour:
   damagedFrames: []
   movableByCharacters: 1
   interactionTool: 2
-  dataVersion: 15
+  dataVersion: 19
   stump: {fileID: 0}
   foodValue: 0
   rawFood: 0
   cookedEquivalent: 0
   freshDays: 0
+  growthLooks: []
+  growthStageHours: 24
+  fruitOverlay: {fileID: 0}
+  fruitOverlayOffset: {x: 0, y: 0.05}
+  fruitItem: {fileID: 0}
+  fruitAmount: 3
+  fruitHours: 24
+  lightRadius: 0
+  lightColor: {r: 1, g: 0.72, b: 0.35, a: 0.32}
+  burnsOutHours: 0
+  burntInto: {fileID: 0}
   placeholderId: item_skull
   healthDice:
     count: 4

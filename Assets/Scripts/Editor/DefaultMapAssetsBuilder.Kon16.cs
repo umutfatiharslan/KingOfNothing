@@ -26,27 +26,6 @@ namespace KingOfNothing.EditorTools
             EditorUtility.SetDirty(a);
         }
 
-        const string PaperUiFolder = "Assets/Paper UI/";
-
-        /// <summary>A picture of the Paper UI pack for IMGUI: crisp pixels, no compression, no resizing.</summary>
-        static Texture2D PaperTexture(string name)
-        {
-            string path = PaperUiFolder + name + ".png";
-            if (AssetImporter.GetAtPath(path) is TextureImporter importer
-                && (importer.textureType != TextureImporterType.GUI || importer.filterMode != FilterMode.Point
-                    || importer.textureCompression != TextureImporterCompression.Uncompressed))
-            {
-                importer.textureType = TextureImporterType.GUI;
-                importer.filterMode = FilterMode.Point;
-                importer.textureCompression = TextureImporterCompression.Uncompressed;
-                importer.mipmapEnabled = false;
-                importer.npotScale = TextureImporterNPOTScale.None;
-                importer.wrapMode = TextureWrapMode.Clamp;
-                importer.alphaIsTransparency = true;
-                importer.SaveAndReimport();
-            }
-            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-        }
 
         static void BuildKon16(Spawnables s, Items15 it, GameplaySettings settings)
         {
@@ -66,7 +45,6 @@ namespace KingOfNothing.EditorTools
             Food(it.RawFish, 8, true, 20);
             Food(it.CookedFish, 20, false, 0);
             Food(it.Vegetable, 10, false, 0);
-            Food(it.Fruit, 10, false, 0);
             Food(s.PumpkinItem, 10, false, 0);
             Food(s.Mushrooms[1], 10, false, 0);
 
@@ -107,25 +85,6 @@ namespace KingOfNothing.EditorTools
             {
                 c.sheepScale = 1f;
                 c.EditorDataVersion = Kon16Version;
-                EditorUtility.SetDirty(c);
-            }
-
-            // The character book: Humble Gift Paper UI pictures copied to Assets/Paper UI
-            if (c != null && (overwrite || c.book == null || !c.book.Ready))
-            {
-                if (c.book == null) c.book = new BookSkin();
-                var desks = new List<Texture2D>();
-                for (int i = 4; i <= 7; i++) { var d = PaperTexture($"Desk_{i}"); if (d != null) desks.Add(d); }
-                c.book.desks = desks.ToArray();
-                c.book.page = PaperTexture("Page");
-                c.book.pageBorder = 30;
-                c.book.ribbon = PaperTexture("Ribbon");
-                c.book.tab = PaperTexture("Tab");
-                c.book.tabActive = PaperTexture("TabActive");
-                c.book.portraitFrame = PaperTexture("PortraitFrame");
-                c.book.slotFrame = PaperTexture("SlotFrame");
-                c.book.check = PaperTexture("Check");
-                if (!c.book.Ready) Debug.LogWarning("[King of Nothing] Paper UI pictures not found in " + PaperUiFolder);
                 EditorUtility.SetDirty(c);
             }
 

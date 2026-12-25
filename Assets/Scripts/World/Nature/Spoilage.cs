@@ -15,6 +15,9 @@ namespace KingOfNothing.World.Nature
     /// </summary>
     public class ItemFreshness : MonoBehaviour
     {
+        /// <summary>Every food pile of the map, so nobody has to look through all the map's objects for them.</summary>
+        public static readonly List<ItemFreshness> All = new List<ItemFreshness>();
+
         public float DaysLeft = -1f;
         public bool Rotten;
         WorldObject pile;
@@ -22,7 +25,19 @@ namespace KingOfNothing.World.Nature
 
         static readonly Color RottenTint = new Color(0.486f, 0.518f, 0.388f);
 
-        void Awake() => pile = GetComponent<WorldObject>();
+        /// <summary>The pile of food this belongs to.</summary>
+        public WorldObject Pile => pile;
+
+        void Awake()
+        {
+            pile = GetComponent<WorldObject>();
+            All.Add(this);
+        }
+
+        void OnDestroy() => All.Remove(this);
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => All.Clear();
 
         public void Age(float days)
         {
@@ -123,12 +138,10 @@ namespace KingOfNothing.World.Nature
             float days = WorldRules.Current.spoilPerDay;
             foreach (var b in Building.All)
                 if (b != null && b.IsUsable && b.Inventory != null) b.Inventory.Spoil(days);
-            var map = MapData.Instance;
-            if (map == null) return;
-            foreach (var o in map.AllObjects)
+            foreach (var f in ItemFreshness.All.ToArray())
             {
-                var f = o != null ? o.GetComponent<ItemFreshness>() : null;
-                if (f == null) continue;
+                var o = f != null ? f.Pile : null;
+                if (o == null) continue;
                 if (o.IsCarried && CarriedByFlowingLoad(o)) continue;
                 f.Age(days);
             }
@@ -144,13 +157,11 @@ namespace KingOfNothing.World.Nature
 
         static void OnSaving(CharacterSave.Data data)
         {
-            var map = MapData.Instance;
-            if (map == null) return;
             var s = new SavedState();
-            foreach (var o in map.AllObjects)
+            foreach (var f in ItemFreshness.All)
             {
-                var f = o != null ? o.GetComponent<ItemFreshness>() : null;
-                if (f == null || o.Definition == null) continue;
+                var o = f != null ? f.Pile : null;
+                if (o == null || o.Definition == null) continue;
                 if (!f.Rotten && Mathf.Approximately(f.DaysLeft, o.Definition.FreshDays)) continue;
                 s.piles.Add(new SavedPile { uid = o.Uid, days = f.DaysLeft, rotten = f.Rotten });
             }

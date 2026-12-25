@@ -236,7 +236,7 @@ namespace KingOfNothing.Characters
             if (villager.IsHungry && Time.time >= noFoodUntil)
             {
                 if (current is EatJob) { Set(Activity.Eating, current.Activity); return; }
-                if (FoodSources.Find(villager, out _, out _, out _))
+                if (FoodSources.HasSafeFood(villager))
                 {
                     Assign(new EatJob(), Activity.Eating);
                     return;
@@ -280,6 +280,8 @@ namespace KingOfNothing.Characters
         {
             if (!(villager.IsSoldier || villager.IsHired) || unit.Host != null || !AttackJob.CanAttack(unit)) return false;
             if (current is AttackJob && activity == Activity.Defending) return true;
+            // walking where the player sent him (away from a fight, too): he does not turn back on his own
+            if (villager.Memory.manualHold && unit.IsMoving) return false;
             KingOfNothing.Goblins.Goblin best = null;
             float bestD = C.soldierAggroRadius;
             Vector2 p = villager.GroundPoint;
@@ -318,7 +320,7 @@ namespace KingOfNothing.Characters
                     host.Release(unit);
                     return false;
                 }
-                if (hungry && FoodSources.Find(villager, out _, out _, out _))
+                if (hungry && FoodSources.HasSafeFood(villager))
                 {
                     training.resumeAfterMeal = true;
                     host.Release(unit);

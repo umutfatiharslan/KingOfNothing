@@ -35,6 +35,12 @@ namespace KingOfNothing.Units
             this.keepCurrentMove = keepCurrentMove;
         }
 
+        /// <summary>
+        /// At a building the front counts like the sides (putting something in or taking it out). Otherwise it is the last
+        /// choice: a tool used there meets only air.
+        /// </summary>
+        public bool FrontAllowed { get; set; }
+
         /// <summary>The work spot chosen by TickWork (valid after the first tick).</summary>
         public Vector2 Spot => spot;
 
@@ -91,7 +97,7 @@ namespace KingOfNothing.Units
             else
             {
                 straightTried = false;
-                unit.MoveTo(NearestSide(unit, area, target));
+                unit.MoveTo(NearestSide(unit, area, target, reach));
             }
             return false;
         }
@@ -107,7 +113,7 @@ namespace KingOfNothing.Units
             var settings = MapData.Instance != null ? MapData.Instance.Interaction : InteractionSettings.Fallback;
             if (!hasSpot)
             {
-                spot = WorkSpots.Choose(unit, hitbox, target, out bool found);
+                spot = WorkSpots.Choose(unit, hitbox, target, out bool found, FrontAllowed);
                 hasSpot = true;
                 if (!found)
                 {
@@ -121,6 +127,7 @@ namespace KingOfNothing.Units
             if (toSpot <= settings.workSpotTolerance)
             {
                 if (unit.IsMoving) unit.Stop();
+                unit.Face(hitbox.center - position);
                 return true;
             }
             if (unit.IsMoving) return false;
@@ -137,7 +144,7 @@ namespace KingOfNothing.Units
             // Another unit may have taken the spot meanwhile, or it was not reachable: choose again
             if (attempts == 3)
             {
-                spot = WorkSpots.Choose(unit, hitbox, target, out bool found);
+                spot = WorkSpots.Choose(unit, hitbox, target, out bool found, FrontAllowed);
                 if (!found)
                 {
                     failed = true;
@@ -153,8 +160,12 @@ namespace KingOfNothing.Units
         /// <summary>Forget the claimed work spot (the unit stops working on the object).</summary>
         public static void Release(Unit unit) => WorkSpots.Release(unit);
 
-        /// <summary>Centre of the walkable cell around the target that is closest to the unit.</summary>
-        public static Vector2 NearestSide(Unit unit, Rect area, WorldObject target)
+        /// <summary>
+        /// Centre of the walkable cell around the target that is closest to the unit. When the area is only a part of
+        /// the target (the door of a building) the cells from which it can be reached come first: from the side or from
+        /// behind the unit walks around the building to its door.
+        /// </summary>
+        public static Vector2 NearestSide(Unit unit, Rect area, WorldObject target, float reach = float.MaxValue)
         {
             var map = MapData.Instance;
             if (map == null || !map.IsReady) return area.center;
@@ -163,9 +174,11 @@ namespace KingOfNothing.Units
                 : new RectInt(Mathf.FloorToInt(area.xMin), Mathf.FloorToInt(area.yMin),
                               Mathf.Max(1, Mathf.CeilToInt(area.width)), Mathf.Max(1, Mathf.CeilToInt(area.height)));
             Vector2 from = unit.transform.position;
-            Vector2 best = area.center;
-            float bestDistance = float.MaxValue;
-            for (int r = 1; r <= 2 && bestDistance == float.MaxValue; r++)
+            Vector2 best = area.center, bestInReach = area.center;
+            float bestDistance = float.MaxValue, bestReachDistance = float.MaxValue;
+            bool near = false;
+            // a door has its own free cell in front of the building: that one first, then the cells around it
+            for (int r = target == null ? 0 : 1; r <= 2 && bestReachDistance == float.MaxValue; r++)
             for (int y = footprint.yMin - r; y < footprint.yMax + r; y++)
             for (int x = footprint.xMin - r; x < footprint.xMax + r; x++)
             {
@@ -175,13 +188,19 @@ namespace KingOfNothing.Units
                 if (!map.IsWalkable(cell)) continue;
                 var center = MapData.CellCenter(cell);
                 float d = (center - from).sqrMagnitude;
-                if (d < bestDistance)
+                // out of reach, but next to it (from there he walks straight on); the outer ring only if nothing is nearer
+                if (d < bestDistance && (r <= 1 || !near))
                 {
                     bestDistance = d;
                     best = center;
+                    if (r <= 1) near = true;
                 }
+                var closest = new Vector2(Mathf.Clamp(center.x, area.xMin, area.xMax), Mathf.Clamp(center.y, area.yMin, area.yMax));
+                if (Vector2.Distance(center, closest) > reach || d >= bestReachDistance) continue;
+                bestReachDistance = d;
+                bestInReach = center;
             }
-            return best;
+            return bestReachDistance < float.MaxValue ? bestInReach : best;
         }
 
         public static float Reach(Unit unit)
@@ -218,7 +237,8 @@ namespace KingOfNothing.Units
         public static Vector2 Choose(Unit unit, Rect box, WorldObject target) => Choose(unit, box, target, out _);
 
         /// <param name="found">False if there is no allowed spot at all (a bridge without dry land at its ends).</param>
-        public static Vector2 Choose(Unit unit, Rect box, WorldObject target, out bool found)
+        /// <param name="frontAllowed">At a building the front is as good as the sides.</param>
+        public static Vector2 Choose(Unit unit, Rect box, WorldObject target, out bool found, bool frontAllowed = false)
         {
             found = true;
             var map = MapData.Instance;
@@ -232,6 +252,17 @@ namespace KingOfNothing.Units
             // Bridges are built from the shore (or a finished bridge): never from the water
             bool dryOnly = target is KingOfNothing.World.Buildings.Building building && building.Info != null && building.Info.isBridge;
             bool big = box.width >= 1.5f || box.height >= 1.5f;
+            // Buildings: beside the drawn walls (never over the picture), but outside the solid part too. In front of the
+            // building the body covers it and the hammer meets only air, so that is the last choice.
+            float left = box.xMin - gap, right = box.xMax + gap, rowPenalty = 0.4f, frontPenalty = big ? 0.3f : 0.8f;
+            if (target is KingOfNothing.World.Buildings.Building walls && walls.HasWalls)
+            {
+                var solid = walls.Hitbox;
+                left = Mathf.Min(box.xMin - settings.workWallDistance, solid.xMin - radius - 0.03f);
+                right = Mathf.Max(box.xMax + settings.workWallDistance, solid.xMax + radius + 0.03f);
+                rowPenalty = 0.8f;
+                if (!frontAllowed) frontPenalty = 4f;
+            }
             if (dryOnly)
             {
                 bool horizontal = box.width >= box.height;
@@ -274,10 +305,10 @@ namespace KingOfNothing.Units
             }
             else if (!big)
             {
-                Candidates.Add(new Candidate { Point = new Vector2(box.xMin - gap, frontY) });
-                Candidates.Add(new Candidate { Point = new Vector2(box.xMax + gap, frontY) });
-                Candidates.Add(new Candidate { Point = new Vector2(box.center.x, box.yMin - gap - 0.1f), Penalty = 0.8f });
-                Candidates.Add(new Candidate { Point = new Vector2(box.center.x, box.yMax + gap), Penalty = 1.2f });
+                Candidates.Add(new Candidate { Point = new Vector2(left, frontY) });
+                Candidates.Add(new Candidate { Point = new Vector2(right, frontY) });
+                Candidates.Add(new Candidate { Point = new Vector2(box.center.x, box.yMin - gap - 0.1f), Penalty = frontPenalty });
+                Candidates.Add(new Candidate { Point = new Vector2(box.center.x, box.yMax + gap), Penalty = frontPenalty + 0.4f });
             }
             else
             {
@@ -286,13 +317,13 @@ namespace KingOfNothing.Units
                 int row = 0;
                 for (float y = frontY; y <= box.yMax - 0.1f || row == 0; y += step, row++)
                 {
-                    float penalty = row * 0.4f;
-                    Candidates.Add(new Candidate { Point = new Vector2(box.xMin - gap, y), Penalty = penalty });
-                    Candidates.Add(new Candidate { Point = new Vector2(box.xMax + gap, y), Penalty = penalty });
+                    float penalty = row * rowPenalty;
+                    Candidates.Add(new Candidate { Point = new Vector2(left, y), Penalty = penalty });
+                    Candidates.Add(new Candidate { Point = new Vector2(right, y), Penalty = penalty });
                 }
                 // Along the front
                 for (float x = box.xMin + step * 0.6f; x <= box.xMax - step * 0.6f; x += step)
-                    Candidates.Add(new Candidate { Point = new Vector2(x, box.yMin - gap), Penalty = 0.3f });
+                    Candidates.Add(new Candidate { Point = new Vector2(x, box.yMin - gap), Penalty = frontPenalty });
             }
 
             PruneClaims();

@@ -120,7 +120,7 @@ namespace KingOfNothing.Economy
             if (slaves.Count == 0 || slaves.Count * 3 < people || moodSum / slaves.Count >= 0.25f) return;
             if (Dice.D20() < 18) return;
             var buildings = new List<Building>();
-            foreach (var b in Building.All) if (b != null && FireSystem.IsFlammable(b)) buildings.Add(b);
+            foreach (var b in Building.All) if (b != null && !b.IsAbandoned && FireSystem.IsFlammable(b)) buildings.Add(b);
             Dice.Shuffle(buildings);
             int fires = Dice.Range(1, 3);
             for (int i = 0; i < fires && i < buildings.Count; i++) FireSystem.Ignite(buildings[i], false);

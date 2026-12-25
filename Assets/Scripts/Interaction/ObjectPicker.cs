@@ -28,7 +28,8 @@ namespace KingOfNothing.Interaction
             int bestOrder = int.MinValue;
             foreach (var o in Candidates)
             {
-                if (o == null || o.IsCarried) continue;
+                // nothing under the fog can be clicked
+                if (o == null || o.IsCarried || KingOfNothing.Visuals.FogOfWar.IsHidden(o.GroundPoint)) continue;
                 int order = int.MinValue;
                 foreach (var r in o.Renderers)
                     if (r != null && r.enabled && Contains(r, world)) order = Mathf.Max(order, r.sortingOrder);

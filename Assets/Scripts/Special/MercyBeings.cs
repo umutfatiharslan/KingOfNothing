@@ -205,6 +205,8 @@ namespace KingOfNothing.Special
             ruleHeals = 0;
             dieOpen = false;
             nextRoll = Clock + S.silenceDieSeconds;
+            // its only word, when the fight begins
+            SpeechBubble.ShowText(transform, 2.4f, "You!", BubbleStyle.Silence);
         }
 
         protected override void EndFight()
@@ -224,8 +226,8 @@ namespace KingOfNothing.Special
         }
 
         /// <summary>
-        /// Silence never speaks and shows no die: the d7 is only the hidden rule of its power. Its acts are felt (a
-        /// shake of the screen, the effect itself).
+        /// Silence says one word only ("You!" when the fight begins) and shows no die: the d7 is only the hidden rule of
+        /// its power. Its acts are felt (a shake of the screen, the effect itself).
         /// </summary>
         void Pulse() => ScreenShake.Shake(S.silenceShake, 0.3f);
 

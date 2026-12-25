@@ -54,7 +54,10 @@ namespace KingOfNothing.Goblins
         [Tooltip("Damage added per level above I (TNT: 3).")]
         public int damagePerLevel = 2;
         [Range(0f, 1f)] public float boneChance = 0.4f;
-        [Range(0f, 1f)] public float skullChance = 0.1f;
+        /// <summary>Of the common goblins (normal, torch, dynamite, TNT).</summary>
+        public const float CommonSkullChance = 0.6f;
+        [Tooltip("Chance of a skull. When it falls, the death animation (Dead.png) plays; else the goblin vanishes in dust.")]
+        [Range(0f, 1f)] public float skullChance = CommonSkullChance;
         [Tooltip("Placeholder id while it has no animation set.")]
         public string placeholderId = PH.Goblin;
         public float scale = 1f;
@@ -64,14 +67,21 @@ namespace KingOfNothing.Goblins
         public GoblinStatBlock Clone() => (GoblinStatBlock)MemberwiseClone();
     }
 
-    /// <summary>Sprite frames of one goblin kind that exists in the art packs (torch, dynamite thrower, TNT barrel).</summary>
+    /// <summary>
+    /// Sprite frames of one goblin kind that exists in the art packs (the melee goblin Melee_Red, torch, dynamite
+    /// thrower, TNT barrel, the chain guards). Kinds without their own look use the melee goblin's.
+    /// </summary>
     [Serializable]
     public class GoblinLook
     {
         public GoblinType type;
         public Sprite[] idle = new Sprite[0];
         public Sprite[] run = new Sprite[0];
+        [Tooltip("The attack to the side (flipped for the left).")]
         public Sprite[] attack = new Sprite[0];
+        [Tooltip("Optional attacks upwards / downwards (Melee_Red_Attack_Up / _Down). Empty = the side attack.")]
+        public Sprite[] attackUp = new Sprite[0];
+        public Sprite[] attackDown = new Sprite[0];
         [Tooltip("Size of the sprite on the map.")]
         public float scale = 1f;
         [Tooltip("Lifts the sprite so its feet stand on the ground point.")]
@@ -96,6 +106,9 @@ namespace KingOfNothing.Goblins
         [Tooltip("Goblin house and watchtower of the camps (Goblin_House.png, Wood_Tower; tinted dark bone).")]
         public KingOfNothing.World.SpawnableDefinition houseDefinition;
         public KingOfNothing.World.SpawnableDefinition towerDefinition;
+        [Tooltip("What stays of a fallen house / watchtower (Goblin_House_Destroyed, Wood_Tower_Destroyed). Empty = nothing stays.")]
+        public Sprite houseRuin;
+        public Sprite towerRuin;
 
         [Header("Strength")]
         [Tooltip("Every goblin's health and blows are multiplied by this (0.75 = a quarter weaker).")]
@@ -123,6 +136,8 @@ namespace KingOfNothing.Goblins
         [Tooltip("Every goblin is drawn at x1 (the rolled size and the size of its kind are not shown; gifts still change it).")]
         public bool sameSizeForAll = true;
         public Color motherChildTint = new Color(0.702f, 0.255f, 0.184f);
+        [Tooltip("Goblins drawn with pictures keep the pictures' original colours (the tints above colour only placeholder squares).")]
+        public bool originalColors = true;
 
         [Header("Behaviour")]
         [Tooltip("Seconds without fighting before regeneration starts.")]
@@ -135,10 +150,18 @@ namespace KingOfNothing.Goblins
         public float campRadiusBase = 4f;
         public float campRadiusPerHouse = 2.2f;
         public float campHouseGap = 3f;
+        [Tooltip("Watchtowers stand anywhere in the village circle widened by this many cells, at least campTowerGap cells from the other houses and towers.")]
+        public float campTowerExtraRadius = 2f;
+        public float campTowerGap = 3f;
+        [Tooltip("Height of the watchtower's deck above its foot (world units): the watchers stand there. Spread = distance between two watchers side by side.")]
+        public float towerPerchHeight = 1.8f;
+        public float towerPerchSpread = 0.5f;
         [Tooltip("Swamp and other slow ground: 0 = goblins slow down exactly like people, 1 = not at all. 0.35 = a little less than people.")]
         [Range(0f, 1f)] public float swampEase = 0.35f;
         [Tooltip("Torch goblin: chance per hit to set a building / tree / bush alight; burn save DC.")]
         [Range(0f, 1f)] public float torchIgnite = 0.15f;
+        [Tooltip("A flammable building surely catches fire with the torch blow that takes it below this share of its health.")]
+        [Range(0f, 1f)] public float torchIgniteBelow = 0.5f;
         public int torchBurnDC = 12;
         [Tooltip("Seconds a torch stays out after the goblin stepped into water.")]
         public float torchWaterSeconds = 30f;
@@ -187,7 +210,6 @@ namespace KingOfNothing.Goblins
         public DiceSpec towerHealth = new DiceSpec(8, 20, 80);
         public DiceSpec goldPerHouse = new DiceSpec(1, 10, 0);
         public DiceSpec goldPerHouseGreat = new DiceSpec(2, 10, 0);
-        public Color structureTint = new Color(0.353f, 0.29f, 0.227f);
         [Tooltip("Great Chief: goblins within this many cells save better.")]
         public float greatChiefAuraRadius = 6f;
         public int greatChiefAuraSave = 2;

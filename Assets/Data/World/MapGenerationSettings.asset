@@ -334,9 +334,11 @@ MonoBehaviour:
     allowedBiomes:
     - {fileID: 11400000, guid: 210ea20d03b057744aef6d52c69b9dc7, type: 2}
     - {fileID: 11400000, guid: c7d0068c9db81d94283af97194adc3ff, type: 2}
-  - label: Skulls (waiting for the skull asset)
-    enabled: 0
-    variants: []
+  - label: Skulls
+    enabled: 1
+    variants:
+    - spawnable: {fileID: 11400000, guid: 424c2057ddedb2342949337cbb58a0c6, type: 2}
+      weight: 1
     allowedTerrain: 2
     placement:
       distribution: 1
@@ -535,6 +537,16 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 64cbfdf0ba3778448b9b1bf67c8e3635, type: 2}
   - {fileID: 11400000, guid: 01d8ab900bd0c4d4391899771f423d96, type: 2}
   - {fileID: 11400000, guid: c1ffdb9aea6b0df4185493308e15d11e, type: 2}
+  - {fileID: 11400000, guid: f726298a92702074f96536b1cdf31f84, type: 2}
+  - {fileID: 11400000, guid: c83a8e432aa635d4f800aeb225fd8926, type: 2}
+  - {fileID: 11400000, guid: d2202b99830bb8248b117a3e210a759d, type: 2}
+  - {fileID: 11400000, guid: 8aca92fae1e7a874290541e292b35b92, type: 2}
+  - {fileID: 11400000, guid: e7702172b1ead254b9d069a785135ac2, type: 2}
+  - {fileID: 11400000, guid: 28fb864d8291fb64cbd345732e93345c, type: 2}
+  - {fileID: 11400000, guid: 6e3348b4e2a930e41b7a0415ac822490, type: 2}
+  - {fileID: 11400000, guid: 31975b3ec2d2c1440a20374e8c2288c6, type: 2}
+  - {fileID: 11400000, guid: f490e48dd7184f74c844cc6b3183dbe8, type: 2}
+  - {fileID: 11400000, guid: 424c2057ddedb2342949337cbb58a0c6, type: 2}
   startArea:
     clearRadius: 5
     minDistanceToWater: 8

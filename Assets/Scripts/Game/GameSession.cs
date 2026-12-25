@@ -39,13 +39,20 @@ namespace KingOfNothing.Game
         public static void SetColor(PlayerColor color)
         {
             state.color = (int)color;
+            RaiseColorChanged();
+        }
+
+        /// <summary>The kingdom's colour is known (new game, loaded save): every building of the kingdom is drawn in it.</summary>
+        static void RaiseColorChanged()
+        {
             ColorChanged?.Invoke();
+            KingOfNothing.World.Buildings.Building.RefreshAllLooks();
         }
 
         public static void BeginNew(PlayerColor color, int seed)
         {
             state = new State { color = (int)color, worldSeed = seed, started = true };
-            ColorChanged?.Invoke();
+            RaiseColorChanged();
         }
 
         public static bool Flag(string key) => state.flags.Contains(key);
@@ -84,7 +91,7 @@ namespace KingOfNothing.Game
             {
                 var json = data.Get("session");
                 state = string.IsNullOrEmpty(json) ? new State { started = true } : JsonUtility.FromJson<State>(json) ?? new State();
-                ColorChanged?.Invoke();
+                RaiseColorChanged();
             };
         }
 

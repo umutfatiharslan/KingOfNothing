@@ -36,6 +36,9 @@ namespace KingOfNothing.Units
         /// </summary>
         public virtual bool KeepsLoot => false;
 
+        /// <summary>True if the job goes on after the character went into a building (putting on gear).</summary>
+        public virtual bool GoesOnInside => false;
+
         /// <summary>Called every frame while it is the current job.</summary>
         public abstract JobState Tick(Unit unit, float deltaTime);
 
@@ -61,6 +64,8 @@ namespace KingOfNothing.Units
         Unit unit;
 
         public UnitJob Current => current;
+        /// <summary>The running job, or the one just given that starts next frame (counts of who works on what).</summary>
+        public UnitJob CurrentOrNext => current ?? (queue.Count > 0 ? queue.Peek() : null);
         public int QueuedCount => queue.Count + (current != null ? 1 : 0);
         public bool IsBusy => current != null || queue.Count > 0;
 
@@ -106,6 +111,9 @@ namespace KingOfNothing.Units
             current.Cancel(unit);
             current = null;
         }
+
+        /// <summary>Forgets the orders that wait; the running job goes on.</summary>
+        public void ClearQueue() => queue.Clear();
 
         public void ClearJobs()
         {

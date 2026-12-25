@@ -51,6 +51,8 @@ namespace KingOfNothing.World.Persistence
         public string state;
         [Tooltip("State only: the state before the change.")]
         public string previousState;
+
+        public MapChange Copy() => (MapChange)MemberwiseClone();
     }
 
     /// <summary>

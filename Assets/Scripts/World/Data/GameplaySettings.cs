@@ -83,6 +83,8 @@ namespace KingOfNothing.World
         public PawnAnimationSet lancerAnimations;
         public PawnAnimationSet archerAnimations;
         public PawnAnimationSet priestAnimations;
+        [Tooltip("The bard (Ozan): Bard_Idle / Bard_Run, Bard_Sing while he plays. Empty = the villager's look.")]
+        public PawnAnimationSet bardAnimations;
 
         [Tooltip("The same animations in the five player colours (Blue, Red, Purple, Yellow, Black).")]
         public List<ColorAnimations> colorAnimations = new List<ColorAnimations>();
@@ -181,6 +183,7 @@ namespace KingOfNothing.World
                 case KingOfNothing.Characters.VillagerRole.Lancer: set = entry?.lancer ?? lancerAnimations; break;
                 case KingOfNothing.Characters.VillagerRole.Archer: set = entry?.archer ?? archerAnimations; break;
                 case KingOfNothing.Characters.VillagerRole.Priest: set = entry?.priest ?? priestAnimations; break;
+                case KingOfNothing.Characters.VillagerRole.Bard: set = bardAnimations != null ? bardAnimations : entry?.villager ?? villagerAnimations; break;
                 default: set = entry?.villager ?? villagerAnimations; break;
             }
             return set != null ? set : villagerAnimations;

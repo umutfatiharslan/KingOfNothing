@@ -24,6 +24,8 @@ namespace KingOfNothing.Interaction
     ///  - Collect: objects with health -1 (works once the inventory exists).
     ///  - Move: characters carry the objects (Default mode rules: no overlapping, red preview = not allowed).
     ///  - Developer mode adds "Destroy (Developer Mode)" and "Move (Developer Mode)" (instant, overlapping allowed).
+    /// The menu of a thing that stands still (item, plant, building, goblin house) closes by itself when that thing is
+    /// gone, picked up, moved or takes another shape; the menus of characters and animals stay open.
     /// Escape or right click cancels the menu / the placement.
     /// </summary>
     [DefaultExecutionOrder(-90)] // decides CapturesMouse before SelectionManager reads it
@@ -44,6 +46,26 @@ namespace KingOfNothing.Interaction
             Developer,
         }
 
+        /// <summary>How the thing looked and where it was when its menu opened.</summary>
+        struct Subject
+        {
+            readonly WorldObject thing;
+            readonly SpawnableDefinition definition;
+            readonly Vector2 ground;
+            readonly int look;
+
+            public Subject(WorldObject o)
+            {
+                thing = o;
+                definition = o.Definition;
+                ground = o.GroundPoint;
+                look = o.LookState;
+            }
+
+            public bool Same => thing != null && !thing.IsCarried && thing.Definition == definition && thing.LookState == look &&
+                                (thing.GroundPoint - ground).sqrMagnitude < 0.0001f;
+        }
+
         const int MenuWindowId = 0x4B4F4F;
 
         [SerializeField] MapGenerator generator;
@@ -51,6 +73,8 @@ namespace KingOfNothing.Interaction
 
         /// <summary>True while the menu or a placement uses the mouse (other systems ignore clicks then).</summary>
         public static bool CapturesMouse { get; private set; }
+        /// <summary>A load is being placed and cannot stand where the mouse is.</summary>
+        public static bool PlacementBlocked { get; private set; }
 
         readonly List<MenuItem> menu = new List<MenuItem>();
         readonly PlacementPreview preview = new PlacementPreview();
@@ -58,6 +82,7 @@ namespace KingOfNothing.Interaction
         PlacementMode placement;
         bool menuOpen;
         string menuTitle;
+        Subject? menuSubject;
         Rect menuRect;
         int expanded = -1, nextExpanded = -1;
         Camera cam;
@@ -78,6 +103,7 @@ namespace KingOfNothing.Interaction
         void Update()
         {
             CapturesMouse = menuOpen || preview.IsActive;
+            PlacementBlocked = preview.IsActive && placement != PlacementMode.Developer && preview.AnyBlocked;
             var mouse = Mouse.current;
             var keyboard = Keyboard.current;
             var map = MapData.Instance;
@@ -107,6 +133,7 @@ namespace KingOfNothing.Interaction
             }
 
             if (menuOpen && (escape || KingOfNothing.Special.Silence.OrdersSilenced)) menuOpen = false;
+            if (menuOpen && menuSubject.HasValue && !menuSubject.Value.Same) menuOpen = false;
             if (herding) UpdateHerding(mouse, escape);
         }
 
@@ -135,9 +162,11 @@ namespace KingOfNothing.Interaction
         static bool IsWorker(Unit u) => u.Villager == null || VillagerRoles.IsWorker(u.Villager.Role);
         static bool IsSoldier(Unit u) => u.Villager != null && VillagerRoles.IsSoldier(u.Villager.Role);
 
-        void BeginMenu(string title, Vector2 screen)
+        /// <param name="thing">What the menu belongs to when it cannot walk: the menu closes when it changes (null for characters and animals).</param>
+        void BeginMenu(string title, Vector2 screen, WorldObject thing = null)
         {
             menuTitle = title;
+            menuSubject = thing != null ? new Subject(thing) : (Subject?)null;
             menuRect = new Rect(screen.x, Screen.height - screen.y, 220f, 10f);
             expanded = nextExpanded = -1;
             menuOpen = true;
@@ -263,7 +292,7 @@ namespace KingOfNothing.Interaction
             }
             int collectable = group.FindAll(o => o is ResourceNode node && node.IsCollectable && !IsLoot(o)).Count;
             if (collectable > 0)
-                menu.Add(new MenuItem { Label = collectable == 1 ? "Topla (heybe gerekir)" : $"Topla ({collectable}) (heybe gerekir)", Enabled = false });
+                menu.Add(new MenuItem { Label = collectable == 1 ? "Topla (envanter gerekir)" : $"Topla ({collectable}) (envanter gerekir)", Enabled = false });
 
             var movable = group.FindAll(o => o.MovableByCharacters);
             if (movable.Count > 0)
@@ -282,7 +311,7 @@ namespace KingOfNothing.Interaction
 
             AddDeveloperEntries(group, target);
             menu.Add(new MenuItem { Label = "Vazgeç" });
-            BeginMenu(group.Count == 1 ? target.DisplayName : $"{group.Count} nesne", screen);
+            BeginMenu(group.Count == 1 ? target.DisplayName : $"{group.Count} nesne", screen, target);
         }
 
         /// <summary>Piles of items that characters can take in their hands (wood, gold, coins, stones, bones...).</summary>
@@ -321,7 +350,7 @@ namespace KingOfNothing.Interaction
             {
                 menu.Add(new MenuItem
                 {
-                    Label = villagers.Count == 0 ? "Heybeye al (köylü seç)" : piles.Count == 1 ? "Heybeye al" : $"Heybeye al ({piles.Count})",
+                    Label = villagers.Count == 0 ? "Envantere al (köylü seç)" : piles.Count == 1 ? "Envantere al" : $"Envantere al ({piles.Count})",
                     Enabled = villagers.Count > 0,
                     Run = () =>
                     {
@@ -400,6 +429,14 @@ namespace KingOfNothing.Interaction
                     var r = role;
                     var who = villagers.FindAll(u => u.Villager.Role != r && u.Villager.Role != VillagerRole.Priest);
                     if (who.Count == 0) continue;
+                    // only those who can use the weapon (its stat is not 0)
+                    var weapon = VillagerRoles.WeaponStat(r);
+                    if (weapon.HasValue) who.RemoveAll(u => !u.Villager.Stats.CanDo(weapon.Value));
+                    if (who.Count == 0)
+                    {
+                        menu.Add(new MenuItem { Label = $"Kuşan: {VillagerRoles.Name(r)} ({StatInfo.Name(weapon.Value)} 0)", Enabled = false });
+                        continue;
+                    }
                     menu.Add(new MenuItem
                     {
                         Label = r == VillagerRole.Villager ? $"Teçhizatı çıkar ({who.Count})" : $"Kuşan: {VillagerRoles.Name(r)} ({who.Count})",
@@ -628,7 +665,7 @@ namespace KingOfNothing.Interaction
 
             AddDeveloperEntries(new List<WorldObject> { b }, b);
             menu.Add(new MenuItem { Label = "Vazgeç" });
-            BeginMenu($"{b.DisplayName}  {b.Health}/{b.MaxHealth} can", screen);
+            BeginMenu($"{b.DisplayName}  {b.Health}/{b.MaxHealth} can", screen, b);
         }
 
         BuildingWindows Windows
@@ -726,18 +763,38 @@ namespace KingOfNothing.Interaction
                     Label = "Uzak dur (geri çekil)",
                     Run = () =>
                     {
-                        Vector2 away = Settlement.Center;
                         foreach (var u in menuUnits)
                         {
                             if (!UnitWorker.Hears(u)) continue;
                             u.Worker?.ClearJobs();
                             u.ClearWorkAnimation();
-                            u.MoveTo(away + Random.insideUnitCircle);
+                            u.MoveTo(RetreatPoint(u, enemy));
+                            u.Villager?.Brain?.OnPlayerOrder(true);
                         }
                     },
                 });
             menu.Add(new MenuItem { Label = "Vazgeç" });
-            BeginMenu(enemy.DisplayName, screen);
+            BeginMenu(enemy.DisplayName, screen, enemy as WorldObject);
+        }
+
+        /// <summary>Where a unit goes to get away from an enemy: home, unless the enemy stands on that side; then straight away from it.</summary>
+        static Vector2 RetreatPoint(Unit u, ICombatTarget enemy)
+        {
+            Vector2 p = u.transform.position, home = Settlement.Center;
+            if ((enemy as Object) == null) return home + Random.insideUnitCircle;
+            Vector2 away = p - enemy.GroundPoint;
+            if (away.sqrMagnitude < 0.01f) away = Vector2.down;
+            if (Vector2.Dot(away, home - p) > 0f) return home + Random.insideUnitCircle;
+            var map = MapData.Instance;
+            for (int i = 0; i < 9; i++)
+            {
+                // straight away first, then more and more to the sides
+                float angle = (i % 2 == 0 ? 1f : -1f) * ((i + 1) / 2) * 20f;
+                Vector2 to = p + (Vector2)(Quaternion.Euler(0f, 0f, angle) * away.normalized) * 12f;
+                var c = MapData.WorldToCell(to);
+                if (map == null || (map.InBounds(c) && map.IsLand(c) && map.IsWalkable(c))) return to;
+            }
+            return home + Random.insideUnitCircle;
         }
 
         static void AttackWith(List<Unit> fighters, ICombatTarget enemy)
@@ -821,7 +878,7 @@ namespace KingOfNothing.Interaction
             if (unmarked.Count > 0)
                 menu.Add(new MenuItem
                 {
-                    Label = unmarked.Count == 1 ? $"{Designations.Verb(Designations.For(unmarked[0]))} için işaretle" : $"İş için işaretle ({unmarked.Count})",
+                    Label = unmarked.Count == 1 ? $"{Tr.Capitalize(Designations.Verb(Designations.For(unmarked[0])))} için işaretle" : $"İş için işaretle ({unmarked.Count})",
                     Run = () => { foreach (var o in unmarked) Designations.Mark(o); },
                 });
             if (marked.Count > 0)
@@ -834,6 +891,8 @@ namespace KingOfNothing.Interaction
 
         static string VerbFor(ResourceNode node)
         {
+            // a bush with its berries: they are picked (the bush stays)
+            if (node is KingOfNothing.World.Nature.Gatherable g && g.HasFruit) return "Yemiş topla";
             var kind = node.Definition != null ? node.Definition.Kind : WorldObjectKind.Decoration;
             switch (kind)
             {
@@ -875,6 +934,9 @@ namespace KingOfNothing.Interaction
             // The expanded entry only changes between frames, so Layout and Repaint see the same menu
             if (e.type == EventType.Layout) expanded = nextExpanded;
             menuRect = GUILayout.Window(MenuWindowId, menuRect, DrawMenu, menuTitle, UiStyle.Window, GUILayout.MinWidth(200f));
+            // opened near the right or the bottom edge: the whole menu stays on the screen
+            menuRect.x = Mathf.Max(0f, Mathf.Min(menuRect.x, Screen.width - menuRect.width));
+            menuRect.y = Mathf.Max(0f, Mathf.Min(menuRect.y, Screen.height - menuRect.height));
             ScreenUi.Block(menuRect);
         }
 

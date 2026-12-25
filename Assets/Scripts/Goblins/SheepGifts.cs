@@ -162,7 +162,7 @@ namespace KingOfNothing.Goblins
             if (Has(s, Gift.DawnsMight))
             {
                 var phase = GameCalendar.Phase;
-                max *= phase == DayPhase.Dawn || phase == DayPhase.Day ? 4f : phase == DayPhase.Dusk ? 2f : 1f;
+                max *= phase == DayPhase.Dawn || DayPhaseTable.IsDaylight(phase) ? 4f : phase == DayPhase.Dusk ? 2f : 1f;
             }
             if (Mathf.Abs(max - s.MaxHealth) > 0.5f) s.SetMaxHealth(max, true);
         }

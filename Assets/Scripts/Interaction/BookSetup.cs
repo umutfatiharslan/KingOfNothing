@@ -1,6 +1,7 @@
 using KingOfNothing.Characters;
 using KingOfNothing.Economy;
 using KingOfNothing.Special;
+using KingOfNothing.World;
 using KingOfNothing.World.Nature;
 using KingOfNothing.World.Objects;
 using UnityEngine;
@@ -27,6 +28,19 @@ namespace KingOfNothing.Interaction
                 (v, item) => ScrollReaderWindow.Open(item.scroll, v, item, v != null && v.Memory.readScrolls.Contains(item.scroll)));
             BookActions.RegisterItem("İç", (v, item) => item != null && item.id == ItemIds.Nectar, (v, item) => NightLantern.Drink(v, item));
             BookActions.RegisterItem("Yere koy", (v, item) => IsBone(item), (v, item) => Bones.PutDown(v, item));
+            BookActions.RegisterItem("Ye", (v, item) => v != null && item != null && item.Stackable && FoodOf(item) != null, (v, item) =>
+            {
+                var food = FoodOf(item);
+                if (food == null || v.TakeFrom(item, 1) <= 0) return;
+                v.Eat(food);
+            });
+            BookActions.RegisterItem("Yak", (v, item) => v != null && item != null && C.torchUnlit != null && C.torch != null && item.id == C.torchUnlit.name,
+                (v, item) =>
+                {
+                    if (v.TakeFrom(item, 1) <= 0) return;
+                    // the lit torch gets its own slot (its burning time starts now); no room: it goes back
+                    if (v.AddStack(C.torch.name, 1) <= 0) v.AddStack(C.torchUnlit.name, 1);
+                });
             BookActions.RegisterItem("Yere bırak", (v, item) => item != null && item.Stackable && !IsBone(item), (v, item) => Pockets.DropHere(v, item));
             BookActions.RegisterItem("Depoya koy", (v, item) => item != null && item.Stackable && Pockets.StoreFor(v, item) != null, (v, item) => Pockets.Stock(v, item));
             // The villager
@@ -39,6 +53,14 @@ namespace KingOfNothing.Interaction
                 v => Ozan.Instance?.SetPlaying(true), "Ozan arpını çalmaya başlar.");
             BookActions.Register("Sus", v => v != null && v.IsBard && Ozan.Instance != null && Ozan.Instance.Playing,
                 v => Ozan.Instance?.SetPlaying(false), "Ozan arpını bırakır; nefesi yeniden dolar.");
+        }
+
+        static CharacterSettings C => CharacterSettings.Current;
+
+        static SpawnableDefinition FoodOf(InventoryItem item)
+        {
+            var def = item != null ? ItemNames.Definition(item.id) : null;
+            return def != null && def.IsFood ? def : null;
         }
 
         static bool IsBone(InventoryItem item)

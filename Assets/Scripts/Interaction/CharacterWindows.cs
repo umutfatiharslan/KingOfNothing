@@ -244,7 +244,7 @@ namespace KingOfNothing.Interaction
             }
             if (book != null)
             {
-                DrawBookSpread();
+                DrawBookWindow();
                 if (book == null) return;
                 if (giving != null)
                 {
@@ -360,45 +360,40 @@ namespace KingOfNothing.Interaction
             GUILayout.Space(2f);
         }
 
-        /// <summary>The satchel: its slots side by side as round frames, each with its item and what can be done with it.</summary>
+        /// <summary>The inventory: its slots side by side, each with its item and what can be done with it.</summary>
         void DrawInventory(Villager v)
         {
-            GUILayout.Label("Heybe", PaperUi.InkBold);
-            var skin = CharacterSettings.Current.book;
+            GUILayout.Label("Envanter", PaperUi.InkBold);
             using (new GUILayout.HorizontalScope())
             {
                 for (int i = 0; i < Villager.InventorySlots; i++)
                 {
                     var item = i < v.Inventory.Count ? v.Inventory[i] : null;
-                    using (new GUILayout.VerticalScope(GUILayout.Width(150f)))
+                    using (new GUILayout.VerticalScope(GUILayout.Width(290f)))
                     {
                         using (new GUILayout.HorizontalScope())
                         {
-                            GUILayout.FlexibleSpace();
-                            var r = GUILayoutUtility.GetRect(72f, 72f, GUILayout.Width(72f), GUILayout.Height(72f));
-                            if (skin != null && skin.slotFrame != null) GUI.DrawTexture(r, skin.slotFrame, ScaleMode.ScaleToFit);
-                            else PaperUi.Fill(r, PaperUi.PaperDark);
-                            if (item != null) DrawPlaceholder(new Rect(r.x + 18f, r.y + 18f, 36f, 36f), ItemNames.PlaceholderOf(item), ItemNames.SpriteOf(item));
-                            GUILayout.FlexibleSpace();
-                        }
-                        GUILayout.Label(item != null ? ItemNames.Of(item) : "boş", new GUIStyle(item != null ? PaperUi.Ink : PaperUi.InkSmall) { alignment = TextAnchor.UpperCenter });
-                        if (item == null) continue;
-                        using (new GUILayout.HorizontalScope())
-                        {
-                            GUILayout.FlexibleSpace();
-                            if (GUILayout.Button("Ver", PaperUi.Button, GUILayout.Width(44f))) Later(() => giving = item);
-                            foreach (var a in BookActions.Items)
+                            var r = GUILayoutUtility.GetRect(44f, 44f, GUILayout.Width(44f), GUILayout.Height(44f));
+                            PaperUi.Fill(r, PaperUi.PaperDark);
+                            if (item != null) DrawPlaceholder(new Rect(r.x + 4f, r.y + 4f, 36f, 36f), ItemNames.PlaceholderOf(item), ItemNames.SpriteOf(item));
+                            using (new GUILayout.VerticalScope())
                             {
-                                if (a.Visible != null && !a.Visible(v, item)) continue;
-                                var action = a;
-                                if (GUILayout.Button(a.Label, PaperUi.Button)) Later(() => action.Run?.Invoke(v, item));
+                                GUILayout.Label(item != null ? ItemNames.Of(item) : "boş", item != null ? PaperUi.Ink : PaperUi.InkSmall);
+                                if (item == null) continue;
+                                using (new GUILayout.HorizontalScope())
+                                {
+                                    if (GUILayout.Button("Ver", PaperUi.Button, GUILayout.Width(44f))) Later(() => giving = item);
+                                    foreach (var a in BookActions.Items)
+                                    {
+                                        if (a.Visible != null && !a.Visible(v, item)) continue;
+                                        var action = a;
+                                        if (GUILayout.Button(a.Label, PaperUi.Button)) Later(() => action.Run?.Invoke(v, item));
+                                    }
+                                }
                             }
-                            GUILayout.FlexibleSpace();
                         }
                     }
-                    GUILayout.Space(6f);
                 }
-                GUILayout.FlexibleSpace();
             }
         }
 
@@ -414,19 +409,26 @@ namespace KingOfNothing.Interaction
             giveScroll = GUILayout.BeginScrollView(giveScroll, GUILayout.Height(240f));
             foreach (var to in Sorted())
             {
-                if (to == from || !to.HasFreeSlot || to.IsCaptive) continue;
+                if (to == from || to.IsCaptive || !HasRoomFor(to, giving)) continue;
                 if (!GUILayout.Button(to.FullName)) continue;
-                if (from.RemoveItem(giving))
-                {
-                    to.AddItem(giving);
-                    from.Say(PH.SymCheck, 0.5f);
-                }
+                Give(from, giving, to);
                 giving = null;
                 break;
             }
             GUILayout.EndScrollView();
             if (GUILayout.Button("Vazgeç")) giving = null;
             GUI.DragWindow();
+        }
+
+        static bool HasRoomFor(Villager to, InventoryItem item) =>
+            to.HasFreeSlot || (item != null && item.Stackable && to.RoomFor(item.id) >= item.Count);
+
+        /// <summary>The whole slot goes to another villager; nothing happens when it does not fit there.</summary>
+        static void Give(Villager from, InventoryItem item, Villager to)
+        {
+            if (item == null || !HasRoomFor(to, item) || !from.RemoveItem(item)) return;
+            to.AddItem(item);
+            from.Say(PH.SymCheck, 0.5f);
         }
 
         // ------------------------------------------------------------------ stats
@@ -780,7 +782,7 @@ namespace KingOfNothing.Interaction
             if (v == null || b == null) return;
             var s = StatSettings.Current;
             GUILayout.Label("Okulda geçen günlerde iş yapılmaz. Biten her eğitim o statın öğrenmesini kalıcı olarak hızlandırır ve " +
-                            "bir sonraki seviyenin yarısı kadar deneyim verir. Bedel depolardan bir kez ödenir.", small);
+                            $"bir sonraki seviyenin %{Mathf.RoundToInt(s.trainingXpShare * 100f)}'si kadar deneyim verir. Bedel okulun kendi deposundan bir kez ödenir.", small);
             if (!TrainingService.Eligible(v, out _) && v.Training.active) GUILayout.Label("Eğitim yarıda kaldı.", small);
             trainingScroll = GUILayout.BeginScrollView(trainingScroll, GUILayout.Height(380f));
             foreach (var stat in TrainingService.StatsFor(v))
@@ -800,7 +802,7 @@ namespace KingOfNothing.Interaction
                     bool paid = p != null && p.trainingPaid;
                     var parts = new List<string>();
                     foreach (var c in TrainingService.Cost(v, stat))
-                        parts.Add($"{c.item.DisplayName} {Building.TreasuryCount(c.item)}/{c.amount}");
+                        parts.Add($"{c.item.DisplayName} {(Building.DevInfinite ? c.amount : b.Inventory.Count(c.item))}/{c.amount}" + (b.Requested(c.item) > 0 ? $" ({b.Requested(c.item)} getiriliyor)" : ""));
                     GUILayout.Label(paid ? "Bedel: ödendi (yarım kalan eğitim)" : "Bedel: " + (parts.Count > 0 ? string.Join(", ", parts) : "yok"), small);
                     float hours = TrainingService.HoursFor(v, stat);
                     float progress = p != null ? p.trainingHours : 0f;
@@ -822,6 +824,8 @@ namespace KingOfNothing.Interaction
                                 trainingMessage = TrainingService.Start(v, b, stat) ? null : reason;
                             GUI.enabled = true;
                             if (!can) GUILayout.Label(reason, small);
+                            if (!can && TrainingService.CanRequest(v, b, stat) && GUILayout.Button("Depolardan iste", GUILayout.Width(120f)))
+                                TrainingService.RequestCost(v, b, stat);
                         }
                     }
                 }

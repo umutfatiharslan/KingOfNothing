@@ -103,6 +103,7 @@ namespace KingOfNothing.Characters
             foreach (var f in DamageBonuses) m *= f(v);
             hit.Multiplier = m;
             // hired warriors never hit harder than their cap
+            if (v.IsHired) hit.DamageCap = v.Config.hiredDamageCap;
             if (v.IsHired && hit.Damage > v.Config.hiredDamageCap)
             {
                 hit.Damage = v.Config.hiredDamageCap;
@@ -196,6 +197,7 @@ namespace KingOfNothing.Characters
         {
             float damage = hit.Damage + (hit.Crit ? hit.DicePart : 0);
             damage *= hit.TotalMultiplier;
+            if (hit.DamageCap > 0) damage = Mathf.Min(damage, hit.DamageCap);
             if (hit.Save != SaveKind.None && hit.SaveDC > 0)
             {
                 hit.Saved = Dice.D20(saveAdvantage, false) + saveBonus >= hit.SaveDC;

@@ -44,5 +44,24 @@ namespace KingOfNothing.World.Objects
             if (top == float.MinValue) top = o.GroundPoint.y + 1f;
             return new Vector2(centerX, top);
         }
+
+        /// <summary>The drawn part of an object (the tight shape of its own pictures, without shadows of empty pixels around them).</summary>
+        public static Rect? VisibleArea(WorldObject o)
+        {
+            bool any = false;
+            Vector2 min = Vector2.zero, max = Vector2.zero;
+            foreach (var r in o.Renderers)
+            {
+                if (r == null || !r.enabled || r.sprite == null) continue;
+                foreach (var v in r.sprite.vertices)
+                {
+                    Vector2 p = r.transform.TransformPoint(new Vector3(r.flipX ? -v.x : v.x, r.flipY ? -v.y : v.y, 0f));
+                    min = any ? Vector2.Min(min, p) : p;
+                    max = any ? Vector2.Max(max, p) : p;
+                    any = true;
+                }
+            }
+            return any ? Rect.MinMaxRect(min.x, min.y, max.x, max.y) : (Rect?)null;
+        }
     }
 }

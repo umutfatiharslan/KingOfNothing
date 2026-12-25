@@ -252,7 +252,7 @@ namespace KingOfNothing.World.Buildings
             {
                 var go = new GameObject("Crop");
                 go.transform.SetParent(transform, false);
-                cropVisual = PlaceholderVisual.Attach(go, Crop == CropKind.Grain ? PH.CropGrain : PH.CropVegetable, 1f, new Vector2(0f, 0.25f), false, 1);
+                cropVisual = PlaceholderVisual.Attach(go, Crop == CropKind.Grain ? PH.CropGrain : PH.CropVegetable, 1f, new Vector2(0f, 0.25f), false, Host.FlatOffset + 1);
                 cropVisual.SetLabelVisible(false);
             }
             if (cropVisual != null)

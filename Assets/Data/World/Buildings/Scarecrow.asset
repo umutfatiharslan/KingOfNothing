@@ -44,6 +44,17 @@ MonoBehaviour:
   rawFood: 0
   cookedEquivalent: 0
   freshDays: 0
+  growthLooks: []
+  growthStageHours: 24
+  fruitOverlay: {fileID: 0}
+  fruitOverlayOffset: {x: 0, y: 0.05}
+  fruitItem: {fileID: 0}
+  fruitAmount: 3
+  fruitHours: 24
+  lightRadius: 0
+  lightColor: {r: 1, g: 0.72, b: 0.35, a: 0.32}
+  burnsOutHours: 0
+  burntInto: {fileID: 0}
   placeholderId: 
   healthDice:
     count: 10
@@ -51,8 +62,9 @@ MonoBehaviour:
     bonus: 45
   flammable: 1
   buildingType: 9
-  description: "Askerler bo\u015F vakitlerinde ona vurur: tehlikesiz \xF6\u011Frenme.
-    Devrilirse bir saat sonra yeniden dikilir."
+  description: "Askerler bo\u015F vakitlerinde ona vurur: tehlikesiz \xF6\u011Frenme
+    (talim ona zarar vermez). Sald\u0131r emriyle ya da yang\u0131nla y\u0131k\u0131labilir;
+    y\u0131k\u0131l\u0131rsa onar\u0131lana kadar y\u0131k\u0131k kal\u0131r."
   menuIcon: {fileID: 0}
   colorSprites:
   - {fileID: 0}
@@ -103,6 +115,7 @@ MonoBehaviour:
   healAmount: 20
   allowsClassChange: 0
   privateStorage: 0
+  wallSpan: {x: -0.40625, y: 0.40625}
   furnaceInputA: {fileID: 0}
   furnaceInputAAmount: 1
   furnaceInputB: {fileID: 0}

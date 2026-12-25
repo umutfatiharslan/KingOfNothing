@@ -164,7 +164,7 @@ namespace KingOfNothing.Characters
                 case StatType.Building: return "Malzemesi gelen şablonları inşa eder, hasarlı binaları ve enkazları onarır.";
                 case StatType.Woodcutting: return "İşaretli ağaçları ve kütükleri keser.";
                 case StatType.Mining: return "İşaretli taşları kırar, altın madeninde cevher çıkarır, kemik kırar.";
-                case StatType.Farming: return "Tarla eker, sular, hasat eder; yabani sebze ve meyve toplar.";
+                case StatType.Farming: return "Tarla eker, sular, hasat eder; yabani sebze toplar.";
                 case StatType.Hunting: return "Avlanmak için işaretlenen koyunları avlar.";
                 case StatType.Fishing: return "Kıyıdan ya da köprüden balık tutar.";
                 case StatType.Baking: return "Fırında ekmek yapar, et ve balık pişirir, altın cevherini paraya çevirir.";

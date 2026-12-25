@@ -24,7 +24,6 @@ namespace KingOfNothing.Interaction
         Goblin shown;
         GoblinCards.DeadCard dead;
         Rect rect = new Rect(0f, 0f, 540f, 10f);
-        Camera cam;
         GUIStyle band, roman, number, small, journal, badge, tooltip;
 
         public static GoblinCardWindow Ensure()
@@ -47,7 +46,7 @@ namespace KingOfNothing.Interaction
             if (g != null) GoblinKnowledge.Seen(g.Type);
         }
 
-        static void ShowDead(GoblinCards.DeadCard card)
+        public static void ShowDead(GoblinCards.DeadCard card)
         {
             var w = Ensure();
             w.shown = null;
@@ -73,38 +72,7 @@ namespace KingOfNothing.Interaction
                 if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Close();
                 return;
             }
-            var mouse = Mouse.current;
-            if (mouse == null || !mouse.leftButton.wasPressedThisFrame || BuildMenuController.CapturesMouse) return;
-            Vector2 screen = mouse.position.ReadValue();
-            if (ScreenUi.IsPointerOver(screen)) return;
-            if (cam == null) cam = Camera.main;
-            if (cam == null) return;
-            Vector2 world = cam.ScreenToWorldPoint(screen);
-            Goblin best = null;
-            float bestD = 0.8f;
-            foreach (var g in Goblin.All)
-            {
-                if (g == null || g.IsDead || FogOfWar.IsHidden(g.GroundPoint) || GiftEffects.InSmoke(g)) continue;
-                var box = g.Hitbox;
-                var c = box.center;
-                float d = Vector2.Distance(world, c);
-                if (box.Contains(world) || d < bestD)
-                {
-                    bestD = box.Contains(world) ? 0f : d;
-                    best = g;
-                }
-            }
-            if (best != null)
-            {
-                Show(best);
-                return;
-            }
-            foreach (var card in GoblinCards.Dead)
-                if (Vector2.Distance(card.Where, world) < 0.7f)
-                {
-                    ShowDead(card);
-                    return;
-                }
+            // The card opens only from the right-click menu of a goblin ("Goblin kartını aç"), never with a left click
         }
 
         void Styles()
@@ -306,7 +274,7 @@ namespace KingOfNothing.Interaction
                 var g = shown;
                 GUILayout.Label($"Tür: {g.Block.typeName} · Seviye {g.Level} · Can {Mathf.CeilToInt(g.Health)}/{Mathf.RoundToInt(g.MaxHealth)} · " +
                                 $"Hasar {g.BaseDamage} · ZS {g.ArmorClass} · İsabet +{g.HitBonus} · Hız {g.Block.speed:0.##} · Algı {g.Block.perception:0.#}", dev);
-                GUILayout.Label($"Grup: {GoblinCards.CampLine(g)} · Davranış: {(g.Brain != null ? g.Brain.Current.ToString() : "-")}", dev);
+                GUILayout.Label($"Grup: {GoblinCards.CampLine(g)} · Davranış: {(g.Brain != null ? ModeName(g.Brain.Current) : "-")}", dev);
             }
         }
 
@@ -345,6 +313,20 @@ namespace KingOfNothing.Interaction
             GUI.Label(new Rect(r.x + 4f, r.y, 50f, r.height), label, small);
             GUI.Label(new Rect(r.x + 50f, r.y, r.width - 54f, r.height), value, number);
             GUILayout.Space(2f);
+        }
+        static string ModeName(KingOfNothing.Goblins.GoblinBrain.Mode m)
+        {
+            switch (m)
+            {
+                case KingOfNothing.Goblins.GoblinBrain.Mode.Roam: return "Dolaşıyor";
+                case KingOfNothing.Goblins.GoblinBrain.Mode.Raid: return "Baskında";
+                case KingOfNothing.Goblins.GoblinBrain.Mode.Camp: return "Kampında";
+                case KingOfNothing.Goblins.GoblinBrain.Mode.Watch: return "Gözcülükte";
+                case KingOfNothing.Goblins.GoblinBrain.Mode.Work: return "Çalışıyor";
+                case KingOfNothing.Goblins.GoblinBrain.Mode.Flee: return "Kaçıyor";
+                case KingOfNothing.Goblins.GoblinBrain.Mode.Boss: return "Şef";
+                default: return m.ToString();
+            }
         }
     }
 }

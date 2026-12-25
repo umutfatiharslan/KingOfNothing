@@ -252,7 +252,8 @@ namespace KingOfNothing.Goblins
             float bestD = r * r;
             foreach (var b in Building.All)
             {
-                if (b == null || !b.CanBeHit || b.IsTemplate || b.IsDepleted) continue;
+                // the ruins of the abandoned kingdoms are nobody's: a band goes for the kingdom
+                if (b == null || !b.CanBeHit || b.IsTemplate || b.IsDepleted || b.IsAbandoned) continue;
                 float d = (b.GroundPoint - p).sqrMagnitude;
                 if (d < bestD)
                 {
@@ -269,7 +270,7 @@ namespace KingOfNothing.Goblins
             float bestD = r * r;
             foreach (var b in Building.All)
             {
-                if (b == null || b.Type != BuildingType.Tower || !b.CanBeHit) continue;
+                if (b == null || b.Type != BuildingType.Tower || !b.CanBeHit || b.IsAbandoned) continue;
                 float d = (b.GroundPoint - p).sqrMagnitude;
                 if (d < bestD)
                 {
@@ -335,6 +336,8 @@ namespace KingOfNothing.Goblins
             }
         }
 
+        const float BurningFuseDistance = 2.2f;
+
         void Fight()
         {
             var box = target is Building b ? b.WorkBox : target.Hitbox;
@@ -357,6 +360,8 @@ namespace KingOfNothing.Goblins
             }
             if (g.Type == GoblinType.TNT)
             {
+                // its fuse burns on the last steps (looks only: the blast comes when it always came)
+                if (distance <= BurningFuseDistance) g.HoldAttack(0.25f);
                 if (distance > 0.9f)
                 {
                     g.MoveTo(target.GroundPoint);
@@ -392,7 +397,7 @@ namespace KingOfNothing.Goblins
         public void Strike(ICombatTarget t, int damage)
         {
             g.MarkCombat();
-            g.PlayAttack(Mathf.Min(0.4f, g.Interval * 0.6f));
+            g.PlayAttack(Mathf.Min(0.6f, g.Interval * 0.6f), t != null ? t.GroundPoint - g.GroundPoint : Vector2.zero);
             var hit = new HitInfo
             {
                 Damage = damage,
@@ -409,7 +414,7 @@ namespace KingOfNothing.Goblins
             if (g.Type == GoblinType.Torch && g.TorchLit)
             {
                 if (t is Villager v && !CombatRules.Save(v.SaveBonus(SaveKind.Con), S.torchBurnDC)) hit.Burn = true;
-                if (t is WorldObject wo && Random.value < S.torchIgnite) FireSystem.Ignite(wo, false);
+                if (t is WorldObject wo && (Random.value < S.torchIgnite || TorchMustIgnite(wo, damage * Mathf.Max(1f, g.BuildingMultiplier)))) FireSystem.Ignite(wo, false);
             }
             int dealt = t.ReceiveHit(hit);
             GiftEffects.AfterHit(g, t, dealt);
@@ -420,6 +425,13 @@ namespace KingOfNothing.Goblins
                 SpeechBubble.ShowText(g.transform, g.Hitbox.height + 0.2f, Random.value < 0.5f ? "Gruk!!" : "Brak!", BubbleStyle.Goblin);
             }
         }
+
+        /// <summary>
+        /// No building falls to a torch goblin without catching fire: the blow that would take it below torchIgniteBelow of
+        /// its health always lights it (a weak one like the Kukla would fall before the usual chance came up).
+        /// </summary>
+        static bool TorchMustIgnite(WorldObject target, float damage) =>
+            target is Building b && b.MaxHealth > 0 && b.Health - damage <= b.MaxHealth * S.torchIgniteBelow;
 
         /// <summary>Dynamite: DC 10 throw (bonus +5); a miss lands a cell off. The fuse smokes on the target cell.</summary>
         void Throw(Vector2 at)
@@ -468,7 +480,8 @@ namespace KingOfNothing.Goblins
         public static void Throw(Goblin thrower, Vector2 at, int damage, int fuseSeconds)
         {
             var go = new GameObject("Dynamite");
-            go.transform.position = thrower.GroundPoint + new Vector2(0f, 0.6f);
+            // from the hand (up on the deck for a watcher on a tower)
+            go.transform.position = thrower.GroundPoint + new Vector2(0f, 0.6f + thrower.PerchHeight);
             var d = go.AddComponent<DynamiteStick>();
             d.from = go.transform.position;
             d.to = at;

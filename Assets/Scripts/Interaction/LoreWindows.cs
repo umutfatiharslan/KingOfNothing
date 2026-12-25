@@ -48,6 +48,10 @@ namespace KingOfNothing.Interaction
             w.item = fromInventory;
             w.replay = again;
             w.scroll = Vector2.zero;
+            // the click that opened it (from the Archive, the book or the inventory) must not close it again: the Input
+            // System reports that press a frame after the button handled it
+            w.openedAt = Time.unscaledTime;
+            w.drawn = false;
             TimeControl.OpenReading(w);
         }
 
@@ -77,7 +81,10 @@ namespace KingOfNothing.Interaction
             {
                 var p = mouse.position.ReadValue();
                 var gui = new Vector2(p.x, Screen.height - p.y);
-                if (!rect.Contains(gui)) Close();
+                // the Start Letter stays until it is closed on purpose (Kapat / Esc / Space)
+                bool startLetter = number == 1 && reader == null && !replay;
+                bool settled = drawn && Time.unscaledTime - openedAt > 0.4f;
+                if (settled && !rect.Contains(gui) && !startLetter) Close();
             }
         }
 
@@ -109,6 +116,8 @@ namespace KingOfNothing.Interaction
             }
         }
 
+        const int ReaderWindowId = 0x524452;
+
         void OnGUI()
         {
             if (!IsOpen) return;
@@ -118,25 +127,45 @@ namespace KingOfNothing.Interaction
             float w = Mathf.Min(640f, Screen.width - 80f), h = Mathf.Min(620f, Screen.height - 80f);
             rect = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
             GUI.depth = -50;
-            GUI.Box(rect, GUIContent.none, window);
-            GUILayout.BeginArea(new Rect(rect.x + 28f, rect.y + 20f, rect.width - 56f, rect.height - 40f));
-            // the First Silence: written, but nothing can be seen on it
-            if (info.Number == ScrollDatabase.FirstSilence)
-            {
-                GUILayout.EndArea();
-                ScreenUi.Block(new Rect(0f, 0f, Screen.width, Screen.height));
-                return;
-            }
-            GUILayout.Label(info.Title, title);
-            if (!string.IsNullOrEmpty(info.Header) && info.Header != info.Title) GUILayout.Label(info.Header, header);
-            GUILayout.Space(10f);
-            scroll = GUILayout.BeginScrollView(scroll);
-            GUILayout.Label(info.Text, body);
-            GUILayout.EndScrollView();
-            GUILayout.Space(6f);
-            GUILayout.Label($"No. {info.Number}", header);
-            GUILayout.EndArea();
+            // a window of its own, always in front: the Archive and the character book are windows too, and a plain
+            // box would be drawn behind them
+            GUI.Window(ReaderWindowId, rect, DrawPage, GUIContent.none, window);
+            if (Event.current.type == EventType.Repaint) drawn = true;
+            GUI.BringWindowToFront(ReaderWindowId);
             ScreenUi.Block(new Rect(0f, 0f, Screen.width, Screen.height));
+        }
+
+        void DrawPage(int id)
+        {
+            var info = ScrollDatabase.Get(number);
+            if (info == null) return;
+            GUILayout.BeginArea(new Rect(28f, 20f, rect.width - 56f, rect.height - 40f));
+            // the First Silence: written, but nothing can be seen on it
+            if (info.Number != ScrollDatabase.FirstSilence)
+            {
+                GUILayout.Label(info.Title, title);
+                if (!string.IsNullOrEmpty(info.Header) && info.Header != info.Title) GUILayout.Label(info.Header, header);
+                GUILayout.Space(10f);
+                scroll = GUILayout.BeginScrollView(scroll);
+                GUILayout.Label(info.Text, body);
+                GUILayout.EndScrollView();
+                GUILayout.Space(6f);
+                GUILayout.Label($"No. {info.Number}", header);
+            }
+            else GUILayout.FlexibleSpace();
+            if (GUILayout.Button("Kapat", PaperUi.Button)) closeRequested = true;
+            GUILayout.EndArea();
+        }
+
+        bool closeRequested;
+        float openedAt;
+        bool drawn;
+
+        void LateUpdate()
+        {
+            if (!closeRequested) return;
+            closeRequested = false;
+            if (IsOpen) Close();
         }
     }
 
@@ -155,7 +184,7 @@ namespace KingOfNothing.Interaction
         int tab;
         Vector2 scroll;
         Rect rect = new Rect(0f, 0f, 760f, 10f);
-        static readonly string[] Tabs = { "Parşömenler", "Gifts of the Gods", "Goblinler", "Evren Bilgisi", "Canlılar ve Yerler", "Ekonomi" };
+        static readonly string[] Tabs = { "Parşömenler", "Tanrıların Hediyeleri", "Goblinler", "Evren Bilgisi", "Canlılar ve Yerler", "Ekonomi" };
 
         /// <summary>The Economy tab's lines (the merchants' system writes its standing here).</summary>
         public static System.Func<List<string>> EconomyLines;

@@ -34,11 +34,14 @@ namespace KingOfNothing.Interaction
         BuildingDefinition placing;
         Vector2Int placingCell;
         bool placingValid;
+        /// <summary>A building is being placed and cannot stand where the mouse is.</summary>
+        public static bool PlacementBlocked => Instance != null && Instance.placing != null && !Instance.placingValid;
         string placingProblem;
         SpriteRenderer ghost;
         Rect windowRect = new Rect(10f, 0f, 320f, 10f);
         Rect buttonRect;
         Vector2 scroll;
+        GUIStyle entryStyle;
         Camera cam;
         bool gameOver;
         string gameOverText;
@@ -295,6 +298,9 @@ namespace KingOfNothing.Interaction
             ScreenUi.Block(windowRect);
         }
 
+        /// <summary>Right edge of the resource bar (the clock box keeps clear of it on narrow screens).</summary>
+        public static float ResourceBarRight { get; private set; }
+
         /// <summary>Top left: what the stores (castle and houses) hold.</summary>
         void DrawResourceBar()
         {
@@ -311,6 +317,7 @@ namespace KingOfNothing.Interaction
             const float cell = 82f, height = 32f;
             var bar = new Rect(10f, 10f, Mathf.Max(1, items.Count) * cell + 10f, height);
             GUI.Box(bar, GUIContent.none, UiStyle.Window);
+            ResourceBarRight = bar.xMax;
             if (items.Count == 0) GUI.Label(new Rect(bar.x + 8f, bar.y, 200f, height), "Henüz depo yok", resourceStyle);
             for (int i = 0; i < items.Count; i++)
             {
@@ -318,7 +325,9 @@ namespace KingOfNothing.Interaction
                 contents.TryGetValue(item, out int count);
                 var slot = new Rect(bar.x + 6f + i * cell, bar.y + 3f, cell, height - 6f);
                 DrawItem(new Rect(slot.x, slot.y, 26f, 26f), item);
-                GUI.Label(new Rect(slot.x + 30f, slot.y, cell - 30f, 26f), new GUIContent(count.ToString(), item.DisplayName), resourceStyle);
+                // developer mode: endless (the real amount comes back when the mode is off)
+                string shown = Building.DevInfinite ? "∞" : count.ToString();
+                GUI.Label(new Rect(slot.x + 30f, slot.y, cell - 30f, 26f), new GUIContent(shown, item.DisplayName), resourceStyle);
             }
             ScreenUi.Block(bar);
         }
@@ -327,7 +336,7 @@ namespace KingOfNothing.Interaction
         {
             var menu = Settings.buildMenu;
             bool developer = GameModeManager.IsDeveloperMode;
-            GUILayout.Label(developer ? "Geliştirici modu: inşa bedava." : "Köylüler malzemeyi taslağa taşır (Malzeme taşı).");
+            GUILayout.Label(developer ? "Geliştirici modu: inşa bedava, bütün kaynaklar sonsuz." : "Köylüler malzemeyi taslağa taşır (Malzeme taşı).");
             if (menu == null || menu.Count == 0)
             {
                 GUILayout.Label("İnşa menüsünde bina yok.\nKing of Nothing > Setup > Create Default Map Assets komutunu çalıştır.");
@@ -349,7 +358,9 @@ namespace KingOfNothing.Interaction
                         else if (definition.UsesPlaceholder) CharacterWindows.DrawPlaceholder(iconRect, definition.PlaceholderId);
                         string cost = pay ? "Gerekir: " + CostText(definition) : "Bedava";
                         string label = $"{definition.DisplayName}  ({definition.MaxHealth} can)\n{cost}" + (limitReached ? " - sınıra ulaşıldı" : "");
-                        if (GUILayout.Button(label, GUILayout.Height(38f)))
+                        // a long price goes to a second line instead of running out of the list
+                        entryStyle ??= new GUIStyle(GUI.skin.button) { wordWrap = true };
+                        if (GUILayout.Button(label, entryStyle, GUILayout.MinHeight(38f)))
                         {
                             open = false;
                             BeginPlacement(definition);

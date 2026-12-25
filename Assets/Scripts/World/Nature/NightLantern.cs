@@ -30,6 +30,8 @@ namespace KingOfNothing.World.Nature
         State st = new State();
 
         public bool EssenceReady => !st.picked || GameCalendar.Day >= st.readyDay;
+        public override int LookState => EssenceReady ? 1 : 0;
+
         /// <summary>Cells around the flower that count as near it (sleeping next to it at night heals).</summary>
         public static float LightRadius = 4f;
 

@@ -478,6 +478,9 @@ namespace KingOfNothing.World
         public void CollectObjects(RectInt area, List<WorldObject> into)
         {
             if (objects == null) return;
+            // an object of one cell is met once; only the bigger ones have to be looked up (the whole map has tens of
+            // thousands of objects). A list that is not empty at the start is checked in full.
+            bool fresh = into.Count == 0;
             for (int y = area.yMin; y < area.yMax; y++)
             for (int x = area.xMin; x < area.xMax; x++)
             {
@@ -485,10 +488,10 @@ namespace KingOfNothing.World
                 if (!InBounds(c)) continue;
                 int i = Index(c);
                 var o = objects[i];
-                if (o != null && !into.Contains(o)) into.Add(o);
+                if (o != null && ((fresh && o.Footprint == Vector2Int.one) || !into.Contains(o))) into.Add(o);
                 if (buried.TryGetValue(i, out var list))
                     foreach (var b in list)
-                        if (b != null && !into.Contains(b)) into.Add(b);
+                        if (b != null && ((fresh && b.Footprint == Vector2Int.one) || !into.Contains(b))) into.Add(b);
             }
         }
 

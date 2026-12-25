@@ -114,6 +114,8 @@ MonoBehaviour:
     bonus: -21
   strayBetrayalReputation: 10
   strayInviteRadius: 6
+  strayWanderHours: 6
+  strayWanderDistance: 25
   giantHealth:
     count: 60
     sides: 100
@@ -174,15 +176,6 @@ MonoBehaviour:
   springRestHours: 1
   springMood: 5
   plainVision: 4
-  jarCount:
-    count: 2
-    sides: 4
-    bonus: 4
-  jarHealth:
-    count: 4
-    sides: 10
-    bonus: 20
-  jarScrollMin: 16
   jarNightGoblins: 2
   hillStunSeconds: 5
   screamMinDistance: 150
@@ -243,6 +236,32 @@ MonoBehaviour:
   ruinCampMin: 17
   ruinDestroyedShare: 0.5
   ruinMinDistance: 30
+  ruinCountMultiplier: 7.5
+  ruinEdgeDistance: 6
+  ruinWatersideChance: 0.8
+  ruinBridgeMaxCells: 9
+  ruinBridgeBrokenShare: 0.5
+  cactusDefinitions:
+  - {fileID: 11400000, guid: f726298a92702074f96536b1cdf31f84, type: 2}
+  - {fileID: 11400000, guid: c83a8e432aa635d4f800aeb225fd8926, type: 2}
+  - {fileID: 11400000, guid: d2202b99830bb8248b117a3e210a759d, type: 2}
+  - {fileID: 11400000, guid: 8aca92fae1e7a874290541e292b35b92, type: 2}
+  cactiPer100DesertCells: 1.5
+  smallBushDefinitions:
+  - {fileID: 11400000, guid: 118e62f7da7998140985b4255ae9c7d6, type: 2}
+  - {fileID: 11400000, guid: 6298a95d7f6c51e418ca9c85aefab975, type: 2}
+  - {fileID: 11400000, guid: e8491996c44792c47ba9a36df67f9448, type: 2}
+  smallBushesPer1000Cells: 4
+  boneFieldBones:
+    count: 1
+    sides: 6
+    bonus: 4
+  boneFieldRadius: 9
+  boneFieldMinDistance: 35
+  skullSpots:
+    count: 3
+    sides: 6
+    bonus: 10
   lanternBeds:
     count: 2
     sides: 4
@@ -257,6 +276,8 @@ MonoBehaviour:
     sides: 8
     bonus: 7
   grukScroll: 10
+  campSwampShare: 0.95
+  campMinStartDistance: 30
   campsSmall:
     count: 2
     sides: 4
@@ -278,6 +299,10 @@ MonoBehaviour:
   strayCampDistance: 50
   giantSkullDefinition: {fileID: 11400000, guid: e7702172b1ead254b9d069a785135ac2, type: 2}
   giantBonePileDefinition: {fileID: 11400000, guid: 5b84e3858cca93846bc388216b3aa3ea, type: 2}
+  giantBone2Definition: {fileID: 11400000, guid: 552f52b8fb4e2884397147eee2031da7, type: 2}
+  smallBones:
+  - {fileID: 11400000, guid: 96129a36a8373694ba0dc4465daad600, type: 2}
+  - {fileID: 11400000, guid: a2edbe97dd319274da6e24eacb4c6781, type: 2}
   lanternDefinitions:
   - {fileID: 11400000, guid: 94930b9ba677ba241992802a2ffdb409, type: 2}
   - {fileID: 11400000, guid: 8b401b10d4146de43bb41bab5d353649, type: 2}

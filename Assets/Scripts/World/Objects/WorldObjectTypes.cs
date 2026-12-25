@@ -46,6 +46,8 @@ namespace KingOfNothing.World.Objects
         Bow,
         /// <summary>Monk (Heal).</summary>
         Heal,
+        /// <summary>Tilling a field (Pawn_* Hoe).</summary>
+        Hoe,
     }
 
     public static class InteractionTools

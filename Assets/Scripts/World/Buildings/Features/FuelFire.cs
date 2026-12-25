@@ -38,30 +38,12 @@ namespace KingOfNothing.World.Buildings
     }
 
     /// <summary>
-    /// The dummy (Kukla): soldiers hit it in their free time. When it falls it stands again one game hour later
-    /// (Stat Tablosu: learning without danger).
+    /// The dummy (Kukla): soldiers hit it in their free time, at most three at once. Training never harms it (every
+    /// hit gives the soldier a little XP); fire and attack orders destroy it like any other building, and like any
+    /// other building it stays destroyed until it is repaired.
     /// </summary>
     public class TrainingDummy : BuildingFeature
     {
-        float fallenAt = -1f;
-
         public override string Key => "dummy";
-
-        void Update()
-        {
-            if (Host == null) return;
-            if (Host.Phase != BuildingPhase.Destroyed)
-            {
-                fallenAt = -1f;
-                return;
-            }
-            if (fallenAt < 0f) fallenAt = GameClock.Now;
-            if (GameClock.Now - fallenAt >= KingOfNothing.Characters.StatSettings.Current.dummyRebuildHours) Host.RebuildAtOnce();
-        }
-
-        public override void Describe(List<string> lines)
-        {
-            if (Host != null && Host.Phase == BuildingPhase.Destroyed) lines.Add("Kukla devrildi; birazdan yeniden dikilecek.");
-        }
     }
 }

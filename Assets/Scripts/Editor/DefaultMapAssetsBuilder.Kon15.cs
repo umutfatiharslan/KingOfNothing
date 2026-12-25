@@ -16,8 +16,8 @@ namespace KingOfNothing.EditorTools
 {
     /// <summary>
     /// kon15 (the fourteen design documents): the new items (bread, fish, harvest, grain, seed, bones, scroll...),
-    /// Turkish names of every object and building, food values and fresh days, health dice and flammable flags, fruit
-    /// bushes and wild vegetables, the new buildings (Kuyu, Tarla, Depo, Çit, Kapı, Kamp Ateşi, Meşale Direği), the
+    /// Turkish names of every object and building, food values and fresh days, health dice and flammable flags, wild
+    /// vegetables, the new buildings (Kuyu, Tarla, Depo, Çit, Kapı, Kamp Ateşi, Meşale Direği), the
     /// bakery's recipes, the Kukla, the five player colours of buildings and units, the rule assets (World Rules,
     /// Placeholder Catalog, Effect Library, Goblin Settings, Special Settings) and the goblin sprite sheets. Applied once
     /// per asset (data version 15); values tuned in the Inspector afterwards are kept.
@@ -30,7 +30,7 @@ namespace KingOfNothing.EditorTools
 
         sealed class Items15
         {
-            public SpawnableDefinition Bread, RawFish, CookedFish, Vegetable, Fruit, Grain, Seed, Skull, Scroll;
+            public SpawnableDefinition Bread, RawFish, CookedFish, Vegetable, Grain, Seed, Skull, Scroll;
             public SpawnableDefinition GiantSkull, GiantBonePile;
             public SpawnableDefinition[] Lanterns = new SpawnableDefinition[5];
         }
@@ -112,7 +112,6 @@ namespace KingOfNothing.EditorTools
                 RawFish = PlaceholderItem("RawFish", "Çiğ Balık", PH.RawFish),
                 CookedFish = PlaceholderItem("CookedFish", "Pişmiş Balık", PH.CookedFish),
                 Vegetable = PlaceholderItem("Vegetable", "Sebze", PH.Vegetable),
-                Fruit = PlaceholderItem("Fruit", "Meyve", PH.Fruit),
                 Grain = PlaceholderItem("Grain", "Tahıl", PH.Grain),
                 Seed = PlaceholderItem("Seed", "Tohum", PH.Seed),
                 Scroll = PlaceholderItem("ScrollItem", "Parşömen", PH.ScrollWritten),
@@ -143,10 +142,9 @@ namespace KingOfNothing.EditorTools
             Food15(it.RawFish, 14, true, 45, 2f);
             Food15(it.CookedFish, 45, false, 0, 4f);
             Food15(it.Vegetable, 25, false, 0, 6f);
-            Food15(it.Fruit, 25, false, 0, 6f);
             Food15(s.PumpkinItem, 25, false, 0, 6f);
             Food15(s.Mushrooms[1], 25, false, 0, 6f);
-            foreach (var x in new[] { it.Bread, it.RawFish, it.CookedFish, it.Vegetable, it.Fruit, it.Grain, it.Seed, s.CookedMeat, s.MasterMeat, s.FeastMeat, s.RawMeat, s.PumpkinItem })
+            foreach (var x in new[] { it.Bread, it.RawFish, it.CookedFish, it.Vegetable, it.Grain, it.Seed, s.CookedMeat, s.MasterMeat, s.FeastMeat, s.RawMeat, s.PumpkinItem })
                 Done15(x);
 
             // Giant skulls and bone piles (placed with the world; broken where they lie)
@@ -238,7 +236,7 @@ namespace KingOfNothing.EditorTools
 
         /// <summary>
         /// Health dice (Çekirdek Kurallar: tree 8d8+4; small bone 2d10+10), flammable things (trees, bushes, grass,
-        /// fields, wooden buildings), fruit bushes (bushes 1 and 3) and the wild vegetables (pumpkin, red mushroom).
+        /// fields, wooden buildings) and the wild vegetables (pumpkin, red mushroom).
         /// </summary>
         static void BuildNature15(Spawnables s, Items15 it)
         {
@@ -260,7 +258,6 @@ namespace KingOfNothing.EditorTools
                 if (Needs15(b))
                 {
                     b.EditorSetFlammable(true);
-                    if ((n == 1 || n == 3) && it.Fruit != null) b.EditorAddDrop(new DropEntry(it.Fruit, 2));
                     Done15(b);
                 }
             }
@@ -411,11 +408,11 @@ namespace KingOfNothing.EditorTools
                 EditorUtility.SetDirty(furnace);
             }
 
-            // The Kukla (training dummy): 10d10+45; it falls and stands again an hour later
+            // The Kukla (training dummy): 10d10+45; training never harms it, attack orders and fire destroy it
             if (dummy != null && (overwrite || dummy.EditorBuildingDataVersion < Kon15Version))
             {
                 dummy.EditorSetIdentity("Kukla", dummy.Kind);
-                dummy.description = "Askerler boş vakitlerinde ona vurur: tehlikesiz öğrenme. Devrilirse bir saat sonra yeniden dikilir.";
+                dummy.description = DummyDescription;
                 dummy.EditorSetHealthDice(new DiceSpec(10, 10, 45));
                 dummy.EditorSetMaxHealth(100);
                 dummy.destroyedHealth = 1;
@@ -453,7 +450,6 @@ namespace KingOfNothing.EditorTools
             c.rawFish = Keep(c.rawFish, it.RawFish);
             c.cookedFish = Keep(c.cookedFish, it.CookedFish);
             c.vegetable = Keep(c.vegetable, it.Vegetable);
-            c.fruit = Keep(c.fruit, it.Fruit);
             c.grain = Keep(c.grain, it.Grain);
             c.seed = Keep(c.seed, it.Seed);
             c.smallBone = Keep(c.smallBone, s.Bone1);

@@ -333,7 +333,7 @@ namespace KingOfNothing.World.Persistence
             if (open != null && !openIsExplicit) CommitOpen();
             // Save after a quiet moment, and at least every few seconds while changes keep coming
             float now = Time.unscaledTime;
-            if (dirty && (now - dirtySince >= setup.AutosaveDelay || now - dirtyFirst >= Mathf.Max(10f, setup.AutosaveDelay * 5f))) Save();
+            if (dirty && (now - dirtySince >= setup.AutosaveDelay || now - dirtyFirst >= Mathf.Max(10f, setup.AutosaveDelay * 5f)) && !setup.File.IsWriting) Save(true);
         }
 
         // ------------------------------------------------------------------ undo / redo
@@ -452,7 +452,9 @@ namespace KingOfNothing.World.Persistence
         // ------------------------------------------------------------------ file
 
         /// <summary>Writes the edited map file now (nothing is written while the map equals the original and has no history).</summary>
-        public void Save()
+        public void Save() => Save(false);
+
+        void Save(bool inBackground)
         {
             CommitOpen();
             dirty = false;
@@ -469,7 +471,42 @@ namespace KingOfNothing.World.Persistence
             }
             data.width = setup.Map != null ? setup.Map.Width : data.width;
             data.height = setup.Map != null ? setup.Map.Height : data.height;
+            if (inBackground)
+            {
+                setup.File.WriteInBackground(Snapshot());
+                return;
+            }
+            setup.File.Finish();
             setup.File.Write(data);
+        }
+
+        /// <summary>
+        /// The data as it is now, for writing on another thread: finished actions never change again, only the last one can
+        /// still grow (hits on the same object are merged into it), so it is copied.
+        /// </summary>
+        EditedMapData Snapshot()
+        {
+            var copy = new EditedMapData
+            {
+                version = data.version,
+                originalId = data.originalId,
+                seed = data.seed,
+                width = data.width,
+                height = data.height,
+                nextUid = data.nextUid,
+                appliedCount = data.appliedCount,
+                history = new List<MapChangeAction>(data.history),
+                keptStates = data.keptStates,
+            };
+            int last = data.appliedCount - 1;
+            if (last >= 0 && last < copy.history.Count)
+            {
+                var a = copy.history[last];
+                copy.history[last] = new MapChangeAction { label = a.label, mode = a.mode, time = a.time, mergeKey = a.mergeKey, changes = new List<MapChange>(a.changes) };
+                int end = a.changes.Count - 1;
+                if (end >= 0) copy.history[last].changes[end] = a.changes[end].Copy();
+            }
+            return copy;
         }
 
         bool AnyKeptState()

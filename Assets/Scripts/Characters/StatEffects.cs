@@ -27,6 +27,7 @@ namespace KingOfNothing.Characters
                 case InteractionTool.Axe: return StatType.Woodcutting;
                 case InteractionTool.Pickaxe: return StatType.Mining;
                 case InteractionTool.Knife: return onAnimal ? StatType.Hunting : StatType.Farming;
+                case InteractionTool.Hoe: return StatType.Farming;
                 case InteractionTool.Sword: return StatType.Sword;
                 case InteractionTool.Spear: return StatType.Spear;
                 case InteractionTool.Bow: return StatType.Archery;

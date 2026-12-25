@@ -31,6 +31,8 @@ namespace KingOfNothing.World.Objects
         /// <summary>Game hour when the tree is back.</summary>
         public float RegrowAt => regrowAt;
 
+        public override int LookState => base.LookState + (IsRegrowing ? 2 : 0);
+
         public void SetOriginalTree(SpawnableDefinition tree) => originalTree = tree;
 
         public override SpawnableDefinition LinkedDefinition => originalTree;

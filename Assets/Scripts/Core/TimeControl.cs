@@ -7,7 +7,7 @@ namespace KingOfNothing.Core
     /// <summary>
     /// Game speed (x1, x2, x10 — only real time changes) and pausing. Reading screens (scrolls, character book,
     /// Goblin Card, Archive, shop) do NOT pause: the game runs on at its speed while they are open, and the player
-    /// pauses or speeds up as he likes. Only the new-game screens, the settings and a few decisions hold the game.
+    /// pauses or speeds up as he likes. Only the new-game screens and a few decisions hold the game (not the settings).
     /// </summary>
     public static class TimeControl
     {

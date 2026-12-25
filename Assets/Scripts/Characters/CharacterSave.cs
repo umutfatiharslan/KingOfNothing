@@ -116,6 +116,12 @@ namespace KingOfNothing.Characters
         static bool Saves(StartingPartySpawner spawner) =>
             spawner != null && spawner.Generator != null && spawner.Generator.ShowsOriginalMap && spawner.Generator.History != null;
 
+        /// <summary>
+        /// A save that cannot be played on (an older version of the rules, nobody left alive): a new game follows. The
+        /// systems take from it what they have to clear away (the ruins and camps of that world still stand on the map).
+        /// </summary>
+        public static event Action<Data> Discarded;
+
         public static bool TryLoad(StartingPartySpawner spawner)
         {
             owner = spawner;
@@ -131,9 +137,15 @@ namespace KingOfNothing.Characters
                 Debug.LogError($"[CharacterSave] Could not read {path}: {e.Message}");
                 return false;
             }
-            if (data == null || data.villagers == null || data.villagers.Count == 0) return false;
+            if (data == null) return false;
+            if (data.villagers == null || data.villagers.Count == 0)
+            {
+                Discarded?.Invoke(data);
+                return false;
+            }
             if (data.version < Version)
             {
+                Discarded?.Invoke(data);
                 Debug.LogWarning($"[CharacterSave] {path} is from an older version of the rules; a new game starts.");
                 return false;
             }

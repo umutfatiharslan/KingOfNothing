@@ -255,6 +255,7 @@ namespace KingOfNothing.Units
             if (dead) return;
             dead = true;
             Died?.Invoke(this);
+            KingOfNothing.Visuals.DeathEffect.Play(GroundPoint);
             Destroy(gameObject);
         }
 

@@ -165,8 +165,8 @@ namespace KingOfNothing.Economy
             Item(c.cookedMeat, "Pişmiş Et", r.cookedMeat);
             Item(c.cookedFish, "Pişmiş Balık", r.cookedFish);
             Item(c.vegetable, "Sebze", r.vegetable);
-            Item(c.fruit, "Meyve", r.fruit);
             Item(c.seed, "Tohum", r.seed);
+            Item(c.torchUnlit, "Sönük Meşale", r.torch);
             Item(c.wood, "Odun", r.wood);
             Item(c.stone, "Taş", r.stone);
             Item(c.smallBone, "Küçük Kemik", r.smallBone);

@@ -159,6 +159,12 @@ namespace KingOfNothing.World.Objects
 
         protected void RaiseKeptStateChanged() => AnyKeptStateChanged?.Invoke(this);
 
+        /// <summary>
+        /// Changes when the object takes another shape (a growth stage, berries picked, a building finished or
+        /// destroyed), not with its animation. An open actions menu closes then.
+        /// </summary>
+        public virtual int LookState => 0;
+
         /// <summary>Normal opacity of the sprites (a template building is see-through); fading works relative to it.</summary>
         public virtual float BaseAlpha => 1f;
 

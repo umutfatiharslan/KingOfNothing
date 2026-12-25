@@ -184,10 +184,10 @@ namespace KingOfNothing.World.Fire
                     case BuildingType.Storage:
                     case BuildingType.Fence:
                     case BuildingType.Gate:
-                    case BuildingType.Scarecrow:
                     case BuildingType.TorchPole:
                     case BuildingType.School:
                     case BuildingType.ArmyHouse:
+                    case BuildingType.Scarecrow:
                         return true;
                     case BuildingType.Field:
                         var field = BuildingFeatures.Of<FieldPlot>(b);
@@ -196,9 +196,10 @@ namespace KingOfNothing.World.Fire
                         return false;
                 }
             }
-            if (o is ResourceNode node && (node.IsDepleted || node.IsCollectable)) return false;
             var d = o.Definition;
             if (d == null) return false;
+            // things lying on the ground (stones, bones, items) do not burn; grass and small bushes marked flammable do
+            if (o is ResourceNode node && (node.IsDepleted || node.IsCollectable && !d.Flammable)) return false;
             if (d.Flammable) return true;
             return d.Kind == WorldObjectKind.Tree || d.Kind == WorldObjectKind.Bush;
         }
@@ -334,6 +335,8 @@ namespace KingOfNothing.World.Fire
                 int dmg = Mathf.Max(1, Mathf.RoundToInt(node.MaxHealth * R.burnDamageShare * 2f));
                 if (node.Health <= dmg)
                 {
+                    // grass is gone in one tick: it passes the fire on first
+                    if (node.IsCollectable) Spread(node);
                     BurnAway(node);
                     return;
                 }

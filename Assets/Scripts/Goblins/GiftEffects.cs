@@ -173,7 +173,9 @@ namespace KingOfNothing.Goblins
             switch (GameCalendar.Phase)
             {
                 case DayPhase.Dawn:
-                case DayPhase.Day: return 4f;
+                case DayPhase.Day:
+                case DayPhase.Noon:
+                case DayPhase.Afternoon: return 4f;
                 case DayPhase.Dusk: return 2f;
                 default: return 1f;
             }
@@ -342,7 +344,7 @@ namespace KingOfNothing.Goblins
             if (g.Has(Gift.UnitedHeart) && d.heartBond.Count > 0)
             {
                 var near = new List<Goblin>();
-                foreach (var id in d.heartBond)
+                foreach (var id in d.heartBond.ToArray())
                 {
                     var o = Goblin.Find(id);
                     if (o != null && !o.IsDead && (o.GroundPoint - g.GroundPoint).sqrMagnitude <= 225f) near.Add(o);
@@ -358,7 +360,7 @@ namespace KingOfNothing.Goblins
             if (g.Has(Gift.FleshSplinter) && damage > 0f)
             {
                 var attackerV = hit.Attacker != null ? hit.Attacker.Villager : null;
-                foreach (var v in Villager.All)
+                foreach (var v in Villager.All.ToArray())
                 {
                     if (v == null || !v.IsAlive || (v.GroundPoint - g.GroundPoint).sqrMagnitude > 4f) continue;
                     float part = v == attackerV && !hit.Ranged ? 0.4f : 0.2f;
@@ -416,7 +418,7 @@ namespace KingOfNothing.Goblins
             var at = g.GroundPoint;
             SpeechBubble.ShowText(g.transform, g.Hitbox.height + 0.2f, "KRR-GRUK!!", BubbleStyle.Goblin);
             if (radius <= 0f) return;
-            foreach (var v in Villager.All)
+            foreach (var v in Villager.All.ToArray())
             {
                 if (v == null || !v.IsAlive || (v.GroundPoint - at).sqrMagnitude > radius * radius) continue;
                 if (stun && !v.ImmuneToStatus)
@@ -498,7 +500,13 @@ namespace KingOfNothing.Goblins
         public static void OnDeath(Goblin g, Component killer)
         {
             var d = g.GiftData;
-            if (g.Has(Gift.LastGift)) GoblinDirector.Delayed(1.5f, () => LastGiftBlast(g.GroundPoint, g.Level, g.Type == GoblinType.TNT ? g.BaseDamage : 0));
+            if (g.Has(Gift.LastGift))
+            {
+                // read now: the body may be gone when the blast comes
+                Vector2 at = g.GroundPoint;
+                int level = g.Level, blast = g.Type == GoblinType.TNT ? g.BaseDamage : 0;
+                GoblinDirector.Delayed(1.5f, () => LastGiftBlast(at, level, blast));
+            }
             // Legacy of the Dead: carriers within 2 cells (a 4x4 area) take half its health and a quarter of its damage
             foreach (var o in Goblin.All)
             {
@@ -544,7 +552,7 @@ namespace KingOfNothing.Goblins
 
         static bool PlayerUnitWithin(Vector2 p, float radius)
         {
-            foreach (var v in Villager.All)
+            foreach (var v in Villager.All.ToArray())
                 if (v != null && v.IsAlive && (v.GroundPoint - p).sqrMagnitude <= radius * radius) return true;
             return false;
         }
@@ -564,7 +572,7 @@ namespace KingOfNothing.Goblins
             }
             if (Time.time < d.paralysisAt) return;
             d.paralysisAt = -1f;
-            foreach (var v in Villager.All)
+            foreach (var v in Villager.All.ToArray())
             {
                 if (v == null || !v.IsAlive || (v.GroundPoint - g.GroundPoint).sqrMagnitude > 16f) continue;
                 bool saved = CombatRules.Save(v.SaveBonus(SaveKind.Will), g.GiftDC);

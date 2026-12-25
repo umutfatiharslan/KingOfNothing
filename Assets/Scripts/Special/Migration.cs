@@ -88,7 +88,7 @@ namespace KingOfNothing.Special
             int free = 0;
             foreach (var b in Building.All)
             {
-                if (b == null || b.Type != BuildingType.House || !b.IsUsable || b.Capacity <= 0) continue;
+                if (b == null || b.Type != BuildingType.House || !b.IsUsable || b.IsAbandoned || b.Capacity <= 0) continue;
                 int residents = 0;
                 foreach (var v in Villager.All)
                     if (v != null && !v.IsDead && v.Memory.homeUid == b.Uid) residents++;

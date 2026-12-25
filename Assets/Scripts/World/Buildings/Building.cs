@@ -103,7 +103,7 @@ namespace KingOfNothing.World.Buildings
         /// </summary>
         public bool IsAbandoned { get; private set; }
 
-        public const string AbandonedReason = "Terk edilmiş yerleşke: oradaki yıkık binaların hepsi onarılmalı ya da yıkılmalı";
+        public const string AbandonedReason = "Terk edilmiş yerleşke: yıkık bulunan binalarının hepsi onarılınca krallığın olur";
 
         public void SetAbandoned(bool value)
         {
@@ -133,7 +133,7 @@ namespace KingOfNothing.World.Buildings
         {
             get
             {
-                if (!RequiresMaterials) return true;
+                if (!RequiresMaterials || DevInfinite) return true;
                 foreach (var c in Info.buildCost)
                     if (c != null && c.item != null && Supplied(c.item) < Required(c.item)) return false;
                 return true;
@@ -217,8 +217,54 @@ namespace KingOfNothing.World.Buildings
         static bool HasMiningMilestone(Unit u, int level) =>
             u != null && u.Villager != null && u.Villager.Stats.Has(KingOfNothing.Characters.StatType.Mining, level);
 
-        /// <summary>Area villagers work on (the whole footprint for bridges, otherwise the hitbox).</summary>
-        public Rect WorkBox => Info != null && Info.isBridge ? new Rect(Cell.x, Cell.y, Footprint.x, Footprint.y) : Hitbox;
+        /// <summary>
+        /// Area villagers work on: the whole footprint for bridges, the hitbox for flat fields, otherwise the hitbox as
+        /// wide as the drawn walls, so that a worker stands beside the picture and his tool touches it.
+        /// </summary>
+        public Rect WorkBox
+        {
+            get
+            {
+                if (Info != null && Info.isBridge) return new Rect(Cell.x, Cell.y, Footprint.x, Footprint.y);
+                var box = Hitbox;
+                if (!HasWalls) return box;
+                var span = WallSpan;
+                if (span.y - span.x < 0.1f) return box;
+                float x = GroundPoint.x;
+                return Rect.MinMaxRect(x + span.x, box.yMin, x + span.y, box.yMax);
+            }
+        }
+
+        /// <summary>Stands upright (not a bridge, not a field): workers keep beside it.</summary>
+        public bool HasWalls => Info != null && !Info.isBridge && FlatOffset == 0;
+
+        /// <summary>Left and right edge of the walls as they are drawn now, from the ground point.</summary>
+        Vector2 WallSpan
+        {
+            get
+            {
+                var info = Info;
+                if (info.UsesPlaceholder)
+                {
+                    var entry = KingOfNothing.Visuals.PlaceholderCatalog.Current.Get(info.PlaceholderId);
+                    return entry != null ? new Vector2(-entry.size.x * 0.5f, entry.size.x * 0.5f) : Vector2.zero;
+                }
+                BuildingStage stage = null;
+                if (phase == BuildingPhase.Destroyed) stage = info.DestroyedStageFor(Health);
+                else if (phase == BuildingPhase.Construction && !IsTemplate) stage = info.ConstructionStageFor(Health);
+                return stage != null ? stage.wallSpan : info.wallSpan;
+            }
+        }
+
+        /// <summary>Its phase (template, site, finished, ruin) and the crop of a field.</summary>
+        public override int LookState
+        {
+            get
+            {
+                var field = Type == BuildingType.Field ? BuildingFeatures.Of<FieldPlot>(this) : null;
+                return (int)phase + (IsTemplate ? 8 : 0) + (IsAbandoned ? 16 : 0) + (field != null ? 32 * (1 + (int)field.Stage) : 0);
+            }
+        }
 
         static GameplaySettings Gameplay => MapData.Instance != null ? MapData.Instance.Gameplay : GameplaySettings.Fallback;
 
@@ -242,6 +288,8 @@ namespace KingOfNothing.World.Buildings
         /// <summary>Weapon / tool hits: Pickaxe Blow makes the building take more from every following hit.</summary>
         public override int ReceiveHit(HitInfo hit)
         {
+            // training on the dummy never harms it (only teaches, see AttackJob.TrainOnDummy)
+            if (Type == BuildingType.Scarecrow && hit.Training) return 0;
             if (hit.Training || IsDepleted) return base.ReceiveHit(hit);
             float now = GameClock.Now;
             if (now > brokenUntil) brokenHits = 0;
@@ -753,7 +801,7 @@ namespace KingOfNothing.World.Buildings
             var info = Info;
             // Buildings without art yet: the coloured square with its name
             if (info != null && info.UsesPlaceholder && placeholder == null)
-                placeholder = KingOfNothing.Visuals.PlaceholderVisual.Attach(gameObject, info.PlaceholderId, 1f, Vector2.zero);
+                placeholder = KingOfNothing.Visuals.PlaceholderVisual.Attach(gameObject, info.PlaceholderId, 1f, Vector2.zero, false, FlatOffset);
             int count = info != null && info.isBridge ? Mathf.Max(1, info.CellsAlongLength) : 1;
             for (int i = visuals.Count; i < count; i++)
             {
@@ -793,6 +841,13 @@ namespace KingOfNothing.World.Buildings
         }
 
         bool MineActive => Info != null && Info.IsMine && IsUsable && occupants.Count > 0 && !MineExhausted;
+
+        /// <summary>
+        /// A field lies on the ground: it is sorted at its upper edge, so whoever works on it (with his hoe) is drawn over
+        /// it and not under it. 0 for everything that stands up.
+        /// </summary>
+        public int FlatOffset => Type != BuildingType.Field ? 0
+            : MapSorting.Order(transform.position.x, transform.position.y + Footprint.y) - MapSorting.Order(transform.position.x, transform.position.y);
 
         /// <summary>Shows the template / construction / finished / active / destroyed look.</summary>
         void RefreshLook(bool force)
@@ -1234,11 +1289,21 @@ namespace KingOfNothing.World.Buildings
         /// <summary>True if the kingdom has at least one finished store (castle or house).</summary>
         public static bool AnyStore() => All.Exists(IsStore);
 
+        /// <summary>
+        /// Developer mode: every resource of the kingdom is endless (costs are passed, nothing is taken from the
+        /// stores). The real amounts stay untouched in the stores, so they are there again when the mode is turned off.
+        /// </summary>
+        public static bool DevInfinite => KingOfNothing.Core.GameModeManager.IsDeveloperMode;
+
+        /// <summary>The amount every resource shows while it is endless (developer mode).</summary>
+        public const int DevAmount = 9999;
+
         /// <summary>Items of a kind in all stores (castle first, then houses...).</summary>
         public static int TreasuryCount(SpawnableDefinition item)
         {
             int total = 0;
             foreach (var b in All) if (IsStore(b)) total += b.inventory.Count(item);
+            if (DevInfinite && item != null) return Mathf.Max(total, DevAmount);
             return total;
         }
 
@@ -1256,6 +1321,14 @@ namespace KingOfNothing.World.Buildings
                     result[slot.item] = n + slot.count;
                 }
             }
+            if (DevInfinite)
+            {
+                var map = MapData.Instance;
+                if (map != null && map.Gameplay != null)
+                    foreach (var item in map.Gameplay.resourceBarItems)
+                        if (item != null) result[item] = DevAmount;
+                foreach (var key in new List<SpawnableDefinition>(result.Keys)) result[key] = Mathf.Max(result[key], DevAmount);
+            }
             return result;
         }
 
@@ -1270,6 +1343,8 @@ namespace KingOfNothing.World.Buildings
         public static bool SpendFromTreasury(SpawnableDefinition item, int amount)
         {
             if (amount <= 0) return true;
+            // developer mode: endless, nothing is taken (the stores keep their real amounts)
+            if (DevInfinite && item != null) return true;
             if (item == null || TreasuryCount(item) < amount) return false;
             foreach (var b in StoresCastleFirst())
             {

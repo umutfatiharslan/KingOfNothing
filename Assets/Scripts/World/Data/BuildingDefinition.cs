@@ -25,7 +25,7 @@ namespace KingOfNothing.World
         Furnace,
         /// <summary>Altın Madeni: villagers go inside and bring gold ore out.</summary>
         GoldMine,
-        /// <summary>Kukla: soldiers hit it in their free time (learning without danger); rebuilt an hour after it falls.</summary>
+        /// <summary>Kukla: soldiers hit it in their free time (learning without danger); attack orders and fire destroy it.</summary>
         Scarecrow,
         /// <summary>Kuyu: water buckets for watering fields and putting out fires.</summary>
         Well,
@@ -85,6 +85,8 @@ namespace KingOfNothing.World
         [Min(1)] public int belowHealth = 1000;
         [Tooltip("Repeat the sprite on every cell of the footprint (bridges: one pile per cell).")]
         public bool repeatPerCell;
+        [Tooltip("Left and right edge of the drawn walls near the ground (cells from the ground point). Measured from the picture by the asset builder.")]
+        public Vector2 wallSpan;
     }
 
     /// <summary>
@@ -190,6 +192,11 @@ namespace KingOfNothing.World
         public bool allowsClassChange;
         [Tooltip("The storage belongs to the building (school, army house, church: training materials): it is not part of the kingdom's stores.")]
         public bool privateStorage;
+
+        [Header("Walls")]
+        [Tooltip("Left and right edge of the finished building's drawn walls near the ground (cells from the ground point): workers stand beside them. " +
+                 "Measured from the picture by the asset builder; 0 / 0 = the hitbox.")]
+        public Vector2 wallSpan;
 
         [Header("Furnace")]
         public SpawnableDefinition furnaceInputA;

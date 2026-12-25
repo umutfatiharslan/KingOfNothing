@@ -21,6 +21,7 @@ MonoBehaviour:
   workStandFrontOffset: 0.05
   workSpotTolerance: 0.12
   workSpotSpacing: 0.65
+  workWallDistance: 0.42
   shakeAmplitude: 0.07
   shakeDuration: 0.25
   shakeFrequency: 32
@@ -47,6 +48,18 @@ MonoBehaviour:
   healthBarGreen: {r: 0.35, g: 0.85, b: 0.3, a: 1}
   healthBarYellow: {r: 0.95, g: 0.8, b: 0.2, a: 1}
   healthBarRed: {r: 0.9, g: 0.25, b: 0.2, a: 1}
+  cursorArrow: {fileID: 2800000, guid: e50602bb4737a4a8795f25305980c3b7, type: 3}
+  cursorHand: {fileID: 2800000, guid: d5341ee0556844303a17dd8cb83e9727, type: 3}
+  cursorBlocked: {fileID: 2800000, guid: 1cd1bf70615454fcc8312d17f6a27e16, type: 3}
+  cursorArrowTip: {x: 23, y: 18}
+  cursorHandTip: {x: 24, y: 18}
+  cursorBlockedTip: {x: 32, y: 31}
+  cursorCorners:
+  - {fileID: 6574313578489692094, guid: 148e1ab80b2b14ce5858df57aeae24e0, type: 3}
+  - {fileID: 7132572721160946631, guid: 148e1ab80b2b14ce5858df57aeae24e0, type: 3}
+  - {fileID: -5929678396764019378, guid: 148e1ab80b2b14ce5858df57aeae24e0, type: 3}
+  - {fileID: 9109851116447529100, guid: 148e1ab80b2b14ce5858df57aeae24e0, type: 3}
+  cursorCornerScale: 0.6
   silhouetteShader: {fileID: 4800000, guid: 875aa5d4ee493514a84561ed1cda5014, type: 3}
   formationSpacing: 1
   developerHitPower: 10

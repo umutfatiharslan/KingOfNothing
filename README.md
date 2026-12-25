@@ -5,6 +5,258 @@ Tiny Swords asset'leriyle yapılan 2D krallık kurma + hafif RTS oyunu (bitirme 
 Parşömenler, Tüccarlar ve Ekonomi, Özel Karakterler, Authority, Asset Listesi, Evren Bilgisi. Oyundaki bütün yazılar
 Türkçe; kod ve yorumlar İngilizce.
 
+## kon30 güncellemesinden sonra
+
+Unity'yi açın: asset kurucusu kendiliğinden çalışır (sürüm 30). Çalışmadıysa bir kez **King of Nothing → Setup → Create
+Default Map Assets**.
+
+### kon30'da değişenler (25.12.2026 listesi)
+- **Binada çalışan köylü** artık çizilen duvarın yanında durur, yüzünü binaya döner ve çekici duvara değer. Duvarın yeri
+  her binanın resminden ölçülür (`BuildingDefinition → Walls → Wall Span`, inşaat ve yıkık resimleri dahil); köylüyle
+  duvar arası `Interaction Settings → Work Wall Distance`. Binanın önü yalnızca iki yanı da doluysa kullanılır.
+- **Fırın** zemine oturur (resmi yarım hücre aşağıda duruyordu) ve çizildiği kadar yer kaplar; dumanı bacasının ağzından
+  çıkar (`Furnace → Smoke Offset`).
+- **Lakaplar** karakterin üstünde görünmez, yalnız adı yazar; kitapta ve listelerde addan önce yazar.
+- **Sağ tık menüsü** eşya, bitki, bina, goblin evi ve kulesi toplanınca, taşınınca, yok edilince ya da şekil değiştirince
+  kendiliğinden kapanır (`WorldObject.LookState`). Karakterlerin ve hayvanların menüsü açık kalır.
+- **Konuşma balonları** konuşanın sağ üstünde açılır, ucu başını gösterir (`Visuals/SpeechBubbles.cs → TipFor`).
+
+## kon29 güncellemesinden sonra
+
+Unity'yi açın: asset kurucusu kendiliğinden çalışır (sürüm 29). Çalışmadıysa bir kez **King of Nothing → Setup → Create
+Default Map Assets**.
+
+### kon29'da değişenler
+- **Goblin ölümü**: goblinlerin %60'ı kafatası bırakır (önceden %10). Kafatası düşen goblinde `Dead.png` oynar ve kafatası
+  düştüğü yerde kalır; düşmeyen goblin toz bulutuyla kaybolur. İhtimal `Goblin Settings → Stats → Skull Chance`: Yumruklu,
+  Meşaleli, Dinamit Atan ve TNT 0.6; Oba Başı ve Büyük Şef 1; Yavru, Yarı Dönüşmüş ve özel düşmanlar 0. Küçük kemiğin
+  ihtimali değişmedi. Kod: `Characters/Remains.cs` (köylülerle ortak), `Goblins/Goblin.cs`.
+- **Gölgeler**: köylünün eşya taşıma, yumruklu goblinin ve Ozan'ın resimlerinde gölge olması gerekenden açıktı; özgün
+  çizimdeki koyuluğuna getirildi (18 resim, başka hiçbir piksel değişmedi).
+
+## kon28 güncellemesinden sonra
+
+Unity'yi açın: asset kurucusu kendiliğinden çalışır (sürüm 28). Çalışmadıysa bir kez **King of Nothing → Setup → Create
+Default Map Assets**. Projede duran ama bağlı olmayan resimleri bağlar; elle değiştirdiğiniz değerlere dokunmaz.
+
+### kon28'de değişenler ("Elde olup bağlanmayanlar" listesi)
+- **Çapa**: `Idle_Hoe`, `Run_Hoe`, `Interact_hoe` oyunun ölçüsüne getirildi ve beş krallık rengine boyandı
+  (`Game Assets/Units/Pawn Hoe`). Tarla sürerken kazma yerine çapa kullanılır (`PawnAnimations_* → Tools → Hoe`).
+  Hasat eskisi gibi bıçakla. Tarla artık yere yatık çizilir: üstünde çalışan köylü karenin altında kalmaz.
+- **Pişmiş Et** `Steak_Cooked.png`, **Ocak Ustası Eti** `Golden_Steak.png` resmiyle (önceden boyanmış çiğ et): yerde, elde,
+  envanterde, depoda ve üst çubukta.
+- **Goblin yıkıntıları**: yıkılan goblin evinin ve gözcü kulesinin yerinde `Goblin_House_Destroyed` /
+  `Wood_Tower_Destroyed` kalır (`Goblin Settings → House Ruin, Tower Ruin`). Üstünden yürünür, kayda yazılır, yerine bir şey
+  kurulunca kalkar.
+- **Fıçılı goblin**: `Barrel_Red.png` 5. satırıyla yürür, hedefe 2 hücre kala 6. satırıyla fitili yanar. Patlama zamanı ve
+  hasarı değişmedi.
+- **Ölüm**: köylü, asker, kiralık savaşçı, başıboş savaşçı, tüccar, köle ve yolcu ölünce `Dead.png` oynar
+  (`Effect Library → Death`). Krallığın insanlarında kafatası düştüğü yerde kalır, ötekilerde yere gömülür. Goblinler ve
+  koyunlar eskisi gibi.
+- **Fare imleci** (`Interaction Settings → Mouse pointer`): `Cursor_01` ok, `Cursor_02` tıklanabilen bir şeyin üstünde el,
+  `Cursor_03` bina ya da yük konamayan yerde yasak işareti, `Cursor_04` imlecin altındaki karakter, hayvan ya da binanın dört
+  köşesi (`Interaction/CursorController.cs`).
+
+## kon23 - kon27 güncellemesinden sonra
+
+Unity'yi açın: asset kurucusu kendiliğinden çalışır (sürüm 27): başlangıç ekmeğini 120 yapar (Kale'nin deposunda bir
+çeşidin yeri 100 yerine 150), yazıt bonusunu 0.15'e düzeltir, küçük çalıları Special Settings'e bağlar, goblin gözcü
+kulesinin resmini dört karesine böler, oyunda olmayan Kemik Tozu ve Yün'ün dosyalarını siler. Elle değiştirdiğiniz başka değerlere dokunmaz.
+
+### kon25 - kon27'de değişenler (testlerde bulunan hatalar)
+- **Goblin gözcü kulesi** tek kule olarak çizilir (resmin dört karesi yan yana görünüyor, gözcüler iki kulenin arasında,
+  havada duruyordu); bezleri dalgalanır, gözcüler güvertede yan yana durur (`Goblin Settings → Tower Perch Spread`).
+- **Goblin evleri ve kuleleri** bataklığın suyuna kurulmaz; goblinler suda ya da bir nesnenin içinde doğmaz.
+- **Kampın içi** kamp büyüdükçe de ağaç, çalı ve kayadan temizlenir.
+- **Goblin sürüleri** krallığa gelir: önceden terk edilmiş yerleşkelerin harabelerini de krallığın binası sayıp dünyanın
+  öbür ucundaki harabelerin çevresinde doğabiliyor, onlara saldırabiliyorlardı. Doğacak yer bulunamazsa ertesi gün denenir.
+- **Köle isyanının yangını** yalnız krallığın binalarında çıkar.
+- **Yaban yemişi**: yeni dünyanın yaşlı çalılarının bir kısmı ilk günden yemişlidir (önceden 36 saat hiç yemiş yoktu).
+- **Kiralık savaşçıların** (paralı asker, başıboş savaşçı) vuruşu kritikte ve bonuslarla da 20'yi geçmez; önceden kritik
+  vuruş bu sınırın iki katına çıkabiliyordu.
+- **Kitap, dükkân ya da goblin kartı açıkken** pencerenin dışındaki nesneye tıklamak onu seçer (önceden hiçbir şey olmuyordu).
+- **Dev Kemik Mezarlığı** her dünyada vardır (boş yer bulunamazsa sık bir yer onun için açılır).
+- **Yeni oyun**, oynanamayan eski bir kayıttan (eski sürüm ya da herkesin öldüğü kayıt) sonra da önceki dünyanın
+  harabelerini kaldırır. Daha önce böyle kalmış harabeler için **Haritayı orijinale döndür** gerekir.
+- **Taşıyıcı**, okulun ya da kilisenin istediği malzemeyi en yakın depodan getirir (önceden listedeki ilk depodan).
+- **Kapıya yürüme**: bir binaya çaprazdan yaklaşan köylü birkaç hücre ötede durup vazgeçebiliyordu (kon24'te gelen bir
+  hata); artık önce kapının önündeki hücreye gider.
+- **Haritanın bütün nesnelerini tarayan** işler (eski kaydın eksiklerini tamamlama, yeni dünya) kat kat hızlandı.
+- **Kayıtlı oyun** açılınca kamera, Kale birkaç kare geç gelse de Kale'ye gider.
+- **Karakter kaydı** (30 saniyede bir) oyunu ~140-190 ms durduruyordu; şimdi ~10 ms.
+
+### kon23 / kon24'te değişenler (testlerde bulunan hatalar)
+- **Meşaleli goblin** yanabilen hiçbir binayı tutuşturmadan yıkamaz (Kukla dahil): her vuruşta %15 ihtimal sürer; canı
+  yarının altına indirecek vuruş kesin tutuşturur (`Goblin Settings → Torch Ignite Below`).
+- **Başlangıç ekmeği** 30 yerine 120 (`Character Settings → Starting Bread`).
+- **Kışla**: Kuşan emri içeri girince yarıda kalıyordu, köylü asker olamıyordu; düzeldi. Silah statı 0 olanın satırı kapalıdır.
+- **Okul**: eğitim bedeli okulun kendi deposundan ödenir; eksikse **Depolardan iste** ile taşıyıcılar getirir.
+- **Depodan alınan işler** (tohum ekme, nektar...): köylü binaya yandan ya da arkadan geldiyse artık kapısına dolaşır; önceden
+  kapıya ulaşamadığı için iş sürekli yarım kalıyordu.
+- **Otlar** ve küçük çalılar artık gerçekten yanar; bir ot bir seferde yanıp biter ama ateşi komşusuna geçirebilir.
+- **Yerden kaldırılan yığın** (et, taş, ekmek...) da başın üstünde, iki el yukarıda taşınır; önceden gövdenin önünde duruyordu.
+- **Göç** yalnız krallığın kendi evlerindeki boş yatakları sayar; önceden terk edilmiş yerleşkelerin evleri de sayılıyordu.
+- **Uzak dur** emri alan asker goblinin üstüne geri dönmez; geri çekildiği yere kadar yürür.
+- **Sisin altındaki** nesneler tıklanamaz ve kutuyla seçilemez.
+- **Kukla** başında aynı anda en çok üç asker (`Stat Settings → Dummy Max Soldiers`): aynı karede iş alanlar da sayılır.
+- **İşaretli yemiş çalısı** yemişi toplanınca işaretini korur; yemiş yeniden çıkınca yine toplanır.
+- **Küçük çalılar** haritaya serpilir (yeni dünyada kurulurken, eski kayıtta bir kez).
+- **Harita kaydı** arka planda yazılır: oyunun kendi kendine kaydettiği andaki kısa donma kalktı.
+- **Sağ tık menüsü** ekranın sağ ve alt kenarından taşmaz; İnşa listesinde uzun bedel ikinci satıra iner.
+- Kitapta **Ver**, yuvası dolu ama aynı eşyadan yer olan köylüye de verebilir.
+- Hierarchy penceresinin arama kutusunda yazı kalırsa Unity (80 bin nesneyi süzdüğü için) Play'de saniyede birkaç kez
+  ~50 ms takılır; bu oyundan değil pencereden gelir. Kutuyu temizlemek yeter.
+
+### Otomatik oyun testleri (yalnız Unity Editor)
+`Assets/Scripts/Testing` ve `Editor/TestRemote.cs`: test listesinin maddelerini Play modunda gerçekten oynatıp sonucu
+proje kökündeki `TestRuns/results.txt` dosyasına yazar. Play'deyken **King of Nothing → Tests → Run All Scenarios**.
+Testler dünyayı değiştirir ve yeni oyun kurar; sevdiğiniz bir kayıtla çalıştırmayın. Oyunun derlenmiş sürümüne girmez.
+
+## kon22 güncellemesinden sonra
+
+Unity'yi açın: asset kurucusu kendiliğinden çalışır (sürüm 22) ve Kukla'nın açıklamasını günceller.
+
+- Köylü yemeği alırken güvenliğini yeniden kontrol eder: kendisini öldürecek çiğ / bozuk porsiyonu geri bırakır.
+- Yeni köylüler yaşayan hiçbir köylünün taşımadığı bir ad alır (ad havuzu biterse "Tilda II" gibi).
+- Kapısına ulaşılamayan bina (ör. suyun öbür yanındaki maden) bir süre atlanır; köylü başka işe geçer.
+- Geliştirici **Yerleştir** listesi ayarlardaki bütün eşyaları içerir; **Ara** kutusu ve Türkçe alfabe sırası vardır.
+
+## kon21 güncellemesinden sonra (bir kez yapılacaklar)
+
+1. Unity'yi açın: asset kurucusu kendiliğinden çalışır (sürüm 21). Kaldırılan sistemlerin artık dosyalarını siler
+   (`Assets/Data/Characters/Traits`, `TraitDefinition.cs`, `BookSkin.cs`, hava / ısı / ton / ayak izi betikleri,
+   `World/Weather`, `World/Climate`) ve kaktüs, yemiş, meşale, dev kafatası gibi nesneleri geliştirici paletine ekler.
+2. `EffectLibrary` artık kendi dosyasında (`Visuals/EffectLibrary.cs`); "No script asset for EffectLibrary" uyarısı gider.
+
+### kon21'de düzelenler (ilk test turunun hataları)
+
+- **Yeni oyun 1. günün 06:00'ında başlar** (önceki kaydın saatinden devam etmez).
+- **Kale'de 30 Ekmek** ile başlanır; ilk köylüler açlıktan ölmez.
+- **Terk edilmiş yerleşke** kendiliğinden ele geçmez: terk edilmiş bir yerleşkenin yıkık Kuklası artık kendiliğinden
+  ayağa kalkmıyor (ele geçirmeye yol açan buydu).
+- **Kukla (kon22)**: talim (askerlerin boş vakitte ya da "Burada çalış" ile vurması) ona hiç zarar vermez, vuruşta
+  yalnız sallanır. Öbür binalar gibi **yanar** ve **Saldır** emriyle (ya da patlama, dev araçları) yıkılır; yıkılınca
+  öbür binalar gibi onarılana kadar yıkık kalır (eskiden 1 saat sonra kendiliğinden dikiliyordu).
+- **Okuma ekranı** kendi penceresinde, her zaman en önde açılır (Arşiv'deki "Oku", kitaptaki "Yeniden oku" ve
+  envanterdeki "Oku" artık görünür); altta **Kapat** düğmesi var. Başlangıç Mektubu dışarı tıklayınca kapanmaz.
+- **Kale ve bütün binalar** kayıt yüklenince krallığın rengine döner (önceden yüklemede mavi kalıyordu).
+- **Düzenlenmiş harita** dünyanın kendi koyduğu nesneleri (kaktüs, yemiş, meşale, dev kafatası...) de yeniden kurar
+  ("... saved changes could not be applied" uyarısı bunlardan geliyordu).
+- Arşiv sekmesi ve parşömen kategorisi: **Tanrıların Hediyeleri** (İngilizce ad kalktı). "Toplama için işaretle"
+  büyük harfle başlar. Dar ekranda saat kutusu kaynak çubuğunun altına girmez (ikinci satıra iner).
+- Derleme uyarıları temizlendi (HeldTorch, BodySpacing, EffectLibrary).
+- **Çiğ ve bozuk yemekle ölüm**: köylü bir öğünde yalnız bir porsiyon çiğ yemek yer (çiğle doyana kadar yemez), bozuk
+  yemeği yalnız midesi tamamen boşken son çare olarak yer ve kendisini öldürecek bir porsiyonu hiç yemez. Önceden
+  ekmek bitince köylüler art arda çiğ / bozuk balık yiyerek ölüyordu.
+
+## kon20 güncellemesinden sonra (bir kez yapılacaklar)
+
+1. Yeni resimler `Assets/Game Assets/Plants/` (Bushes, Mini Bushes, Mushrooms, Cacti) ve `Assets/Game Assets/Items/Bread.png`
+   altında (Masaüstündeki `Assets_2` klasöründen; x10 pikseller asıl boyuna indirildi).
+2. Unity'yi açın: asset kurucusu kendiliğinden çalışır (sürüm 20). Çalışmazsa **Create Default Map Assets**'i bir kez
+   çalıştırın.
+3. Kaktüsleri görmek için yeni oyun başlatın; eski kayıtta çölün kaktüsleri yüklemeden birkaç saniye sonra bir kez gelir.
+
+### kon20'de değişenler
+
+- **Bitkiler aşama aşama büyür** (dosya numaraları sırasıyla): çalılar `1Bush1 → 1Bush2 → 1Bush3` (altı renk: 1-6),
+  küçük çalılar `1Mini_Bush1 → 1Mini_Bush2` (yedi renk: 1-7), mantarlar `Red / Blue / Green / Brown_Mushroom1 → 2 → 3`.
+  Her bitki yerine göre bir rengi taşır; haritanın yabani bitkileri her yaşta başlar (çoğu büyümüş, bazısı fidan).
+  Bir aşamadan ötekine `Growth Stage Hours` (çalı 24, mantar 12 oyun saati; `Spawnables/Bush*`, `SmallBush*`,
+  `Mushroom*` → Growing).
+- **Yaban yemişi**: altı renkli çalıların hepsinde 3. aşamadan sonra (36 saat) üstünde **Bush_Berries** belirir. Yemişli
+  çalıda sağ tık → **Yemiş topla**: 3 **Yaban Yemişi** (yiyecek, tokluk 8, 3 gün taze) yere düşer, çalı yerinde kalır ve
+  yeniden yemiş verir. Yemişsiz çalıda "Topla" çalıyı keser (eskisi gibi). İş için işaretlenen yemişli çalılar
+  yalnız toplanır, hiç kesilmez (yemişi gelince çiftçiler alır).
+- **Mantar** toplanınca en küçük aşamadan yeniden büyür; büyümeden toplanmaz.
+- **Kaktüsler yalnız çölde**: Kaktüs, Çiçekli Kaktüs, Küçük Kaktüs, Çiçekli Küçük Kaktüs çölün boş kumuna serpilir
+  (100 çöl hücresinde yaklaşık 1,5; `Special Settings → Cacti Per 100 Desert Cells`), çöl dışındaki kaktüs kaldırılır.
+- **Ekmek** artık `Bread.png` resmiyle (placeholder karesi yerine).
+- `Idle_Hoe`, `Run_Hoe`, `Interact_hoe` (çapa) bu sürümde bağlanmadı (kon28'de bağlandı).
+
+## kon19 güncellemesinden sonra (bir kez yapılacaklar)
+
+1. Şu dosyayı **.meta dosyasıyla birlikte** silin (içini tek satırlık yoruma çevirdim ki proje derlensin):
+   `Assets/Scripts/Characters/BookSkin.cs`. Kitap artık Paper UI resimlerini kullanmıyor; isterseniz `Assets/Paper UI/`
+   klasörünü de silebilirsiniz.
+2. Yeni resimler `Assets/Game Assets/` altında (Masaüstündeki `Assets` klasöründen alındı, x10 büyütülmüş pikseller asıl
+   boyuna indirildi, karakter kareleri Tiny Swords'un 192x192 tuvaline ayak çizgisi hizalanarak yerleştirildi; tutma
+   animasyonu beş oyuncu rengine boyandı): `Speech Bubbles`, `Units/Pawn Holding Item`, `Units/Goblin Melee`,
+   `Units/Bard`, `Items` (meşaleler, Night_Shade1, Dead_Skull, balıklar, buğday, et, para...), `Buildings/Fırın.png`,
+   `UI/Goblin_Card.png`.
+3. Unity'yi açın: derleme bitince **asset kurucusu kendiliğinden çalışır** (artık gerçekten: `RTSMapGenerator`
+   kurucunun sürümünü EditorPrefs'te tutar, kod yeni bir sürüm getirince bir kez çalıştırır). Günlükte
+   "[King of Nothing] New code (assets version 19)" satırını görmezseniz **King of Nothing → Setup → Create Default Map
+   Assets**'i bir kez çalıştırın. Kurucu `Fruit.asset`'i kendisi siler.
+4. Kamplar, harabeler ve dev kemikler dünya kurulurken yerleştiği için hepsini görmek üzere **yeni oyun** başlatın. Eski
+   kayıtta dev kafatası / dev kemik hiç yoksa oyun yüklendikten 3 saniye sonra bir kez yerleştirilir.
+
+### kon19'da değişenler (yapilacaklar.txt)
+
+- **Envanter** (eski "Heybe"): kitaptaki eşya düğmeleri yeniden çalışıyor. Her eşyada **Yere bırak** (yerde yığın
+  olur), **Depoya koy**, **Ver**; yiyecekte **Ye**; sönük meşalede **Yak**. Yere bırakılamayan eşyaların sebebi, eşya
+  tanımının yalnız birkaç listede aranmasıydı; artık dünyanın bildiği her eşya bulunur.
+- **Karakter kitabı** Paper UI isteğinden önceki hâline döndü: tek kâğıt pencere (portre, çubuklar, envanter, statlar,
+  unvanlar, okunan parşömenler, emir düğmeleri). Masa, sayfa işaretleri, Konum sayfası ve kalpler yok.
+- **Yol bulma (ızgara A\*)**: karakterler binaların, ağaçların, kayaların ve suyun etrafından dolaşır; yol düzeltilir
+  (gereksiz köşeler atılır), arama her karede sınırlı sayıda hücreye bakar (`Movement Settings → Path finding`:
+  `Path Cells Per Frame` 6000, `Path Max Cells` 120000). Karakter emri alınca hemen yürümeye başlar, yol bulununca ona
+  geçer; takılırsa bir kez yeniden yol arar.
+- **Suya girilmez**: kimse suya girmez, yüzmez; su yalnız köprüden (ileride tekneyle) geçilir
+  (`Wadeable Water Depth` 0; suda kalmış bir karakter karaya çıkabilir).
+- **Sis**: köylü kendi işi için keşfedilmemiş yere gitmez (yolu sisin kenarında biter, sisteki ağaç / av / yığın / bina
+  işi seçilmez). Oyuncunun emri onu sise de götürür.
+- **Üst üste binme yok**: iki canlı karakter (köylüler, insanlar, goblinler) birbirine `Body Spacing` (0,6 hücre)
+  yaklaşınca küçük adımlarla ayrılır; duran karakter kayarak değil yürüyerek çekilir.
+- **Kovalarken sağa sola dönme** sakinleşti: karakter yalnız yolu gerçekten yana dönünce ve en az 0,25 saniyede bir
+  döner (`Facing Dead Zone`, `Facing Min Seconds`); goblinler de öyle.
+- **Herkes x1**: duruşlar artık boyu değiştirmiyor; topallama ve ağır adım yalnız yürürken görünür (köylüler dururken
+  süzülmüyor). Esir sallanması ve oturma kaldı.
+- **Goblin kampları**: yalnız **bataklıkta** kurulur (köy çemberinin `Camp Swamp Share` %95'i bataklık; ağaç, çalı ve
+  kayalar kampın yerinden temizlenir), krallığa en az **30 hücre** uzak (`Special Settings → Camp Min Start Distance`;
+  Kale'nin yeri seçilirken de kamplara bakılır). Bataklıkta yer bulamayan kamp kurulmaz. Gözcü kuleleri köy içinde
+  **rastgele dağılır** (sıra hâlinde değil). Kulelerin **güvertesinde dinamitli goblinler** durur (`Tower Perch Height`);
+  kule yıkılınca aşağı inip yerde savaşırlar.
+- **Goblinler ve yapıları kendi renklerinde** (koyu ton kalktı; `Goblin Settings → Original Colors`). Bir şey seçilip
+  bırakılınca rengi tam önceki hâline döner.
+- **Goblin kartı sol tıkla açılmaz**: goblinde sağ tık → **Goblin kartını aç**.
+- **Yumruklu goblin** (normal goblin) artık `Melee_Red` çizimiyle (yukarı, aşağı ve yana vuruşu ayrı); Kamp / Büyük
+  Şef, Kızıl Gölün Anası ve Son Yargı (zincirli goblin) de bu çizimle. Zincir Muhafızları siyah mızraklı kaldı.
+- **Konuşma balonları** resimli: insan balonunun (`Human_Speech_Bubble!`) içinde duruma göre simge (Agree, Angry,
+  Annoyed, Book, Cloud, Exclamation, Happy, Heart, Heart_Broken, Idea, Level_Up, Pen, Question, Star, Sleep, Sun,
+  Waiting; ayrıca Coin ve Swords). Açlıkta aklındaki yemek görünür. Notalar (Note1-5) yalnız Ozan'da, çalarken.
+  Goblinler iki goblin balonundan birinde **Gruk** der ("Bum!!" gibi sözler balonun üstüne yazılır). **Sessizlik**
+  savaş başlarken **You!** der (Son Yargı uyanırken de).
+- **Taşıma**: odun ve altın Tiny Swords'un kendi taşıma çizimleriyle; diğer her şey (ekmek, et, balık, kemik...) iki el
+  yukarıda `Pawn_Holding_Item` / `Pawn_Run_Holding_Item` ile, eşyanın resmi başın üstünde
+  (`PawnAnimations_* → Holding`). Resmi henüz olmayan eşya kendi renginde küçük bir kare olarak görünür.
+- **Meşale**: Gezgin Tüccar **Sönük Meşale** satar; kitapta **Yak** ile yanar, köylünün elinde ışık saçar (titreşen sıcak
+  ışık), yere bırakılınca yerde yanar; 8 saatte **Yanmış Meşale** olur (`Torch.asset → Light`).
+- **Ozan**: `Bard_Idle` / `Bard_Run`; çalarken `Bard_Sing` (lavtasıyla).
+- **Gece Kandili çiçeği** `Night_Shade1` resmiyle.
+- **Kafatası**: `Assets/Game Assets/Items/Dead_Skull.png` artık gerçek bir dosya; küçük kafatası ve Dev Kafatası (x4)
+  onu kullanır. **Dev kafatası ve dev kemikler** artık yerleşemedikleri yerde ağaçları / kayaları temizleyip yerleşir.
+- **Çalılarda meyve yok**: Bush 3 (ve Bush 1) meyve vermiyor, meyve resmi ve "Meyve" eşyası oyundan çıktı (tüccar ve
+  başıboş savaşçılar da onu bilmiyor). Çalı yemişleri ileride ayrı bir asset olarak gelecek.
+- **Harabeler x3** (`Ruin Count Multiplier` 7,5): yer bulamayan bina artık eski krallığın yerini ağaçtan, çalıdan ve
+  kayadan temizleyip kurulur, bu yüzden gerçekten çok daha fazla yerleşke görünür.
+- **Terk edilmiş yerleşke** artık yalnız oyuncunun onarımıyla kazanılır (dünya kurulurken yıkık bulunan bütün binalar
+  ayağa kalkınca). Önceden bazı yerleşkeler kendiliğinden "krallığın oldu" diyordu.
+- **Savaş sisini gizle** birkaç kez açılıp kapanınca oyun duruyordu: Ayarlar penceresi artık oyunu durdurmuyor
+  (duraklatma yalnız Space / Duraklat düğmesi).
+- **Kamera** her oyun başında (yeni ya da yüklenen) **Kale'ye** odaklanır.
+- **Günün bölümleri**: Şafak, **Sabah**, **Öğle**, **Öğleden sonra**, Alacakaranlık, Gece; saatler mevsime göre değişir
+  (`World Rules → Autumn / Winter / Spring / Summer Day Parts`).
+- **Kukla**: talim ona zarar vermez (Saldır emri ve yangın yıkar); her talim vuruşu vuran askere biraz XP verir (`Stat Settings → Dummy Hit Xp` 3), bir kuklada en çok
+  **3 asker** çalışır (`Dummy Max Soldiers`). Askerler boş vakitlerinde kuklaya gider.
+- **Geliştirici modu**: bütün kaynaklar sonsuz (kaynak çubuğunda ∞; bedeller ödenir gibi geçer, depodan bir şey
+  alınmaz, taslaklar malzeme beklemez). Mod kapanınca depolardaki gerçek miktarlar aynen yerinde.
+- **Hatalar**: Unity günlüğündeki iki hata giderildi (ölen goblinin Son Hediye patlamasında `MissingReferenceException`,
+  Et Kıymığı köylü öldürürken `Collection was modified`).
+- Kullanılmayan yeni resimler: `UI/Goblin_Card.png` (goblin kartının çerçevesi için saklandı), `Items/Water.png`,
+  `Items/Berry.png` (çalı yemişleri gelince). `Fırın.png` fırının (hâlâ kare olduğu için) resmi oldu; Fish, Fish_Cooked,
+  Wheat yalnız resmi olmayan eşyalara verildi.
+
 ## kon18 güncellemesinden sonra (bir kez yapılacaklar)
 
 1. Unity'yi açın; asset kurucusu kendiliğinden çalışır (Dead_Skull, dev kemikler, Zincir Muhafızı'nın siyah mızraklı
@@ -18,7 +270,7 @@ Türkçe; kod ve yorumlar İngilizce.
 - **Askerler goblinlere kendiliğinden saldırır**: asker ve paralı savaşçılar dışarıdayken 7 hücre içine giren goblinin
   üstüne yürür (`Character Settings → Soldier Aggro Radius`).
 - **Gobline sağ tık**: Saldır (seçili savaşabilenler; askerler / hepsi), Goblin kartını aç, Uzak dur; goblin evi / kulesi
-  için Yık. Sol tık goblin kartını açar.
+  için Yık. Goblin kartı yalnız sağ tıkla açılır (sol tık açmaz).
 - **Binada yangın** kendiliğinden 0,75 saatte söner (`World Rules → Building Burn Hours`).
 - **Rahibin şifası** halkası karakterin tam ayaklarının altında, gövdesinin arkasında oynar.
 - **Kale ile başlangıç**: her yeni oyunda adil bir yer seçilir (harita kenarından, goblinlerden uzak, yakında ağaç ve taş
@@ -45,7 +297,7 @@ Türkçe; kod ve yorumlar İngilizce.
   `World Rules → Merchants` altında. Gezgin Tüccar'ın malları artık gerçekten gelir (önceden boş geliyordu). Koyun yünü
   oyundan kaldırıldı.
 - **Karakter kitabı**: yazılar ve düğmeler x1,4 büyük (`Character Settings → Book → Content Zoom`); sol sayfa **Profil**
-  (yuvarlak çerçevede portre, çevresinde can kalpleri, saat / gün / mevsim / altın şeridi, yuvarlak heybe yuvaları),
+  (yuvarlak çerçevede portre, çevresinde can kalpleri, saat / gün / mevsim / altın şeridi, yuvarlak heybe yuvaları; kon19'da kaldırıldı),
   sağ sayfanın sekmeleri sağ kenarda; yeni **Konum** sayfası (çevrenin yuvarlak haritası ve Ev kutusu).
 
 ## kon17 güncellemesinden sonra (bir kez yapılacaklar)
@@ -55,7 +307,8 @@ Türkçe; kod ve yorumlar İngilizce.
    ve `World/Climate` klasörü, `Assets/Scripts/World/Nature/WhiteWinterEffects.cs`,
    `Assets/Scripts/World/Buildings/Features/Hearth.cs`, `Assets/Scripts/Visuals/WeatherVisuals.cs`,
    `Assets/Scripts/Visuals/TintController.cs`, `Assets/Scripts/Visuals/LightingOverlay.cs`. (kon16'dan kalanlar da duruyorsa:
-   `World/Navigation/GridPathfinder.cs`, `Visuals/Footprints.cs`, `Characters/TraitDefinition.cs`.)
+   `Visuals/Footprints.cs` ve kon16 listesindeki diğerleri; `World/Navigation/GridPathfinder.cs` kon19'da yeniden
+   kullanılıyor, onu silmeyin.)
 2. **Create Default Map Assets** yeniden gerekmez (yeni ayarlar varsayılan değerleriyle gelir); kon16'nın adımı
    yapılmadıysa onu yapın.
 
@@ -78,8 +331,8 @@ Türkçe; kod ve yorumlar İngilizce.
 
 ## kon16 güncellemesinden sonra (bir kez yapılacaklar)
 
-1. Şu dosyaları **.meta dosyalarıyla birlikte** silin: `Assets/Scripts/World/Navigation/GridPathfinder.cs` (ve boş kalan
-   `World/Navigation` klasörü), `Assets/Scripts/Visuals/Footprints.cs`. (kon15'ten kalan `TraitDefinition.cs` ve
+1. Şu dosyayı **.meta dosyasıyla birlikte** silin: `Assets/Scripts/Visuals/Footprints.cs` (`World/Navigation` kon19'da
+   yol bulmayla geri geldi). (kon15'ten kalan `TraitDefinition.cs` ve
    `Assets/Data/Characters/Traits` hâlâ duruyorsa onları da silin.)
 2. Karakter kitabının resimleri `Assets/Paper UI/` klasöründe (Humble Gift - Paper UI System'den kopyalandı: dört masa,
    sayfa, isim kurdelesi, iki sayfa işareti, iki yuvarlak çerçeve, tik).
@@ -89,17 +342,18 @@ Türkçe; kod ve yorumlar İngilizce.
 
 ### kon16'da değişenler (Düzeltilecekler.txt)
 
-- **Okunan şeyler oyunu durdurmaz** (kitap, parşömen, mektup, goblin kartı, dükkân). Duraklatma yalnız Space ve ayarlar.
-- **Karakter kitabı** (Paper UI): kitap her karakterin kendi masasında açılır ve her karakter kaldığı sayfayı hatırlar.
+- **Okunan şeyler oyunu durdurmaz** (kitap, parşömen, mektup, goblin kartı, dükkân). Duraklatma yalnız Space (kon19'dan
+  beri ayarlar penceresi de durdurmaz).
+- **Karakter kitabı** (Paper UI; kon19'da kaldırıldı, tek kâğıt pencereye dönüldü): kitap her karakterin kendi masasında açılır ve her karakter kaldığı sayfayı hatırlar.
   Sol sayfa: isim kurdelesi, portre, çubuklar, heybe, emirler. Sağ sayfanın üç işareti: **Özellikler** (statlar tek sıralı
   liste, yatkınlık "+"), **Parşömenler** (okuduğu her parşömen burada kalır, "Yeniden oku" ile etkisiz tekrar okunur),
   **Günlük** (şimdilik boş; günlükler ikinci dönemde yazılacak).
-- **Heybe**: 2 yuva, yuva başına aynı eşyadan en çok 10. Yerdeki her küçük yığın "Heybeye al" ile alınır; kitapta
-  "Yere bırak", "Depoya koy", "Ver". Acıkan köylü önce heybesindeki iyi yemeği yer. Heybede odun / altın / et varken
-  piyon o yükü taşır gibi görünür, yoksa son işinin aletini tutar.
+- **Envanter**: 2 yuva, yuva başına aynı eşyadan en çok 10. Yerdeki her küçük yığın "Envantere al" ile alınır; kitapta
+  "Yere bırak", "Depoya koy", "Ver", yiyecekte "Ye". Acıkan köylü önce envanterindeki iyi yemeği yer. Envanterde odun /
+  altın varken piyon o yükü taşır, başka bir eşya varken onu başının üstünde tutar (kon19).
 - **Konuşma balonları** kısa yüzlerle (kaomoji): `(⊙_⊙) (¬_¬) (._.) Zzz (>_<) (ง'̀-'́)ง (^_^)`... Ne zaman hangisi:
   `Characters/Faces.cs` başındaki tablo; yüzler `CharacterSettings → Faces` listesinden değiştirilebilir.
-- **Yol bulma kaldırıldı**: herkes hedefe düz yürür, engele çarpınca kenarından kayar. Ayak izleri ve boy farkı kalktı.
+- **Yol bulma kaldırıldı** (kon19'da ızgara yol bulma olarak geri geldi): herkes hedefe düz yürür, engele çarpınca kenarından kayar. Ayak izleri ve boy farkı kalktı.
 - **Savaş sisi** siyah değil bulut; geliştirici modunda "Savaş sisini aç/kapat".
 - Geliştirici aracı **Canlılar**: köylüler ve goblin türleri. Goblinler, koyunlar ve yoldaki figürler tıklanınca kitapçığı açılır.
 - **İş hızı** herkes için aynı; statlar yalnız vuruşun gücünü değiştirir.
@@ -169,7 +423,7 @@ Türkçe; kod ve yorumlar İngilizce.
   geliştirici modunda "Savaş sisini gizle"). **Sol üstte** kaynak çubuğu, **sol altta** **Köylüler**, **Gün Planı**,
   **İşler** ve **İnşa (B)**.
 - **1 oyun saati = 1 gerçek dakika** (x1). Okuma ekranları (köylü kitabı, parşömen, Arşiv, Goblin Kartı, dükkân, özel
-  varlıkların kitapları) oyunu durdurmaz; yalnız Boşluk ve Ayarlar durdurur.
+  varlıkların kitapları) ve Ayarlar oyunu durdurmaz; yalnız Boşluk / Duraklat düğmesi, yeni oyun akışı ve Yoldaki Emanet kararı durdurur.
 - **Geri bildirim dili**: Default modda ekranda sayı yok; beden dili, konuşma balonları, efektler ve
   köylünün günlüğü anlatır. Hasar / XP / zar sayıları yalnızca **Geliştirici modunda** kafaların üstünde çıkar.
 - **Savaş sisi**: keşfedilmemiş yerler kapalı; köylüler yürüdükçe açar (görüş 9 hücre, kuledeki okçu 14). Mor Taçlı
@@ -208,8 +462,9 @@ Türkçe; kod ve yorumlar İngilizce.
 ## Hareket, çarpışma ve saydamlık
 
 - **Geçilebilen objeler**: çalılar (hız **x0.7**), otlar, kemikler, en küçük mantar (`Deco/01.png`), en küçük taş
-  (`Deco/04.png`), Tarla ve Kapı (Kapı'dan hayvanlar geçemez). **Diğer tüm objeler katıdır**: karakterler içinden geçemez,
-  düz yürürken kenarlarından kayarak geçer (yol bulma yok).
+  (`Deco/04.png`), Tarla ve Kapı (Kapı'dan hayvanlar geçemez). **Diğer tüm objeler katıdır**: karakterler içinden geçemez;
+  ızgara yol bulmayla (A\*) binaların, ağaçların, kayaların ve suyun etrafından dolaşır, kalan küçük çarpışmalarda
+  kenarlarından kayar. Suya kimse girmez (yalnız köprü).
 - Her objenin kuralı kendi asset'inde (`Assets/Data/World/Spawnables/*` → **Movement & collision**): `Walk Through`,
   `Walk Through Speed`, `Hitbox Size / Offset` (katı kısım, ör. ağacın sadece gövdesi), `Fade When Hiding Character`.
   Yeni asset eklediğimizde bu alanlar ayarlanır.
@@ -223,7 +478,7 @@ Türkçe; kod ve yorumlar İngilizce.
 ## Seçim, emirler ve etkileşim
 
 - **Sol tık**: karakter veya obje seç (objeler görselinin kendisinden seçilir, boş çimen değil). Boş yere tık: seçimi
-  temizler. Bir goblin, tüccar veya özel varlık / yer üzerine sol tık kendi penceresini açar (Goblin Kartı, dükkân, kitap);
+  temizler. Bir tüccar veya özel varlık / yer üzerine sol tık kendi penceresini açar (dükkân, kitap; goblin kartı: sağ tık);
   seçim korunur.
 - **Shift + sol tık**: karakter / obje ekle veya çıkar (tek tek çoklu seçim).
 - **Sol sürükle**: mavi kutu = karakter seç. Sürüklerken (önce ya da sonra) **Shift** basılırsa kutu turuncu olur = obje seç.
@@ -266,7 +521,7 @@ bedava. **Sol üstteki kaynak çubuğu** depolardaki odun, taş, altın cevheri,
 
 | Bina | Görsel | Tam can | Yıkık hal canı | Maliyet (Default mod) | Ne işe yarar |
 |---|---|---|---|---|---|
-| Kale (**tek**) | Castle.png (renkli) | 2000 | 800 | 200 odun, 150 taş, 30 altın cevheri | Krallığın kalbi; düşerse oyun biter. Tüccarlar etrafında dolaşır. |
+| Kale (**tek**) | Castle.png (renkli) | 2000 | 800 | 200 odun, 150 taş, 30 altın cevheri | Krallığın kalbi; düşerse oyun biter. 9 çeşit x 150 eşya. Tüccarlar etrafında dolaşır. |
 | Ev 1 / 2 / 3 | House1-3.png (renkli) | 600 | 200 | 30 odun, 10 taş | 2 kişilik ev. |
 | Depo (yeni) | placeholder | 600 | 200 | 40 odun, 10 taş | 8 çeşit x 100 eşya. |
 | Kuyu (yeni) | placeholder | 300 | 100 | 5 odun, 15 taş | Kova: tarla sulama ve yangın söndürme. |
@@ -282,7 +537,7 @@ bedava. **Sol üstteki kaynak çubuğu** depolardaki odun, taş, altın cevheri,
 | Kapı (yeni) | placeholder | 80 | - | 3 odun | Köylüler geçer, hayvanlar geçemez. Goblinler çiti ve kapıyı kırar. |
 | Köprü (yatay / dikey) | Bridge_All.png | 400 | 300 | 20 odun | Suyu yürünür kılar; köprüler uç uca eklenir. |
 | Altın Madeni | GoldMine_* | 400 | 200 | 40 odun, 20 taş | Köylüler içeride **altın cevheri** çıkarır. |
-| Kukla | Scarecrow.png | 10d10+45 | 1 | 4 odun, 2 taş, 1 balkabağı | Askerler boş vakitte vurur; devrilirse 1 saat sonra yeniden dikilir. |
+| Kukla | Scarecrow.png | 10d10+45 | 1 | 4 odun, 2 taş, 1 balkabağı | Askerler boş vakitte vurur (talim zarar vermez); Saldır emri / yangınla yıkılır, onarılana kadar yıkık kalır. |
 
 - **Üç ayrı can**: inşaat (taslak → tam can), **tam hal** ve **yıkık hal**. Tam halin canı bitince bina yıkık görsele geçer,
   yıkık halin canı da bitince kaybolur. Bina tamamen yok olana kadar **Onar** ile tamir edilebilir. Yıkılırken içerideki
@@ -341,7 +596,8 @@ Okçuluk, Kılıçla Dövüş, Mızrakla Dövüş. Beden: Savunma, Yürüme Hız
 - **Kilometre taşları** (5 / 10 / 15 / 20): her statın dört yeteneği (Stat Tablosu bölüm 5); köylü kitabında statın
   üzerine gelince açıklaması görünür.
 - **Okul** (Barracks.png): stat seçilir, köylü içeride eğitilir, bu sürede çalışmaz. Bir stat için 3 eğitim (yatkın statta
-  4), süreleri 5 / 10 / 15 / 15 gün; her biri kalıcı +0.20 XP çarpanı ve sonraki seviyenin XP'sinin yarısını verir. Bedel
+  4), süreleri 5 / 10 / 15 / 15 gün; her biri kalıcı +0.20 XP çarpanı ve sonraki seviyenin
+  XP'sinin %20'sini verir (`Stat Settings → Training Xp Share`). Bedel
   (altın + odun / taş / ürün) her kademede iki katına çıkar ve okulun **kendi deposundan** ödenir. Durdurulan eğitim
   ilerlemesini korur; developer modda **Bitir (Dev)**.
 - **Ruh hali**: birikmiş değer (Ruh Hali Tavanı'na kadar), saatlik akışlar (uyanıklık, uyku, serbest zaman, sevdiği iş,
@@ -350,13 +606,16 @@ Okçuluk, Kılıçla Dövüş, Mızrakla Dövüş. Beden: Savunma, Yürüme Hız
 - **Can**: kendiliğinden yenilenmez. Kilisede dinlenen saatte +3, gece saatlerinde Gece Kandili yanında uyurken +2; rahipler iyileştirir.
   Tokluk 0'da saatte azami canın %3'ü gider.
 - **Tokluk ve yiyecek**: tokluk 50'nin altına inince boş bir anda depodan ya da yerden yer. Yiyecekler (tokluk / taze gün):
-  Ekmek 50 / 8, Pişmiş Et 65 / 5, Çiğ Et 20 / 3, Çiğ Balık 14 / 2, Pişmiş Balık 45 / 4, Sebze ve Meyve 25 / 6. Çiğ yemek ruh
-  halini düşürür; bozuk yemeği yalnızca Demir Mide yer (yarı tokluk).
-- **Heybe**: her köylü 2 yuva taşır (parşömen, nektar, kova, tohum, kemik...). Kitaptan **Ver**, **Oku**, **İç**, **Yere koy**.
+  Ekmek 15 / 8, Pişmiş Et 25 / 5, Ocak Ustası Eti 35 (+5 can), Çiğ Et 10 / 3, Çiğ Balık 8 / 2, Pişmiş Balık 20 / 4, Sebze 10 / 6,
+  Balkabağı 10, Mantar 10, Yaban Yemişi 8 / 3. Yeni oyunda Kale'de 120 Ekmek vardır (`Character Settings → Starting Bread`). Çiğ yemek ruh
+  halini düşürür; bozuk yemek son çaredir: yalnız tokluk 0'a yakınken ve başka yiyecek yokken yenir (tokluk +5, can −10;
+  çiğ yemek can −4). Demir Mide bozuk yemekten zarar görmez.
+- **Envanter**: her köylü 2 yuva taşır (parşömen, nektar, kova, tohum, kemik, meşale...). Kitaptan **Ver**, **Oku**, **İç**,
+  **Ye**, **Yak**, **Yere koy**, **Yere bırak**.
 - **Unvanlar**: başarılarla kazanılır, biri adın yanında takılır (**Tak / Çıkar**), liste hep kalır.
-- **Günlük**: şimdilik yazılmıyor (ikinci dönem). **Konuşma balonları**: kısa yüzler (kaomoji).
+- **Günlük**: şimdilik yazılmıyor (ikinci dönem). **Konuşma balonları**: resimli balonda simge (kon19; resim yoksa kısa yüzler).
 - **Kitap**: köylüye sağ tık → **Kitabı aç** (ya da Köylüler listesinde çift tık): statlar, XP barları, kilometre taşları,
-  ihtiyaç barları, heybe, unvanlar, okunan parşömenler; developer modda +/- ve XP düğmeleri. Kitap oyunu durdurmaz.
+  ihtiyaç barları, envanter, unvanlar, okunan parşömenler; developer modda +/- ve XP düğmeleri. Kitap oyunu durdurmaz.
 - **Gün Planı**: her köylü için 24 kare **İş / Serbest / Uyku** fırçasıyla boyanır; **Kopyala / Yapıştır**, **Herkese
   varsayılan plan** (06–18 iş, 18–22 serbest, 22–06 uyku). **İşler**: iş türü başına öncelik 1–5 (stat 0 olan iş kapalı).
 - **Rutin**: iş saatinde köylüler önceliklerine göre inşa / onarım, işaretli ağaç / taş / bitki, maden, av, balık,
@@ -386,23 +645,24 @@ Sayılar `Assets/Data/World/WorldRules` içinde.
 
 ## Goblinler
 
-Sayılar `Assets/Data/Goblins/GoblinSettings` içinde. Goblinler normal (yumruklu, placeholder), meşaleli, dinamitli ve
+Sayılar `Assets/Data/Goblins/GoblinSettings` içinde. Goblinler normal (yumruklu, `Melee_Red`), meşaleli, dinamitli ve
 TNT'li (eski paketin sheet'leri); seviye 1d20 + Zamanın Ağırlığı.
 - **Gezgin gruplar** 3 günde bir en yakın oyuncu biriminin 40–70 hücre ötesinde doğar; köyü görünce **baskına** döner.
   **İlk iki mevsim (35 gün) hiç grup ve baskın yok** (`peaceDays`). Bütün goblinlerin canı ve vuruşu **x0.75**
   (`strength`).
-- **Kamplar**: Kamp / Oba / Büyük Oba (ev sayısına göre); goblin evi ve gözcü kulesi kırılıp yağmalanır. **Son Yargı** ve
+- **Kamplar**: Kamp / Oba / Büyük Oba (ev sayısına göre), yalnız bataklıkta ve krallıktan en az 30 hücre uzakta; gözcü
+  kuleleri köyün içinde dağınık, güvertelerinde dinamitli goblinler; goblin evi ve gözcü kulesi kırılıp yağmalanır. **Son Yargı** ve
   **Kızıl Gölün Anası** dünyada birer kez.
 - **Gifts of the Gods**: 32 Gift (goblin ve koyun taşıyıcıları); kendini göstermez, yalnızca etkisi görünür. Bir Gift kendi
   parşömeninden ya da o Gift'i taşıyan on goblin öldürülünce öğrenilir.
-- **Goblin Kartı**: görünen bir goblin (ya da son bir saatte düştüğü yer) sol tıkla açılır, oyun durur. Yazılar **Gruk**
+- **Goblin Kartı**: görünen bir goblinde sağ tık → **Goblin kartını aç** (sol tık açmaz); oyun durmaz. Yazılar **Gruk**
   dilindedir; Gruk parşömenleri (10, 11, 12) okundukça katman katman çözülür. Sayılar ve rozetler hep okunur.
 - **Yarı Dönüşmüşler**: efendileri ölünce krallığa katılır (Dönüşüm Yarası ile).
 
 ## Parşömenler ve Arşiv
 
 - 73 parşömen (`Lore/ScrollDatabase.Data.cs`, belgeden üretildi): ağaç / taş / damarda %0,5, dev kafatasında %50, sağlam
-  harabe binasında %20, goblin evinde %15, şefin evinde %50... Her parşömen bir dünyada bir kez çıkar. Bulan köylü heybesine
+  harabe binasında %20, goblin evinde %15, şefin evinde %50... Her parşömen bir dünyada bir kez çıkar. Bulan köylü envanterine
   koyar; kitaptan **Oku** ile okuma ekranı açılır (oyun durur), etkiler okununca uygulanır.
 - **Arşiv** (sağ üst): okunan parşömenler (yeniden okunur, etkisiz), Gift'ler, karşılaşılan goblinler, Evren Bilgisi,
   yaratıklar, işaretlenen yerler ve tüccarlarla itibar.
@@ -625,9 +885,9 @@ Ayar değişiklikleri orijinal haritayı değiştirmez: yeni ayarları haritada 
 
 - **WASD / ok tuşları**: kamera, **Shift**: hızlı, **fare tekerleği**: zoom (imlece doğru), **orta tuş sürükle**: kaydır
 - **Sol tık / sürükle**: seç, **Shift**: seçime ekle, **sağ tık**: yürüt (objeye sağ tık: eylem menüsü; düşmana sağ tık:
-  saldır). Birimler hedefe düz yürür, engellerin kenarından kayar; seçili birimin hedefi gösterilir.
-- **Sol tık** goblin / tüccar / özel varlık / keşif yeri: Goblin Kartı / dükkân / kitap.
-- **1 / 2 / 3**: hız x1 / x2 / x10, **Boşluk**: duraklat / devam (okuma ekranı açıkken Boşluk ekranı kapatır).
+  saldır). Birimler ızgara üzerinde yol bulur (engellerin, suyun ve sisin çevresinden dolaşır); seçili birimin hedefi gösterilir.
+- **Sol tık** tüccar / özel varlık / keşif yeri: dükkân / kitap. **Sağ tık** goblin: menüden Goblin kartını aç.
+- **1 / 2 / 3 / 4**: hız x1 / x2 / x10 / x24, **Boşluk**: duraklat / devam (okuma ekranı açıkken Boşluk ekranı kapatır).
 - **B**: İnşa menüsü, **Esc / sağ tık**: yerleştirmeyi iptal, **Esc**: açık pencereyi kapat.
 - **F1**: Geliştirici / Default mod (editörde ve development build'de).
 - Geliştirici modunda **F2**: Geliştirici Araçları paneli (geliştirici modunda inşa bedava, objeler iç içe geçebilir; fare
@@ -678,15 +938,18 @@ Bush_Green_Small/Medium/Big, Grass_Green_Small/Big, Pumpkin_Small/Big, Bone1/2, 
 - `Economy`: `Merchants`, `Reputation`, `Mercenaries`, `RoadsideTrust`, `RedMerchant`.
 - `Special`: `Ozan`, `SpecialBeing`, `SmilingKnight`, `OldestTale`, `MercyBeings`, `StrayWarriors`, `Migration`,
   `SpecialSheep`, `Zones`, `BookSubjects`, `SpecialSettings`.
-- `Visuals`: `PlaceholderCatalog` / `PlaceholderVisual`, `Effects`, `LightingOverlay`, `FogOfWar`, `WeatherVisuals`,
-  `Footprints`, `TintController`, `BodyLanguage`, `SpeechBubbles`, `HandItem`, `ShoreLife`, `ScreenShake`, `WorldText`.
-- `Animals`: `Sheep`, `SheepHerds`. `Map`: `MapData`, `MapSorting`. `World/Navigation`: `GridPathfinder` (A*).
-- `Units`: hareket, seçim, yol göstergesi, `LootCarrier`, `NpcFigure`, `StatusEffects`, `Combat`, `Units/Jobs` (vuruş,
+- `Visuals`: `PlaceholderCatalog` / `PlaceholderVisual`, `Effects`, `FogOfWar`, `BodyLanguage`, `SpeechBubbles`
+  (+ `SpeechBubbleArt`), `HandItem`, `TorchLight` (+ `HeldTorch`), `ShoreLife`, `ScreenShake`, `WorldText`.
+- `Animals`: `Sheep`, `SheepHerds`. `Map`: `MapData`, `MapSorting`. `World/Navigation`: `GridPathfinder` (A*, adım adım)
+  ve `PathService` (her karede sınırlı arama).
+- `Units`: hareket, seçim, yol göstergesi, `BodySpacing` (üst üste binmeme), `LootCarrier`, `NpcFigure`, `StatusEffects`,
+  `Combat`, `Units/Jobs` (vuruş,
   inşa, saldırı + ok, binaya girme, taşıma, rutin işleri, `WorldJobs`: sulama, söndürme, odun koyma, kuşanma, balık...).
 - `Interaction`: eylem menüsü (`ObjectCommandController`), `BuildMenuController`, `BuildingWindows`, `CharacterWindows`
   (liste, kitap, Gün Planı, İşler, Okul), `Hud`, `NewGameFlow`, `BookSetup`, `SpecialBookWindow`, `GoblinCardWindow`,
   `LoreWindows` (okuma ekranı, Arşiv), `ShopWindow`, `PaperUi`, `DevInteractionController`. `Camera`: RTS kamera.
-  `Editor`: menüler, varsayılan asset kurucu (`DefaultMapAssetsBuilder` + `.Kon15`), MapGenerator Inspector'ı.
+  `Editor`: menüler, varsayılan asset kurucu (`DefaultMapAssetsBuilder` + `.Kon15` ... `.Kon21`; yeni sürümde kendiliğinden
+  çalışır), MapGenerator Inspector'ı.
 
 Kodlar ve yorumlar İngilizce, oyundaki yazılar Türkçe yazılır.
 

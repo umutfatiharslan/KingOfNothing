@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using KingOfNothing.World;
+using KingOfNothing.World.Navigation;
 using KingOfNothing.World.Objects;
 using UnityEngine;
 
@@ -7,11 +8,11 @@ namespace KingOfNothing.Units
 {
     /// <summary>
     /// A unit that can be selected and moved. The object's position is the point where the feet touch the
-    /// ground; the visual (body) is a child slightly above it. Movement follows a path from the map's
-    /// pathfinder, so units walk around deep water and solid objects instead of getting stuck; terrain and
-    /// walk-through objects change the speed (swamp x0.25, shallow water x0.5, bush x0.7 - set in the biomes,
-    /// the MovementSettings asset and the object assets). The hitboxes of solid objects near the unit
-    /// (CharacterProximitySystem) stop it and make it slide along them.
+    /// ground; the visual (body) is a child slightly above it. Movement follows a path of the grid path finder
+    /// (PathService: around buildings, trees, rocks and water; smoothed), so units do not get stuck on buildings;
+    /// terrain and walk-through objects change the speed (set in the biomes, the MovementSettings asset and the
+    /// object assets). The hitboxes of solid objects near the unit (CharacterProximitySystem) still stop it and make
+    /// it slide along them, and two living characters never stand on each other (they step apart).
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
     public class Unit : MonoBehaviour
@@ -60,6 +61,10 @@ namespace KingOfNothing.Units
         Vector2 finalDestination;
         float bestWaypointDistance;
         float lastProgressTime;
+        int pathRequest;
+        bool repathTried;
+        float lastTurnTime = -10f;
+        float steppingAsideUntil;
 
         /// <summary>Remaining waypoints (world positions); the last one is the destination.</summary>
         public IReadOnlyList<Vector2> Path => path;
@@ -187,6 +192,75 @@ namespace KingOfNothing.Units
         /// <summary>What the inventory slots hold, shown when no work load is carried (Villager.RefreshInventoryCarry).</summary>
         public ResourceType InventoryCarry { get; set; }
 
+        /// <summary>Frames played while the unit stands (the bard's Bard_Sing while he plays); null = the normal ones.</summary>
+        public Sprite[] LoopOverride { get; set; }
+
+        /// <summary>Picture of the inventory item held above the head (Villager.RefreshInventoryCarry); null = none.</summary>
+        public Sprite HeldItemSprite { get; set; }
+
+        /// <summary>Picture of a work load (meat of a hunt, a fish...): the first item of that resource the game knows.</summary>
+        static Sprite HeldSpriteFor(ResourceType resource)
+        {
+            var def = KingOfNothing.Characters.ItemNames.ForResource(resource);
+            return def != null ? KingOfNothing.Characters.ItemNames.HeldPicture(def) : null;
+        }
+
+        /// <summary>Picture of the pile lifted from the ground (a loot order): both hands up, the pile above the head; null = none.</summary>
+        public Sprite LoadSprite { get; set; }
+
+        /// <summary>The picture this unit would hold above its head for a pile (null: wood / gold sheets, or it cannot hold things up).</summary>
+        public Sprite LoadPictureFor(WorldObject pile, ResourceType resource)
+        {
+            if (pile == null || pile.Definition == null || animations == null || animations.Holding(false) == null) return null;
+            if ((resource == ResourceType.Wood || resource == ResourceType.Gold) && ShowsCarried(resource)) return null;
+            var kind = pile.Definition.Kind;
+            if (kind != WorldObjectKind.Item && !pile.Definition.MovableByCharacters) return null;
+            return KingOfNothing.Characters.ItemNames.HeldPicture(pile.Definition);
+        }
+
+        SpriteRenderer heldRenderer;
+        Sprite heldShown;
+
+        /// <summary>The held item above the head (Pawn_Holding_Item): follows the body, drawn just in front of it.</summary>
+        void ShowHeld(Sprite sprite)
+        {
+            if (sprite == null)
+            {
+                if (heldRenderer != null && heldRenderer.enabled) heldRenderer.enabled = false;
+                heldShown = null;
+                return;
+            }
+            if (body == null) return;
+            if (heldRenderer == null)
+            {
+                var go = new GameObject("Held Item");
+                go.transform.SetParent(body.transform, false);
+                heldRenderer = go.AddComponent<SpriteRenderer>();
+            }
+            if (heldShown != sprite)
+            {
+                heldShown = sprite;
+                heldRenderer.sprite = sprite;
+                float size = Mathf.Max(sprite.bounds.size.x, sprite.bounds.size.y);
+                float wanted = animations != null ? animations.heldItemSize : 0.42f;
+                float k = size > 0.0001f ? wanted / size : 1f;
+                // the body may be scaled; the item keeps its own size
+                var bodyScale = body.transform.lossyScale;
+                float sx = Mathf.Abs(bodyScale.x) > 0.0001f ? k / Mathf.Abs(bodyScale.x) : k;
+                float sy = Mathf.Abs(bodyScale.y) > 0.0001f ? k / Mathf.Abs(bodyScale.y) : k;
+                heldRenderer.transform.localScale = new Vector3(sx, sy, 1f);
+            }
+            var offset = animations != null ? animations.heldItemOffset : new Vector2(0f, 0.42f);
+            var bs = body.transform.lossyScale;
+            heldRenderer.transform.localPosition = new Vector3((body.flipX ? -offset.x : offset.x) / Mathf.Max(0.0001f, Mathf.Abs(bs.x)),
+                offset.y / Mathf.Max(0.0001f, Mathf.Abs(bs.y)), 0f);
+            heldRenderer.flipX = body.flipX;
+            heldRenderer.sortingOrder = body.sortingOrder + 1;
+            heldRenderer.enabled = body.enabled;
+            var c = body.color;
+            heldRenderer.color = new Color(1f, 1f, 1f, c.a);
+        }
+
         /// <summary>True if the pawn sprite itself shows this carried resource (the object is hidden then).</summary>
         public bool ShowsCarried(ResourceType resource) => animations != null && animations.Carrying(resource, false) != null;
 
@@ -203,7 +277,9 @@ namespace KingOfNothing.Units
         /// <summary>Called by a building: the unit goes inside (hidden) or on top of it (perched at the given point).</summary>
         public void EnterHost(IUnitHost host, bool hidden, Vector2 perchPoint, int perchSortingOrder)
         {
-            Worker?.ClearJobs();
+            // a job that goes on inside (putting on gear in the Kışla) stays, everything else ends at the door
+            if (Worker != null && Worker.Current != null && Worker.Current.GoesOnInside) Worker.ClearQueue();
+            else Worker?.ClearJobs();
             Stop();
             Host = host;
             IsHidden = hidden;
@@ -260,22 +336,85 @@ namespace KingOfNothing.Units
             PlanPath(destination);
         }
 
-        /// <summary>Straight on towards the destination; obstacles are slid along (no path search).</summary>
+        /// <summary>
+        /// Starts towards the destination at once (straight) and asks the path finder for the way around what
+        /// stands between (buildings, trees, rocks, water); the found path replaces the straight line.
+        /// </summary>
         void PlanPath(Vector2 destination)
         {
             finalDestination = destination;
             target = destination;
             ResetProgress();
+            repathTried = false;
             path.Clear();
             pathIndex = 0;
             path.Add(destination);
             IsMoving = true;
+            RequestPath(destination, false);
+        }
+
+        void RequestPath(Vector2 destination, bool always)
+        {
+            pathRequest++;
+            var map = MapData.Instance;
+            if (map == null || !map.IsReady) return;
+            var m = map.Movement;
+            if (!m.usePathfinding) return;
+            Vector2 from = transform.position;
+            if (!always && (destination - from).sqrMagnitude <= m.pathStraightDistance * m.pathStraightDistance && StraightIsFree(map, from, destination)) return;
+            PathService.Find(this, pathRequest, from, destination, AvoidsFog, OnPathFound);
+        }
+
+        void OnPathFound(int id, List<Vector2> found)
+        {
+            if (this == null || id != pathRequest || !IsMoving || Host != null || found == null || found.Count == 0) return;
+            path.Clear();
+            path.AddRange(found);
+            pathIndex = 0;
+            // the first waypoint may already lie behind (the unit walked straight while the path was searched)
+            Vector2 p = transform.position;
+            while (pathIndex < path.Count - 1 && (path[pathIndex] - p).sqrMagnitude < 0.36f) pathIndex++;
+            target = path[path.Count - 1];
+            ResetProgress();
+        }
+
+        /// <summary>No solid object and no water on the straight line (cells checked every half cell).</summary>
+        static bool StraightIsFree(MapData map, Vector2 from, Vector2 to)
+        {
+            float d = Vector2.Distance(from, to);
+            int steps = Mathf.Max(1, Mathf.CeilToInt(d * 2f));
+            var startCell = MapData.WorldToCell(from);
+            for (int i = 1; i <= steps; i++)
+            {
+                var c = MapData.WorldToCell(Vector2.Lerp(from, to, i / (float)steps));
+                if (c == startCell) continue;
+                if (!map.IsWalkable(c)) return i == steps; // the goal itself may be the object worked on
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// A villager's own walk (no order of the player behind it) never leads into the unexplored land: the path
+        /// ends at the edge of the fog.
+        /// </summary>
+        public bool AvoidsFog
+        {
+            get
+            {
+                if (Villager == null || KingOfNothing.Visuals.FogOfWar.Instance == null) return false;
+                var job = Worker != null ? Worker.Current : null;
+                if (job != null && !job.IsRoutine) return false;
+                if (Villager.Memory != null && Villager.Memory.manualHold) return false;
+                return true;
+            }
         }
 
         /// <summary>Walks in a straight line (short distances next to a target; collisions still apply).</summary>
         public void MoveStraight(Vector2 destination)
         {
             LeaveHostForMove();
+            pathRequest++;
+            PathService.Cancel(this);
             finalDestination = destination;
             target = destination;
             ResetProgress();
@@ -285,10 +424,24 @@ namespace KingOfNothing.Units
             IsMoving = true;
         }
 
-        /// <summary>Turns the body towards a direction.</summary>
-        public void Face(Vector2 direction)
+        /// <summary>Turns the body towards a direction (calmly: see TurnTowards).</summary>
+        public void Face(Vector2 direction) => TurnTowards(direction);
+
+        /// <summary>
+        /// Turns left / right only when the way really goes sideways (MovementSettings facing dead zone) and not again
+        /// within a short time: a soldier chasing something straight above or below him does not flicker.
+        /// </summary>
+        void TurnTowards(Vector2 direction)
         {
-            if (body != null && Mathf.Abs(direction.x) > 0.01f) body.flipX = direction.x < 0;
+            if (body == null || direction.sqrMagnitude < 0.000001f) return;
+            float nx = direction.normalized.x;
+            bool left = nx < 0f;
+            if (left == body.flipX) return;
+            var map = MapData.Instance;
+            var m = map != null ? map.Movement : MovementSettings.Fallback;
+            if (Mathf.Abs(nx) < m.facingDeadZone || Time.time - lastTurnTime < m.facingMinSeconds) return;
+            body.flipX = left;
+            lastTurnTime = Time.time;
         }
 
         float lungeTime;
@@ -307,6 +460,8 @@ namespace KingOfNothing.Units
 
         public void Stop()
         {
+            pathRequest++;
+            PathService.Cancel(this);
             target = transform.position;
             path.Clear();
             pathIndex = 0;
@@ -316,6 +471,7 @@ namespace KingOfNothing.Units
         void Update()
         {
             if (IsMoving && Host == null && !IsStunned) Move();
+            if (Host == null && !IsPerched) KeepApart();
             if (!IsMoving) SpeedOverride = -1f;
             Animate();
             UpdateWading();
@@ -357,7 +513,7 @@ namespace KingOfNothing.Units
             if (collideWithObjects) next = ResolveCollisions(next);
             next = KeepOnWalkableGround(position, next);
             transform.position = next;
-            if (body != null && Mathf.Abs(toWaypoint.x) > 0.01f) body.flipX = toWaypoint.x < 0;
+            TurnTowards(toWaypoint);
             CheckStuck(Vector2.Distance(next, waypoint));
         }
 
@@ -436,8 +592,40 @@ namespace KingOfNothing.Units
             var map = MapData.Instance;
             float limit = map != null ? map.Movement.stuckRepathTime : 0.75f;
             if (Time.time - lastProgressTime < limit) return;
+            // first a new path from where it stands (something new stands in the way); stuck again: stop there
+            if (!repathTried && map != null && map.Movement.usePathfinding)
+            {
+                repathTried = true;
+                ResetProgress();
+                RequestPath(finalDestination, true);
+                return;
+            }
             Stop();
         }
+
+        // ------------------------------------------------------------------ bodies apart
+
+        /// <summary>Living characters never stand on each other: one that stands too close steps aside (walking, not sliding).</summary>
+        void KeepApart()
+        {
+            if (Villager != null && Villager.IsDead) return;
+            var map = MapData.Instance;
+            if (map == null || !map.IsReady) return;
+            var m = map.Movement;
+            Vector2 p = transform.position;
+            var push = BodySpacing.Push(this, p, m.bodySpacing);
+            if (push.sqrMagnitude < 0.000001f) return;
+            push = Vector2.ClampMagnitude(push, m.bodySpacingSpeed * Time.deltaTime);
+            var next = p + push;
+            if (collideWithObjects) next = ResolveCollisions(next);
+            next = KeepOnWalkableGround(p, next);
+            transform.position = next;
+            // a standing character takes small steps (run frames) instead of gliding over the ground
+            if (!IsMoving) steppingAsideUntil = Time.time + 0.2f;
+        }
+
+        /// <summary>Walking or stepping aside: the run frames are shown.</summary>
+        bool ShowsWalking => IsMoving || Time.time < steppingAsideUntil;
 
         /// <summary>Sinks the body a little while the unit stands in water, and plays the hit lunge.</summary>
         void UpdateWading()
@@ -522,20 +710,50 @@ namespace KingOfNothing.Units
 
         Sprite[] PickLoopFrames()
         {
+            bool walking = ShowsWalking;
+            // a standing loop of its own (the bard playing): shown while the unit stands
+            if (!walking && LoopOverride != null && LoopOverride.Length > 0)
+            {
+                ShowHeld(null);
+                return LoopOverride;
+            }
             if (animations == null)
-                return IsMoving && runFrames != null && runFrames.Length > 0 ? runFrames : idleFrames;
+            {
+                ShowHeld(null);
+                return walking && runFrames != null && runFrames.Length > 0 ? runFrames : idleFrames;
+            }
 
-            var carried = animations.Carrying(carrying != ResourceType.None ? carrying : InventoryCarry, IsMoving);
+            // Wood and gold keep their own Tiny Swords carrying sheets
+            var resource = LoadSprite != null ? ResourceType.None : carrying != ResourceType.None ? carrying : InventoryCarry;
+            if (resource == ResourceType.Wood || resource == ResourceType.Gold)
+            {
+                var load = animations.Carrying(resource, walking);
+                if (load != null)
+                {
+                    ShowHeld(null);
+                    return load;
+                }
+            }
+            // Every other carried thing (bread, meat, fish...): both hands up, the item's picture above the head
+            var held = LoadSprite != null ? LoadSprite : carrying != ResourceType.None ? HeldSpriteFor(carrying) : HeldItemSprite;
+            var holding = held != null ? animations.Holding(walking) : null;
+            if (holding != null)
+            {
+                ShowHeld(held);
+                return holding;
+            }
+            ShowHeld(null);
+            var carried = animations.Carrying(resource, walking);
             if (carried != null) return carried;
             var tool = animations.ForTool(workTool);
             if (tool != null)
             {
-                var toolFrames = IsMoving ? tool.run : tool.idle;
+                var toolFrames = walking ? tool.run : tool.idle;
                 if (toolFrames != null && toolFrames.Length > 0) return toolFrames;
             }
-            var basic = IsMoving ? animations.run : animations.idle;
+            var basic = walking ? animations.run : animations.idle;
             if (basic != null && basic.Length > 0) return basic;
-            return IsMoving && runFrames != null && runFrames.Length > 0 ? runFrames : idleFrames;
+            return walking && runFrames != null && runFrames.Length > 0 ? runFrames : idleFrames;
         }
 
         void UpdateSorting()

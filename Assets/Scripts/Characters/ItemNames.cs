@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using KingOfNothing.Lore;
 using KingOfNothing.Visuals;
 using KingOfNothing.World;
+using KingOfNothing.World.Objects;
 using UnityEngine;
 
 namespace KingOfNothing.Characters
@@ -74,6 +75,63 @@ namespace KingOfNothing.Characters
             return def != null && def.UsesPlaceholder ? def.PlaceholderId : null;
         }
 
+        /// <summary>The picture of an item: its own sprite, else its placeholder's picture (null for a bare square).</summary>
+        public static Sprite PictureOf(SpawnableDefinition def)
+        {
+            if (def == null) return null;
+            if (def.PreviewSprite != null) return def.PreviewSprite;
+            if (string.IsNullOrEmpty(def.PlaceholderId)) return null;
+            var entry = PlaceholderCatalog.Current.Get(def.PlaceholderId);
+            if (entry == null || !entry.HasAsset) return null;
+            return entry.sprite != null ? entry.sprite : entry.frames[0];
+        }
+
+        static readonly Dictionary<Color32, Sprite> squares = new Dictionary<Color32, Sprite>();
+
+        /// <summary>
+        /// What a character holds above his head for an item: its picture, or for an item that has only its
+        /// placeholder yet (bread...) a small square in the placeholder's colour.
+        /// </summary>
+        public static Sprite HeldPicture(SpawnableDefinition def)
+        {
+            var picture = PictureOf(def);
+            if (picture != null || def == null || string.IsNullOrEmpty(def.PlaceholderId)) return picture;
+            var entry = PlaceholderCatalog.Current.Get(def.PlaceholderId);
+            if (entry == null) return null;
+            Color32 c = entry.color;
+            if (squares.TryGetValue(c, out var sq) && sq != null) return sq;
+            var tex = new Texture2D(12, 12, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, hideFlags = HideFlags.DontSave };
+            var px = new Color32[144];
+            var dark = new Color32((byte)(c.r * 0.45f), (byte)(c.g * 0.45f), (byte)(c.b * 0.45f), 255);
+            for (int y = 0; y < 12; y++)
+            for (int x = 0; x < 12; x++)
+                px[x + y * 12] = x == 0 || y == 0 || x == 11 || y == 11 ? dark : new Color32(c.r, c.g, c.b, 255);
+            tex.SetPixels32(px);
+            tex.Apply(false);
+            sq = Sprite.Create(tex, new Rect(0, 0, 12, 12), new Vector2(0.5f, 0.5f), 32f);
+            sq.hideFlags = HideFlags.DontSave;
+            squares[c] = sq;
+            return sq;
+        }
+
+        /// <summary>The item a carried work load stands for (meat of a hunt, cooked meat, bread, wheat...), or null.</summary>
+        public static SpawnableDefinition ForResource(ResourceType resource)
+        {
+            var c = CharacterSettings.Current;
+            switch (resource)
+            {
+                case ResourceType.Meat: return c.rawMeat;
+                case ResourceType.CookedMeat: return c.cookedMeat;
+                case ResourceType.Bread: return c.bread;
+                case ResourceType.Wheat: return c.grain;
+                case ResourceType.WheatSeed: return c.seed;
+                case ResourceType.Bone: return c.smallBone;
+                case ResourceType.Wood: return c.wood;
+                case ResourceType.Gold: return c.goldOre;
+                default: return null;
+            }
+        }
+
         public static Sprite SpriteOf(InventoryItem item)
         {
             var def = item != null ? Definition(item.id) : null;
@@ -83,9 +141,16 @@ namespace KingOfNothing.Characters
         public static SpawnableDefinition Definition(string id)
         {
             if (string.IsNullOrEmpty(id)) return null;
-            if (cacheFrame < 0 || cache.Count == 0) Fill();
-            return cache.TryGetValue(id, out var d) ? d : null;
+            if (cacheFrame < 0 || cache.Count == 0 || (!filledWithMap && MapData.Instance != null && MapData.Instance.IsReady)) Fill();
+            if (cache.TryGetValue(id, out var d)) return d;
+            // Every other spawnable the world knows (developer palette, build menu): picked-up piles of any item
+            var generator = StartingPartySpawner.Instance != null ? StartingPartySpawner.Instance.Generator : null;
+            var found = generator != null ? generator.FindSpawnable(id) : null;
+            if (found != null) cache[id] = found;
+            return found;
         }
+
+        static bool filledWithMap;
 
         static void Fill()
         {
@@ -93,9 +158,11 @@ namespace KingOfNothing.Characters
             cacheFrame = Time.frameCount;
             var c = CharacterSettings.Current;
             Add(c.rawMeat); Add(c.cookedMeat); Add(c.masterMeat); Add(c.bread); Add(c.rawFish); Add(c.cookedFish);
-            Add(c.vegetable); Add(c.fruit); Add(c.grain); Add(c.seed); Add(c.smallBone); Add(c.skull);
+            Add(c.vegetable); Add(c.grain); Add(c.seed); Add(c.smallBone); Add(c.skull);
+            Add(c.torchUnlit); Add(c.torch); Add(c.torchBurned); Add(c.berry);
             Add(c.wood); Add(c.stone); Add(c.goldOre);
             var map = MapData.Instance;
+            filledWithMap = map != null && map.IsReady;
             if (map != null && map.Gameplay != null)
             {
                 Add(map.Gameplay.goldCoin);

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using KingOfNothing.Characters;
 using KingOfNothing.Core;
 using KingOfNothing.Units;
@@ -60,13 +61,22 @@ namespace KingOfNothing.Goblins
                 float sc = def.VisualScale;
                 child.transform.localScale = new Vector3(sc, sc, 1f);
                 child.transform.localPosition = new Vector3(0f, (frames[0].bounds.extents.y - frames[0].bounds.center.y - def.GroundInset) * sc, 0f);
-                sprite.color = GoblinSettings.Current.structureTint;
+                // the picture's own colours
+                sprite.color = Color.white;
                 sprite.sortingOrder = MapSorting.Order(GroundPoint.x, GroundPoint.y);
+                // the cloths of the watchtower wave
+                if (def.Animate && frames.Length > 1) child.AddComponent<KingOfNothing.World.SpriteSheetAnimator>().Setup(frames, 6f);
             }
             else placeholder = PlaceholderVisual.Attach(gameObject, def.PlaceholderId, 1f);
             InvalidateRenderers();
             if (Tower) Effects.Loop(transform, FxKind.FireSmall, new Vector2(0f, placeholder != null ? 2.5f : 2.2f), 0.3f);
         }
+
+        /// <summary>Where the watchers stand on the tower's deck (ground point of the tower + perch height up).</summary>
+        public float DeckHeight => Tower ? GoblinSettings.Current.towerPerchHeight : 0f;
+
+        /// <summary>Draw order just in front of this structure (the watchers on the deck).</summary>
+        public int FrontSortingOrder => (sprite != null ? sprite.sortingOrder : MapSorting.Order(GroundPoint.x, GroundPoint.y)) + 2;
 
         public float Health => health;
         public override string DisplayName => Tower ? "Gözcü Kulesi" : "Goblin Evi";
@@ -131,6 +141,7 @@ namespace KingOfNothing.Goblins
         public List<float> houseHealth = new List<float>();
         public List<float> towerHealth = new List<float>();
         public List<GoblinSave> sleeping = new List<GoblinSave>();
+        public List<RuinSave> ruins = new List<RuinSave>();
 
         public Vector2 Center => new Vector2(x, y);
         public bool IsGreat => houses >= GoblinSettings.Current.greatObaAtHouses;
@@ -277,7 +288,7 @@ namespace KingOfNothing.Goblins
                 var cell = MapData.WorldToCell(p);
                 if (attempt == 0) best = cell;
                 if (map == null || !map.IsReady) return cell;
-                if (!map.InBounds(cell) || !map.IsLand(cell) || map.IsAreaBlocked(new RectInt(cell, new Vector2Int(2, 2)))) continue;
+                if (!DryAndFree(map, cell, new Vector2Int(2, 2))) continue;
                 bool crowded = false;
                 foreach (var other in GoblinStructure.All)
                     if (other != null && other.CampId == c.id && (other.GroundPoint - p).sqrMagnitude < S.campHouseGap * S.campHouseGap) { crowded = true; break; }
@@ -287,13 +298,36 @@ namespace KingOfNothing.Goblins
             return best;
         }
 
-        /// <summary>Towers stand on the edge of the village circle, spread around it.</summary>
+        /// <summary>
+        /// Towers stand at random places of the village (not in a row and not on a ring): anywhere in the circle a
+        /// little wider than the houses, on free land, apart from the houses and towers already standing. Random but
+        /// the same for the same camp and tower.
+        /// </summary>
         static Vector2Int TowerCell(CampData c, int i)
         {
-            var rng = new System.Random(c.id * 31337 + i * 13);
-            float angle = i * Mathf.PI * 2f / Mathf.Max(1, c.towers) + (float)rng.NextDouble() * 0.8f;
-            float r = VillageRadius(c) + 2f;
-            return MapData.WorldToCell(c.Center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * r);
+            var map = MapData.Instance;
+            float radius = VillageRadius(c) + S.campTowerExtraRadius;
+            var rng = new System.Random(c.id * 31337 + i * 7907 + 13);
+            Vector2Int best = MapData.WorldToCell(c.Center);
+            float gap = Mathf.Max(1f, S.campTowerGap);
+            for (int attempt = 0; attempt < 60; attempt++)
+            {
+                float a = (float)rng.NextDouble() * Mathf.PI * 2f;
+                float d = radius * Mathf.Sqrt((float)rng.NextDouble());
+                var p = c.Center + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * d;
+                var cell = MapData.WorldToCell(p);
+                if (attempt == 0) best = cell;
+                if (map == null || !map.IsReady) return cell;
+                if (!DryAndFree(map, cell, Vector2Int.one)) continue;
+                // the last tries accept a smaller gap rather than a tower on top of another
+                float g = attempt < 40 ? gap : gap * 0.5f;
+                bool crowded = false;
+                foreach (var other in GoblinStructure.All)
+                    if (other != null && other.CampId == c.id && (other.GroundPoint - p).sqrMagnitude < g * g) { crowded = true; break; }
+                if (crowded) continue;
+                return cell;
+            }
+            return best;
         }
 
         static void Materialize(CampData c)
@@ -302,6 +336,7 @@ namespace KingOfNothing.Goblins
             if (map == null || !map.IsReady) return;
             c.awake = true;
             var s = S;
+            ClearGround(c, map);
             while (c.houseHealth.Count < c.houses) c.houseHealth.Add(s.houseHealth.Roll());
             while (c.towerHealth.Count < c.towers) c.towerHealth.Add(s.towerHealth.Roll());
             for (int i = 0; i < c.houseHealth.Count; i++)
@@ -324,7 +359,7 @@ namespace KingOfNothing.Goblins
                 {
                     save.group = grp.id;
                     var g = Goblin.Restore(save);
-                    if (g != null) Settle(g, c, g.Watcher ? g.GroundPoint : (Vector2?)null);
+                    if (g != null) Settle(g, c, g.Watcher ? DeckSpot(c, g, new Vector2(save.x, save.y)) : (Vector2?)null);
                 }
                 c.sleeping.Clear();
             }
@@ -341,27 +376,60 @@ namespace KingOfNothing.Goblins
             if (c.nextRaidDay < 0f) c.nextRaidDay = GameCalendar.Day + RaidEvery(c);
         }
 
+        /// <summary>The goblins keep their village clear: trees, bushes and rocks inside its circle go (it widens as the camp grows).</summary>
+        static void ClearGround(CampData c, MapData map)
+        {
+            float radius = VillageRadius(c);
+            int r = Mathf.CeilToInt(radius);
+            var cell = MapData.WorldToCell(c.Center);
+            var found = new List<WorldObject>();
+            map.CollectObjects(new RectInt(cell.x - r, cell.y - r, r * 2 + 1, r * 2 + 1), found);
+            foreach (var o in found)
+                if (o != null && !o.IsCarried && KingOfNothing.Game.SitePlacement.IsNature(o) && (o.GroundPoint - c.Center).sqrMagnitude <= radius * radius) o.Remove();
+        }
+
         static Vector2Int FreeCell(MapData map, Vector2Int want, Vector2Int size)
         {
-            if (!map.IsAreaBlocked(new RectInt(want, size)) && map.IsLand(want)) return want;
-            return ItemDropper.FindFreeCell(map, new RectInt(want, size), 6, out var cell) ? cell : want;
+            // the nearest place where the whole footprint is dry, free land (never on the swamp's water pools)
+            for (int r = 0; r <= 24; r++)
+                for (int y = -r; y <= r; y++)
+                    for (int x = -r; x <= r; x++)
+                    {
+                        if (Mathf.Max(Mathf.Abs(x), Mathf.Abs(y)) != r) continue;
+                        var c = new Vector2Int(want.x + x, want.y + y);
+                        if (DryAndFree(map, c, size)) return c;
+                    }
+            return want;
+        }
+
+        static bool DryAndFree(MapData map, Vector2Int cell, Vector2Int size)
+        {
+            for (int y = 0; y < size.y; y++)
+                for (int x = 0; x < size.x; x++)
+                {
+                    var c = new Vector2Int(cell.x + x, cell.y + y);
+                    if (!map.InBounds(c) || !map.IsLand(c) || map.IsWater(c)) return false;
+                }
+            return !map.IsAreaBlocked(new RectInt(cell, size));
         }
 
         static void Populate(CampData c, int group)
         {
             int perHouseBonus = c.IsGreat ? 2 : c.IsOba ? 1 : 0;
             SpawnHouseGoblins(c, group, c.houses, perHouseBonus);
-            // watchers on the towers: dynamite throwers (2 a tower, 3 in a Great Oba)
-            foreach (var t in GoblinStructure.All)
+            // watchers on the towers: dynamite throwers standing on the deck (2 a tower, 3 in a Great Oba)
+            foreach (var t in GoblinStructure.All.ToArray())
             {
                 if (t == null || t.CampId != c.id || !t.Tower) continue;
                 int watchers = c.IsGreat ? 3 : 2;
                 for (int i = 0; i < watchers; i++)
                 {
-                    var w = Goblin.Spawn(GoblinType.Dynamite, t.GroundPoint + new Vector2(i * 0.3f - 0.3f, 0.2f), group, c.id);
+                    var spot = DeckPlace(t, i, watchers);
+                    var w = Goblin.Spawn(GoblinType.Dynamite, spot, group, c.id);
+                    if (w == null) continue;
                     w.Watcher = true;
                     w.Brain.Bind(w);
-                    Settle(w, c, t.GroundPoint);
+                    Settle(w, c, spot);
                 }
             }
             if (c.IsGreat)
@@ -408,9 +476,59 @@ namespace KingOfNothing.Goblins
             {
                 g.Brain.Current = GoblinBrain.Mode.Watch;
                 g.Teleport(spot ?? g.GroundPoint);
+                g.PerchOn(TowerUnder(c, g.GroundPoint));
             }
             else if (g.Brain.Current != GoblinBrain.Mode.Work) g.Brain.Current = GoblinBrain.Mode.Camp;
         }
+
+        /// <summary>The place of the i-th watcher side by side on a tower's deck.</summary>
+        static Vector2 DeckPlace(GoblinStructure t, int i, int watchers) =>
+            t.GroundPoint + new Vector2((i - (watchers - 1) * 0.5f) * S.towerPerchSpread, 0.05f);
+
+        /// <summary>
+        /// Where a saved watcher stands again: on the tower nearest to its old place that still has room on its deck
+        /// (the towers can stand on other cells than in an older save).
+        /// </summary>
+        static Vector2 DeckSpot(CampData c, Goblin watcher, Vector2 old)
+        {
+            int watchers = c.IsGreat ? 3 : 2;
+            GoblinStructure best = null;
+            float bestD = float.MaxValue;
+            int place = 0;
+            foreach (var t in GoblinStructure.All)
+            {
+                if (t == null || !t.Tower || !t.IsAlive || t.CampId != c.id) continue;
+                int n = 0;
+                foreach (var g in Goblin.All) if (g != null && g != watcher && g.PerchedOn == t) n++;
+                float d = (t.GroundPoint - old).sqrMagnitude;
+                if (n >= watchers || d >= bestD) continue;
+                bestD = d;
+                best = t;
+                place = n;
+            }
+            return best != null ? DeckPlace(best, place, watchers) : old;
+        }
+
+        /// <summary>The standing tower of the camp the watcher stands on (its foot within a cell), or null.</summary>
+        static GoblinStructure TowerUnder(CampData c, Vector2 p)
+        {
+            GoblinStructure best = null;
+            float bestD = 1.2f * 1.2f;
+            foreach (var t in GoblinStructure.All)
+            {
+                if (t == null || !t.Tower || !t.IsAlive || t.CampId != c.id) continue;
+                float d = (t.GroundPoint - p).sqrMagnitude;
+                if (d < bestD)
+                {
+                    bestD = d;
+                    best = t;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>Every camp of the world (also the sleeping ones: their place is known from the start).</summary>
+        public static IReadOnlyList<CampData> AllCamps => camps;
 
         static void Sleep(CampData c)
         {
@@ -459,6 +577,7 @@ namespace KingOfNothing.Goblins
                     if (c.awake && groupOf.TryGetValue(c.id, out int grp))
                     {
                         var map = MapData.Instance;
+                        if (map != null) ClearGround(c, map);
                         if (map != null)
                         {
                             int i = c.houseHealth.Count - 1;
@@ -507,8 +626,24 @@ namespace KingOfNothing.Goblins
         {
             var c = Get(s.CampId);
             if (c == null) return;
-            if (s.Tower) { if (s.Index < c.towerHealth.Count) c.towerHealth[s.Index] = 0f; }
+            if (s.Tower)
+            {
+                if (s.Index < c.towerHealth.Count) c.towerHealth[s.Index] = 0f;
+                // the watchers fall down with their tower and fight on the ground
+                foreach (var g in Goblin.All.ToArray())
+                    if (g != null && !g.IsDead && g.IsOnTower(s))
+                    {
+                        g.PerchOn(null);
+                        g.Watcher = false;
+                        if (g.Brain != null) g.Brain.Current = GoblinBrain.Mode.Camp;
+                    }
+            }
             else if (s.Index < c.houseHealth.Count) c.houseHealth[s.Index] = 0f;
+            // what is left of it stays lying there
+            if (c.ruins == null) c.ruins = new List<RuinSave>();
+            var ruin = new RuinSave { x = s.Cell.x, y = s.Cell.y, tower = s.Tower };
+            c.ruins.Add(ruin);
+            GoblinRuin.Create(c, ruin);
             var map = MapData.Instance;
             var cs = CharacterSettings.Current;
             if (!s.Tower && map != null)
@@ -601,6 +736,8 @@ namespace KingOfNothing.Goblins
                 c.awake = false;
                 camps.Add(c);
                 if (c.destroyed) Ring(c);
+                if (c.ruins != null)
+                    foreach (var r in c.ruins.ToArray()) GoblinRuin.Create(c, r);
             }
             // camp goblins restored by the director belong to sleeping camps until those wake
             foreach (var g in new List<Goblin>(Goblin.All))
@@ -618,6 +755,7 @@ namespace KingOfNothing.Goblins
         {
             foreach (var s in new List<GoblinStructure>(GoblinStructure.All)) if (s != null) Destroy(s.gameObject);
             GoblinStructure.All.Clear();
+            GoblinRuin.ClearAll();
             foreach (var r in rings) if (r != null) Destroy(r);
             rings.Clear();
             camps.Clear();

@@ -254,7 +254,7 @@ namespace KingOfNothing.Goblins
             }
             foreach (var b in Building.All)
             {
-                if (b == null || !b.CanBeHit || b.IsTemplate) continue;
+                if (b == null || !b.CanBeHit || b.IsTemplate || b.IsAbandoned) continue;
                 float d = (b.GroundPoint - g.GroundPoint).sqrMagnitude;
                 if (d < best)
                 {

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace KingOfNothing.World.Persistence
@@ -27,9 +28,33 @@ namespace KingOfNothing.World.Persistence
 
         public bool Exists => File.Exists(FilePath);
 
+        Task writing;
+
+        /// <summary>A write started with WriteInBackground is still running.</summary>
+        public bool IsWriting => writing != null && !writing.IsCompleted;
+
+        /// <summary>
+        /// Writes the file on another thread, so the autosave never stops the game for a moment. The data must not change
+        /// any more (pass a snapshot).
+        /// </summary>
+        public void WriteInBackground(EditedMapData snapshot)
+        {
+            Finish();
+            writing = Task.Run(() => Write(snapshot));
+        }
+
+        /// <summary>Waits until a write in the background is done.</summary>
+        public void Finish()
+        {
+            if (writing == null) return;
+            writing.Wait();
+            writing = null;
+        }
+
         /// <summary>Reads the file; null if it does not exist or cannot be read.</summary>
         public EditedMapData Read()
         {
+            Finish();
             if (!Exists) return null;
             try
             {
@@ -49,7 +74,7 @@ namespace KingOfNothing.World.Persistence
         {
             try
             {
-                Directory.CreateDirectory(Folder);
+                Directory.CreateDirectory(Path.GetDirectoryName(FilePath)); // (persistentDataPath cannot be asked on another thread)
                 string temp = FilePath + ".tmp";
                 File.WriteAllText(temp, JsonUtility.ToJson(data));
                 if (File.Exists(FilePath)) File.Delete(FilePath);
@@ -65,6 +90,7 @@ namespace KingOfNothing.World.Persistence
 
         public void Delete()
         {
+            Finish();
             try
             {
                 if (Exists) File.Delete(FilePath);
@@ -81,6 +107,7 @@ namespace KingOfNothing.World.Persistence
         /// </summary>
         public string Archive(string reason)
         {
+            Finish();
             if (!Exists) return null;
             try
             {

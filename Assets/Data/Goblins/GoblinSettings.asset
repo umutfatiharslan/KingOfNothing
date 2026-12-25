@@ -41,7 +41,7 @@ MonoBehaviour:
     halfLevel: 0
     damagePerLevel: 2
     boneChance: 0.4
-    skullChance: 0.1
+    skullChance: 0.6
     placeholderId: goblin
     scale: 1
     regenHalf: 0
@@ -74,7 +74,7 @@ MonoBehaviour:
     halfLevel: 0
     damagePerLevel: 2
     boneChance: 0.4
-    skullChance: 0.1
+    skullChance: 0.6
     placeholderId: goblin
     scale: 1
     regenHalf: 0
@@ -107,7 +107,7 @@ MonoBehaviour:
     halfLevel: 0
     damagePerLevel: 2
     boneChance: 0.4
-    skullChance: 0.1
+    skullChance: 0.6
     placeholderId: goblin
     scale: 1
     regenHalf: 0
@@ -140,7 +140,7 @@ MonoBehaviour:
     halfLevel: 0
     damagePerLevel: 3
     boneChance: 0.4
-    skullChance: 0.1
+    skullChance: 0.6
     placeholderId: goblin
     scale: 1
     regenHalf: 0
@@ -400,6 +400,8 @@ MonoBehaviour:
     - {fileID: 1215939356, guid: 65552a3db4be9dd47970990e20081d97, type: 3}
     - {fileID: -1126581756, guid: 65552a3db4be9dd47970990e20081d97, type: 3}
     - {fileID: -1327179828, guid: 65552a3db4be9dd47970990e20081d97, type: 3}
+    attackUp: []
+    attackDown: []
     scale: 1
     yOffset: 0.35
   - type: 2
@@ -425,25 +427,98 @@ MonoBehaviour:
     - {fileID: -531483470, guid: 754463a89b45051439bb8d6d78e20b7a, type: 3}
     - {fileID: 1254532847, guid: 754463a89b45051439bb8d6d78e20b7a, type: 3}
     - {fileID: 178277196, guid: 754463a89b45051439bb8d6d78e20b7a, type: 3}
+    attackUp: []
+    attackDown: []
     scale: 1
     yOffset: 0.35
   - type: 3
     idle:
     - {fileID: -2117927397, guid: 0e99a6cdcb2536347b410c1cc3459fe4, type: 3}
     run:
-    - {fileID: 922951806, guid: 0e99a6cdcb2536347b410c1cc3459fe4, type: 3}
+    - {fileID: 1870353940, guid: 0e99a6cdcb2536347b410c1cc3459fe4, type: 3}
+    - {fileID: 923564306, guid: 0e99a6cdcb2536347b410c1cc3459fe4, type: 3}
+    - {fileID: 1161943065, guid: 0e99a6cdcb2536347b410c1cc3459fe4, type: 3}
     attack:
-    - {fileID: 1237727248, guid: 0e99a6cdcb2536347b410c1cc3459fe4, type: 3}
-    - {fileID: 1763909587, guid: 0e99a6cdcb2536347b410c1cc3459fe4, type: 3}
-    - {fileID: 1154234441, guid: 0e99a6cdcb2536347b410c1cc3459fe4, type: 3}
-    - {fileID: -439517141, guid: 0e99a6cdcb2536347b410c1cc3459fe4, type: 3}
-    - {fileID: 602685743, guid: 0e99a6cdcb2536347b410c1cc3459fe4, type: 3}
-    - {fileID: -1001771920, guid: 0e99a6cdcb2536347b410c1cc3459fe4, type: 3}
+    - {fileID: 1119097622, guid: 0e99a6cdcb2536347b410c1cc3459fe4, type: 3}
+    - {fileID: 320730676, guid: 0e99a6cdcb2536347b410c1cc3459fe4, type: 3}
+    - {fileID: -765344737, guid: 0e99a6cdcb2536347b410c1cc3459fe4, type: 3}
+    attackUp: []
+    attackDown: []
     scale: 1
     yOffset: 0.3
+  - type: 10
+    idle:
+    - {fileID: -594197781322936934, guid: 31e15b074d7344a3b99376dd4f70eb1d, type: 3}
+    - {fileID: 455444515322244926, guid: 31e15b074d7344a3b99376dd4f70eb1d, type: 3}
+    - {fileID: 517828865657036009, guid: 31e15b074d7344a3b99376dd4f70eb1d, type: 3}
+    - {fileID: -3032027852008287605, guid: 31e15b074d7344a3b99376dd4f70eb1d, type: 3}
+    - {fileID: -5574184733968180747, guid: 31e15b074d7344a3b99376dd4f70eb1d, type: 3}
+    - {fileID: -1753309511941541117, guid: 31e15b074d7344a3b99376dd4f70eb1d, type: 3}
+    - {fileID: 4863313082578348910, guid: 31e15b074d7344a3b99376dd4f70eb1d, type: 3}
+    - {fileID: -5592250592134132327, guid: 31e15b074d7344a3b99376dd4f70eb1d, type: 3}
+    - {fileID: 2319514263577396720, guid: 31e15b074d7344a3b99376dd4f70eb1d, type: 3}
+    - {fileID: -4102534018874827341, guid: 31e15b074d7344a3b99376dd4f70eb1d, type: 3}
+    - {fileID: 9164178780147294991, guid: 31e15b074d7344a3b99376dd4f70eb1d, type: 3}
+    - {fileID: 8611835898225032345, guid: 31e15b074d7344a3b99376dd4f70eb1d, type: 3}
+    run:
+    - {fileID: -8580444238127179786, guid: 9ce89f9acaf664ab5814b5855f64c666, type: 3}
+    - {fileID: 828278362111410375, guid: 9ce89f9acaf664ab5814b5855f64c666, type: 3}
+    - {fileID: -4153816518293905039, guid: 9ce89f9acaf664ab5814b5855f64c666, type: 3}
+    - {fileID: 1456675321045083290, guid: 9ce89f9acaf664ab5814b5855f64c666, type: 3}
+    - {fileID: -3942745417268178275, guid: 9ce89f9acaf664ab5814b5855f64c666, type: 3}
+    - {fileID: -1776823346852784203, guid: 9ce89f9acaf664ab5814b5855f64c666, type: 3}
+    attack:
+    - {fileID: 6331980819534964110, guid: 421a8e91dc8d1429a8edbfeb55e5d4db, type: 3}
+    - {fileID: 7232042838751349278, guid: 421a8e91dc8d1429a8edbfeb55e5d4db, type: 3}
+    - {fileID: -4157329051755591257, guid: 421a8e91dc8d1429a8edbfeb55e5d4db, type: 3}
+    attackUp: []
+    attackDown: []
+    scale: 1
+    yOffset: 0.5
+  - type: 0
+    idle:
+    - {fileID: 2759476368414942138, guid: 312a8e342570d01499e525c9b5bccaef, type: 3}
+    - {fileID: -3597055373363979709, guid: 312a8e342570d01499e525c9b5bccaef, type: 3}
+    - {fileID: -761017786373996088, guid: 312a8e342570d01499e525c9b5bccaef, type: 3}
+    - {fileID: -8919684434649921036, guid: 312a8e342570d01499e525c9b5bccaef, type: 3}
+    - {fileID: -2280766447784521880, guid: 312a8e342570d01499e525c9b5bccaef, type: 3}
+    - {fileID: -7605550684763617150, guid: 312a8e342570d01499e525c9b5bccaef, type: 3}
+    - {fileID: -7263787480079988333, guid: 312a8e342570d01499e525c9b5bccaef, type: 3}
+    run:
+    - {fileID: -8586651057147774379, guid: 5db3104c859be924ba8d148362f76ced, type: 3}
+    - {fileID: -2589786467952437928, guid: 5db3104c859be924ba8d148362f76ced, type: 3}
+    - {fileID: 4015484660722097354, guid: 5db3104c859be924ba8d148362f76ced, type: 3}
+    - {fileID: 5243616349809064534, guid: 5db3104c859be924ba8d148362f76ced, type: 3}
+    - {fileID: -4012640243640878990, guid: 5db3104c859be924ba8d148362f76ced, type: 3}
+    - {fileID: -724427352454165646, guid: 5db3104c859be924ba8d148362f76ced, type: 3}
+    attack:
+    - {fileID: 8717711038689629143, guid: 6b9f95553f42aba4fa5afb6c7b516d86, type: 3}
+    - {fileID: -1893626448183920600, guid: 6b9f95553f42aba4fa5afb6c7b516d86, type: 3}
+    - {fileID: 5076000651844243063, guid: 6b9f95553f42aba4fa5afb6c7b516d86, type: 3}
+    - {fileID: -1573735132971126290, guid: 6b9f95553f42aba4fa5afb6c7b516d86, type: 3}
+    - {fileID: 8525802790303535824, guid: 6b9f95553f42aba4fa5afb6c7b516d86, type: 3}
+    - {fileID: -7956937329159220333, guid: 6b9f95553f42aba4fa5afb6c7b516d86, type: 3}
+    attackUp:
+    - {fileID: -6714481151385665651, guid: d63c3b1d592e7f3408de07bb02323462, type: 3}
+    - {fileID: -1957177415489668933, guid: d63c3b1d592e7f3408de07bb02323462, type: 3}
+    - {fileID: 7994063219723221559, guid: d63c3b1d592e7f3408de07bb02323462, type: 3}
+    - {fileID: -4110080466640082520, guid: d63c3b1d592e7f3408de07bb02323462, type: 3}
+    - {fileID: -4853956695563240472, guid: d63c3b1d592e7f3408de07bb02323462, type: 3}
+    - {fileID: -6169321170203284546, guid: d63c3b1d592e7f3408de07bb02323462, type: 3}
+    attackDown:
+    - {fileID: 1299165213602001734, guid: 32c358f3e08a0294f902aa893574d91e, type: 3}
+    - {fileID: 8418799579278756005, guid: 32c358f3e08a0294f902aa893574d91e, type: 3}
+    - {fileID: 7136158194724267370, guid: 32c358f3e08a0294f902aa893574d91e, type: 3}
+    - {fileID: 7736318272631837967, guid: 32c358f3e08a0294f902aa893574d91e, type: 3}
+    - {fileID: 6437509359479350432, guid: 32c358f3e08a0294f902aa893574d91e, type: 3}
+    - {fileID: -4749782666282327049, guid: 32c358f3e08a0294f902aa893574d91e, type: 3}
+    scale: 1
+    yOffset: 0.35
   dynamiteSprite: {fileID: -1267155252, guid: f025001959fb3c645b415aed31749b97, type: 3}
   houseDefinition: {fileID: 11400000, guid: 17620b2a2a30b994da6d73082f04260e, type: 2}
   towerDefinition: {fileID: 11400000, guid: 2c8969918fc38b24a84636b79e180770, type: 2}
+  houseRuin: {fileID: 92070869, guid: 25394ef9647ee1142b923fd4b55db968, type: 3}
+  towerRuin: {fileID: 1687285500, guid: 35105ec4438fbb44590c288d53b70de1, type: 3}
   strength: 0.75
   peaceDays: 35
   weightOfTimeDays: 15
@@ -461,15 +536,22 @@ MonoBehaviour:
   - {r: 0.478, g: 0.361, b: 0.227, a: 1}
   - {r: 0.353, g: 0.4, b: 0.314, a: 1}
   sizeRange: {x: 0.9, y: 1.1}
+  sameSizeForAll: 1
   motherChildTint: {r: 0.702, g: 0.255, b: 0.184, a: 1}
+  originalColors: 1
   regenDelay: 30
   fleeHealthShare: 0.2
   baseWalkSpeed: 2.4
   campRadiusBase: 4
   campRadiusPerHouse: 2.2
   campHouseGap: 3
+  campTowerExtraRadius: 2
+  campTowerGap: 3
+  towerPerchHeight: 1.8
+  towerPerchSpread: 0.5
   swampEase: 0.35
   torchIgnite: 0.15
+  torchIgniteBelow: 0.5
   torchBurnDC: 12
   torchWaterSeconds: 30
   throwDC: 10
@@ -522,7 +604,6 @@ MonoBehaviour:
     count: 2
     sides: 10
     bonus: 0
-  structureTint: {r: 0.353, g: 0.29, b: 0.227, a: 1}
   greatChiefAuraRadius: 6
   greatChiefAuraSave: 2
   judgementHealth:

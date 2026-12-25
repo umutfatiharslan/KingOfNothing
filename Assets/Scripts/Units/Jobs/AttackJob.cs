@@ -15,7 +15,8 @@ namespace KingOfNothing.Units
     /// milestones add their tricks: Combo, the counter after a block, Cleave and Lunge (Sword), Distance Keeper,
     /// Impale and Whirlwind (Spear), Double Arrow, Flaming Arrows and Arrow Rain (Archery), Harvest Bow (Farming 20).
     /// Hit XP = damage dealt; the one who hit most gets the target's HP when it falls. Hitting the dummy (Kukla)
-    /// teaches without danger.
+    /// as training teaches without danger: training never breaks it, every hit gives a little XP (at most three
+    /// soldiers on one dummy). An attack order (Saldır) hits it like any other building, so it can be torn down.
     /// </summary>
     public sealed class AttackJob : UnitJob
     {
@@ -44,7 +45,7 @@ namespace KingOfNothing.Units
 
         public override string Label => training
             ? $"{(current != null ? current.DisplayName : "Kukla")} ile çalışıyor"
-            : $"{(current != null ? current.DisplayName : $"{targets.Count} hedef")} saldırıyor";
+            : current != null ? $"Saldırıyor: {current.DisplayName}" : targets.Count > 1 ? $"Saldırıyor ({targets.Count} hedef)" : "Saldırıyor";
 
         public ICombatTarget Current => current;
         public override object TargetObject => current != null ? current : targets.Count > 0 ? targets[0] : null;
@@ -213,11 +214,27 @@ namespace KingOfNothing.Units
 
         // ------------------------------------------------------------------ melee
 
+        /// <summary>The training dummy (Kukla, a Scarecrow building): training hits only teach, attack orders harm it.</summary>
+        public static bool IsDummy(ICombatTarget t) => t is Building b && b.Type == BuildingType.Scarecrow;
+
+        /// <summary>A hit on the dummy: no damage; the soldier who hit gets a little XP (StatSettings.dummyHitXp).</summary>
+        public static void TrainOnDummy(Villager villager, StatType stat, ICombatTarget dummy)
+        {
+            if (dummy is Building b) HitShake.Play(b);
+            if (villager != null) villager.GainXp(stat, StatSettings.Current.dummyHitXp);
+        }
+
         void Strike(Unit unit, Villager villager, InteractionTool weapon, StatType stat, Vector2 aim)
         {
             var s = StatSettings.Current;
             var interaction = MapData.Instance != null ? MapData.Instance.Interaction : InteractionSettings.Fallback;
             if (interaction.hitLunge > 0f) unit.PlayLunge(aim, interaction.hitLunge);
+            if (training && IsDummy(current))
+            {
+                hitsOnCurrent++;
+                TrainOnDummy(villager, stat, current);
+                return;
+            }
             var hit = CombatRules.MakeHit(unit, current, weapon, false);
             hit.Training = false;
             var target = current;
@@ -376,11 +393,13 @@ namespace KingOfNothing.Units
                 if (pool.Count > 0) aim = pool[Dice.Range(0, pool.Count - 1)];
             }
             var hit = CombatRules.MakeHit(unit, aim, InteractionTool.Bow, true);
+            hit.Training = training;
             Arrow.Launch(from, aim, hit, unit, gameplay, 0f, DirectOrder);
             // Double Arrow (Archery 5): sometimes a second arrow right after
             if (villager != null && villager.Stats.Has(StatType.Archery, 5) && Dice.Chance(s.doubleArrowChance))
             {
                 var second = CombatRules.MakeHit(unit, current, InteractionTool.Bow, true);
+                second.Training = training;
                 Arrow.Launch(from + new Vector2(0f, 0.12f), current, second, unit, gameplay, 0.12f, DirectOrder);
             }
             hitsOnCurrent++;
@@ -612,8 +631,13 @@ namespace KingOfNothing.Units
         void Landed(Vector2 p)
         {
             if (!CombatTargets.Valid(target)) return;
-            int dealt = target.ReceiveHit(hit);
             var villager = shooter != null ? shooter.Villager : null;
+            if (hit.Training && AttackJob.IsDummy(target))
+            {
+                AttackJob.TrainOnDummy(villager, StatType.Archery, target);
+                return;
+            }
+            int dealt = target.ReceiveHit(hit);
             if (villager != null && dealt > 0)
             {
                 villager.GainXp(StatType.Archery, dealt);

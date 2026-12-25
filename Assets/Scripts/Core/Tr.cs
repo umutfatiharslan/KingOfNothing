@@ -3,6 +3,15 @@ namespace KingOfNothing.Core
     /// <summary>Turkish names used by the game's texts (all in-game text is Turkish; code stays English).</summary>
     public static class Tr
     {
+        /// <summary>The first letter in upper case, the Turkish way (i -> İ, ı -> I).</summary>
+        public static string Capitalize(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            char c = text[0];
+            string first = c == 'i' ? "İ" : c == 'ı' ? "I" : char.ToUpperInvariant(c).ToString();
+            return first + text.Substring(1);
+        }
+
         public static string Season(Season season)
         {
             switch (season)
@@ -19,7 +28,9 @@ namespace KingOfNothing.Core
             switch (phase)
             {
                 case DayPhase.Dawn: return "Şafak";
-                case DayPhase.Day: return "Gündüz";
+                case DayPhase.Day: return "Sabah";
+                case DayPhase.Noon: return "Öğle";
+                case DayPhase.Afternoon: return "Öğleden sonra";
                 case DayPhase.Dusk: return "Alacakaranlık";
                 default: return "Gece";
             }

@@ -31,6 +31,12 @@ namespace KingOfNothing.Game
         {
             // map objects this world put down (ruins, bones, lanterns, the Gruk scroll): a new game takes them away
             public List<PlacedObject> objects = new List<PlacedObject>();
+            // kon19: the giant skulls and bones of this world were checked (put down if missing) once
+            public bool giantsChecked;
+            // kon20: the cacti of the desert were put down (an older world gets them once)
+            public bool cactiChecked;
+            // kon23: the small bushes of the green land were put down (an older world gets them once)
+            public bool smallBushesChecked;
         }
 
         [Serializable]
@@ -54,11 +60,9 @@ namespace KingOfNothing.Game
             hooked = true;
             WorldFeatures.Loaded += Populate;
             CharacterSave.Saving += data => data.Set("worldGen", JsonUtility.ToJson(st));
-            CharacterSave.Loaded += data =>
-            {
-                var json = data.Get("worldGen");
-                st = string.IsNullOrEmpty(json) ? new State() : JsonUtility.FromJson<State>(json) ?? new State();
-            };
+            CharacterSave.Loaded += ReadState;
+            // the new game that follows takes the objects of that world away
+            CharacterSave.Discarded += ReadState;
             CharacterSave.NewGameStarted += () =>
             {
                 RemoveWorldObjects();
@@ -66,6 +70,12 @@ namespace KingOfNothing.Game
                 // the beings of the old world go with it
                 foreach (var m in MercyBeing.AllMercy.ToArray()) if (m != null) UnityEngine.Object.Destroy(m.gameObject);
             };
+        }
+
+        static void ReadState(CharacterSave.Data data)
+        {
+            var json = data.Get("worldGen");
+            st = string.IsNullOrEmpty(json) ? new State() : JsonUtility.FromJson<State>(json) ?? new State();
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -81,6 +91,187 @@ namespace KingOfNothing.Game
         {
             foreach (var p in WorldFeatures.FindAll(FeatureKeys.Mercy))
                 MercyBeing.Create((MercyKind)Mathf.Clamp(p.index, 0, 2), p.Center);
+            // a few seconds later, when the map's objects are all back
+            if (!st.giantsChecked || !st.cactiChecked || !st.smallBushesChecked) GiantsCheck.Schedule();
+        }
+
+        /// <summary>Runs EnsureGiants a few real seconds after a world was loaded or made.</summary>
+        class GiantsCheck : MonoBehaviour
+        {
+            float at;
+
+            public static void Schedule()
+            {
+                var c = FindAnyObjectByType<GiantsCheck>();
+                if (c == null) c = new GameObject("Giants Check").AddComponent<GiantsCheck>();
+                c.at = Time.unscaledTime + 3f;
+            }
+
+            void Update()
+            {
+                if (Time.unscaledTime < at) return;
+                EnsureGiants();
+                EnsureCacti();
+                EnsureSmallBushes();
+                Destroy(gameObject);
+            }
+        }
+
+        /// <summary>
+        /// A world without giant skulls or giant bones (made before they could be placed, or every place was
+        /// overgrown) gets them now: the skulls, the bones and the Giant Bone Field are put down where they fit,
+        /// clearing the nature in their way.
+        /// </summary>
+        static void EnsureGiants()
+        {
+            var map = MapData.Instance;
+            if (st.giantsChecked || map == null || !map.IsReady || !WorldFeatures.Generated) return;
+            st.giantsChecked = true;
+            var s = S;
+            bool skulls = false, bones = false;
+            var all = new List<WorldObject>();
+            map.CollectObjects(new RectInt(0, 0, map.Width, map.Height), all);
+            foreach (var o in all)
+            {
+                if (o == null || o.Definition == null) continue;
+                if (o.Definition == s.giantSkullDefinition) skulls = true;
+                if (o.Definition == s.giantBonePileDefinition || o.Definition == s.giantBone2Definition) bones = true;
+            }
+            if (skulls && bones) return;
+            rng = new System.Random(Environment.TickCount);
+            used.Clear();
+            var start = Settlement.Center;
+            used.Add(start);
+            foreach (var f in WorldFeatures.FindAll(FeatureKeys.Ruin)) used.Add(f.Center);
+            PlaceBones(map, start, !skulls, !bones);
+            Debug.Log("[WorldFeatures] Giant skulls / giant bones were missing in this world: they are placed now.");
+        }
+
+        static bool IsCactus(WorldObject o)
+        {
+            var defs = S.cactusDefinitions;
+            if (o == null || o.Definition == null || defs == null) return false;
+            foreach (var d in defs) if (d != null && d == o.Definition) return true;
+            return false;
+        }
+
+        static bool IsDesert(MapData map, Vector2Int c) => map.InBounds(c) && map.IsLand(c) && HasTag(map, c, BiomeTags.Arid);
+
+        /// <summary>Cacti grow only in the desert: scattered on its free sand, never two side by side.</summary>
+        static void PlaceCacti(MapData map)
+        {
+            var s = S;
+            var defs = new List<SpawnableDefinition>();
+            if (s.cactusDefinitions != null) foreach (var d in s.cactusDefinitions) if (d != null) defs.Add(d);
+            if (defs.Count == 0 || s.cactiPer100DesertCells <= 0f) return;
+            float chance = s.cactiPer100DesertCells / 100f;
+            for (int y = 1; y < map.Height - 1; y++)
+            for (int x = 1; x < map.Width - 1; x++)
+            {
+                var c = new Vector2Int(x, y);
+                if (!IsDesert(map, c) || Next(0f, 1f) > chance) continue;
+                if (map.GetObjectAt(c) != null || map.IsAreaBlocked(new RectInt(c, Vector2Int.one))) continue;
+                bool near = false;
+                for (int dy = -1; dy <= 1 && !near; dy++)
+                for (int dx = -1; dx <= 1 && !near; dx++)
+                    if ((dx != 0 || dy != 0) && IsCactus(map.GetObjectAt(new Vector2Int(x + dx, y + dy)))) near = true;
+                if (near) continue;
+                var def = defs[rng.Next(defs.Count)];
+                Track(WorldObjectFactory.Create(def, c, new Vector2(Next(-0.15f, 0.15f), Next(-0.1f, 0.1f)), null, map));
+            }
+        }
+
+        /// <summary>Small bushes (the frozen map has none): one to three together on the free green land (no desert, swamp or rock).</summary>
+        static void PlaceSmallBushes(MapData map)
+        {
+            var s = S;
+            var defs = new List<SpawnableDefinition>();
+            if (s.smallBushDefinitions != null) foreach (var d in s.smallBushDefinitions) if (d != null) defs.Add(d);
+            if (defs.Count == 0 || s.smallBushesPer1000Cells <= 0f) return;
+            // about two bushes a spot
+            float chance = s.smallBushesPer1000Cells / 2000f;
+            for (int y = 2; y < map.Height - 2; y++)
+            for (int x = 2; x < map.Width - 2; x++)
+            {
+                if (rng.NextDouble() > chance) continue;
+                int n = rng.Next(1, 4);
+                for (int i = 0; i < n; i++)
+                {
+                    var c = new Vector2Int(x + rng.Next(-1, 2), y + rng.Next(-1, 2));
+                    if (!map.IsLand(c) || HasTag(map, c, BiomeTags.Arid) || HasTag(map, c, BiomeTags.Wet) || HasTag(map, c, BiomeTags.Rocky)) continue;
+                    if (map.GetObjectAt(c) != null || map.IsAreaBlocked(new RectInt(c, Vector2Int.one))) continue;
+                    Track(WorldObjectFactory.Create(defs[rng.Next(defs.Count)], c, new Vector2(Next(-0.15f, 0.15f), Next(-0.1f, 0.1f)), null, map));
+                }
+            }
+        }
+
+        /// <summary>An older world gets its small bushes once.</summary>
+        static void EnsureSmallBushes()
+        {
+            var map = MapData.Instance;
+            if (st.smallBushesChecked || map == null || !map.IsReady || !WorldFeatures.Generated) return;
+            st.smallBushesChecked = true;
+            rng = new System.Random(Environment.TickCount);
+            PlaceSmallBushes(map);
+            Debug.Log("[WorldFeatures] The green land of this world got its small bushes.");
+        }
+
+        /// <summary>An older world gets its desert cacti once; a cactus outside the desert goes.</summary>
+        static void EnsureCacti()
+        {
+            var map = MapData.Instance;
+            if (st.cactiChecked || map == null || !map.IsReady || !WorldFeatures.Generated) return;
+            st.cactiChecked = true;
+            var all = new List<WorldObject>();
+            map.CollectObjects(new RectInt(0, 0, map.Width, map.Height), all);
+            bool any = false;
+            foreach (var o in all)
+            {
+                if (!IsCactus(o)) continue;
+                if (!IsDesert(map, o.Cell)) o.Remove();
+                else any = true;
+            }
+            if (any) return;
+            rng = new System.Random(Environment.TickCount);
+            PlaceCacti(map);
+            Debug.Log("[WorldFeatures] The desert of this world got its cacti.");
+        }
+
+        /// <summary>
+        /// A free place for a big object: the footprint and a cell around it on land, nothing but nature in the way
+        /// (trees, bushes, rocks, decorations are cleared). Returns the footprint's corner cell.
+        /// </summary>
+        static bool FindBigPlace(MapData map, Vector2 from, float minDist, float maxDist, float spacing, Vector2Int footprint, out Vector2Int cell, int tries = 400)
+        {
+            var found = new List<WorldObject>();
+            for (int i = 0; i < tries; i++)
+            {
+                float a = Next(0f, Mathf.PI * 2f);
+                float d = Next(minDist, Mathf.Max(minDist + 1f, maxDist));
+                var p = from + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * d;
+                var c = MapData.WorldToCell(p) - new Vector2Int(footprint.x / 2, 0);
+                var room = new RectInt(c.x - 1, c.y - 1, footprint.x + 2, footprint.y + 2);
+                bool ok = map.InBounds(new Vector2Int(room.xMin, room.yMin)) && map.InBounds(new Vector2Int(room.xMax - 1, room.yMax - 1));
+                for (int y = room.yMin; ok && y < room.yMax; y++)
+                for (int x = room.xMin; ok && x < room.xMax; x++)
+                    if (!map.IsLand(new Vector2Int(x, y))) ok = false;
+                if (!ok) continue;
+                bool near = false;
+                foreach (var u in used)
+                    if ((u - p).sqrMagnitude < spacing * spacing) { near = true; break; }
+                if (near) continue;
+                found.Clear();
+                map.CollectObjects(room, found);
+                foreach (var o in found)
+                    if (o != null && !SitePlacement.IsNature(o)) { ok = false; break; }
+                if (!ok) continue;
+                foreach (var o in found) if (o != null && !o.IsCarried) o.Remove();
+                cell = c;
+                used.Add(MapData.CellCenter(c));
+                return true;
+            }
+            cell = default;
+            return false;
         }
 
         /// <summary>The map objects of the previous world go with it (the edited map would keep them otherwise).</summary>
@@ -126,6 +317,10 @@ namespace KingOfNothing.Game
             PlaceRuins(map, start);
             PlaceBones(map, start);
             PlaceSkulls(map, start);
+            PlaceCacti(map);
+            st.cactiChecked = true;
+            PlaceSmallBushes(map);
+            st.smallBushesChecked = true;
             PlaceLanterns(map, start);
             PlaceGruk(map, start);
             PlaceCamps(map, start);
@@ -258,7 +453,16 @@ namespace KingOfNothing.Game
                         cell = MapData.WorldToCell(p) - new Vector2Int(def.Footprint.x / 2, 0);
                         found = SitePlacement.Fits(map, def, cell, s.ruinEdgeDistance, taken);
                     }
+                    // the land is overgrown: the old kingdom had cleared its place once, the trees and rocks there go
+                    bool clearing = false;
+                    for (int t = 0; t < 40 && !found; t++)
+                    {
+                        var p = center + new Vector2(Next(-1f, 1f), Next(-1f, 1f)) * spread;
+                        cell = MapData.WorldToCell(p) - new Vector2Int(def.Footprint.x / 2, 0);
+                        found = clearing = SitePlacement.FitsClearing(map, def, cell, s.ruinEdgeDistance, taken);
+                    }
                     if (!found) continue;
+                    if (clearing) SitePlacement.ClearRoom(map, def, cell);
                     SitePlacement.ClearFootprint(map, def, cell);
                     var b = Track(WorldObjectFactory.Create(def, cell, Vector2.zero, null, map)) as Building;
                     if (b == null) continue;
@@ -270,15 +474,25 @@ namespace KingOfNothing.Game
                 bool anyRuined = false;
                 foreach (var b in placed)
                     if (Next(0f, 1f) < s.ruinDestroyedShare && b.SetRuined()) anyRuined = true;
-                if (!anyRuined) placed[rng.Next(placed.Count)].SetRuined();
+                // (a kind that has no destroyed look cannot be ruined: the next one is tried)
+                if (!anyRuined)
+                {
+                    int first = rng.Next(placed.Count);
+                    for (int q = 0; q < placed.Count && !anyRuined; q++) anyRuined = placed[(first + q) % placed.Count].SetRuined();
+                }
                 float radius = spread + 3f;
                 WorldFeatures.Add(FeatureKeys.Ruin, "Terk Edilmiş Yerleşke", center, radius);
                 AbandonedKingdoms.Add(center, radius, placed);
                 // by the water: a bridge across a narrow water, or a short pier (whole or broken)
                 if (bridgeH != null && bridgeV != null) PlaceWaterside(map, center, radius + 4f, bridgeH, bridgeV);
-                // a goblin camp near some abandoned kingdoms
-                if (rng.Next(20) + 1 >= s.ruinCampMin && FindPoint(map, center, 12f, 25f, 8f, out var campAt))
-                    GoblinCamps.Create(campAt, Mathf.Max(1, Roll(new DiceSpec(1, 4, 1))), rng);
+                // a goblin camp near some abandoned kingdoms: only in a swamp, never near the kingdom
+                if (rng.Next(20) + 1 >= s.ruinCampMin)
+                {
+                    int houses = Mathf.Max(1, Roll(new DiceSpec(1, 4, 1)));
+                    float campRadius = CampRadius(houses);
+                    if (FindPoint(map, center, 12f, 25f, 8f, out var campAt, c => CampFits(map, c, campRadius, start)))
+                        PlaceCamp(map, campAt, houses);
+                }
             }
         }
 
@@ -352,36 +566,48 @@ namespace KingOfNothing.Game
             }
         }
 
-        static void PlaceBones(MapData map, Vector2 start)
+        static void PlaceBones(MapData map, Vector2 start) => PlaceBones(map, start, true, true);
+
+        static void PlaceBones(MapData map, Vector2 start, bool skulls, bool giantBones)
         {
             var s = S;
             float far = MaxDistance(map) * 0.6f;
-            if (s.giantSkullDefinition != null)
+            if (skulls && s.giantSkullDefinition != null)
             {
-                int n = Roll(s.giantSkulls);
+                int n = Mathf.Max(1, Roll(s.giantSkulls));
                 for (int i = 0; i < n; i++)
-                    if (FindPoint(map, start, 30f, far, 10f, out var p, null, 300, s.giantSkullDefinition.Footprint))
-                    {
-                        Track(WorldObjectFactory.Create(s.giantSkullDefinition, MapData.WorldToCell(p), Vector2.zero, null, map));
-                        WorldFeatures.Add(FeatureKeys.GiantSkull, "Dev Kafatası", p, 2f);
-                    }
+                {
+                    var fp = s.giantSkullDefinition.Footprint;
+                    // a free place first, else an overgrown one cleared for it
+                    Vector2Int cell;
+                    if (FindPoint(map, start, 30f, far, 10f, out var p, null, 300, fp)) cell = MapData.WorldToCell(p);
+                    else if (!FindBigPlace(map, start, 30f, far, 10f, fp, out cell)) continue;
+                    var o = Track(WorldObjectFactory.Create(s.giantSkullDefinition, cell, Vector2.zero, null, map));
+                    if (o != null) WorldFeatures.Add(FeatureKeys.GiantSkull, "Dev Kafatası", o.GroundPoint, 2f);
+                }
             }
             var bones = new List<SpawnableDefinition>();
             if (s.giantBonePileDefinition != null) bones.Add(s.giantBonePileDefinition);
             if (s.giantBone2Definition != null) bones.Add(s.giantBone2Definition);
-            if (bones.Count == 0) return;
-            int count = Roll(s.giantBonePiles);
+            if (bones.Count == 0 || !giantBones) return;
+            int count = Mathf.Max(1, Roll(s.giantBonePiles));
             for (int i = 0; i < count; i++)
             {
                 var def = bones[rng.Next(bones.Count)];
-                if (FindPoint(map, start, 25f, far, 10f, out var p, null, 300, def.Footprint))
-                {
-                    Track(WorldObjectFactory.Create(def, MapData.WorldToCell(p), Vector2.zero, null, map));
-                    WorldFeatures.Add(FeatureKeys.GiantBonePile, "Dev Kemik", p, 2f);
-                }
+                Vector2Int cell;
+                if (FindPoint(map, start, 25f, far, 10f, out var p, null, 300, def.Footprint)) cell = MapData.WorldToCell(p);
+                else if (!FindBigPlace(map, start, 25f, far, 10f, def.Footprint, out cell)) continue;
+                var o = Track(WorldObjectFactory.Create(def, cell, Vector2.zero, null, map));
+                if (o != null) WorldFeatures.Add(FeatureKeys.GiantBonePile, "Dev Kemik", o.GroundPoint, 2f);
             }
             // The Giant Bone Field: one place made only of giant bones
-            if (!FindPoint(map, start, s.boneFieldMinDistance, far, s.boneFieldRadius + 10f, out var field, null, 400)) return;
+            Vector2 field;
+            if (!FindPoint(map, start, s.boneFieldMinDistance, far, s.boneFieldRadius + 10f, out field, null, 400))
+            {
+                // every free place is taken or overgrown: an overgrown one is cleared for it (no world without it)
+                if (!FindBigPlace(map, start, s.boneFieldMinDistance, far, s.boneFieldRadius + 2f, new Vector2Int(4, 3), out var fieldCell, 1500)) return;
+                field = MapData.CellCenter(fieldCell);
+            }
             WorldFeatures.Add(FeatureKeys.BoneField, "Dev Kemik Mezarlığı", field, s.boneFieldRadius);
             int wanted = Mathf.Max(5, Roll(s.boneFieldBones));
             int placed = 0;
@@ -391,11 +617,21 @@ namespace KingOfNothing.Game
                 var p = field + new Vector2(Next(-1f, 1f), Next(-1f, 1f)) * s.boneFieldRadius;
                 var c = MapData.WorldToCell(p);
                 var area = new RectInt(c, def.Footprint);
-                if (!map.InBounds(c) || !map.InBounds(c + def.Footprint) || map.IsAreaBlocked(area)) continue;
+                if (!map.InBounds(c) || !map.InBounds(c + def.Footprint)) continue;
+                bool land = true;
+                for (int y = area.yMin; land && y < area.yMax; y++)
+                for (int x = area.xMin; land && x < area.xMax; x++)
+                    if (!map.IsLand(new Vector2Int(x, y))) land = false;
+                if (!land) continue;
                 // a cell of room around every bone (they never overlap)
                 var around = new List<WorldObject>();
                 map.CollectObjects(new RectInt(c.x - 1, c.y - 1, def.Footprint.x + 2, def.Footprint.y + 2), around);
                 if (around.Exists(o => o != null && o.Definition != null && (o.Definition.Kind == WorldObjectKind.Bone || o.Definition.Kind == WorldObjectKind.Skull))) continue;
+                // the field is bare: trees, bushes and rocks on the bone's place go; anything else keeps it free
+                if (around.Exists(o => o != null && !SitePlacement.IsNature(o) && area.Overlaps(new RectInt(o.Cell, o.Footprint)))) continue;
+                foreach (var o in around)
+                    if (o != null && !o.IsCarried && SitePlacement.IsNature(o) && area.Overlaps(new RectInt(o.Cell, o.Footprint))) o.Remove();
+                if (map.IsAreaBlocked(area)) continue;
                 Track(WorldObjectFactory.Create(def, c, Vector2.zero, null, map));
                 placed++;
             }
@@ -464,20 +700,79 @@ namespace KingOfNothing.Game
             }
         }
 
+        /// <summary>
+        /// The goblin camps live only inside swamps: the whole village circle (houses and towers) stands on swamp
+        /// ground, and the camp is at least campMinStartDistance cells from the kingdom. A camp that finds no swamp
+        /// place is not put down at all.
+        /// </summary>
         static void PlaceCamps(MapData map, Vector2 start)
         {
             var s = S;
             float far = MaxDistance(map) * 0.7f;
+            float whole = MaxDistance(map);
             void Camps(DiceSpec count, float minDistance, int housesMin, int housesMax)
             {
                 int n = Roll(count);
+                float min = Mathf.Max(minDistance, s.campMinStartDistance);
                 for (int i = 0; i < n; i++)
-                    if (FindPoint(map, start, minDistance, far, 25f, out var p))
-                        GoblinCamps.Create(p, rng.Next(housesMin, housesMax + 1), rng);
+                {
+                    int houses = rng.Next(housesMin, housesMax + 1);
+                    float radius = CampRadius(houses);
+                    // the usual distance first, then any swamp of the world far enough from the kingdom
+                    if (FindPoint(map, start, min, far, 25f, out var p, c => CampFits(map, c, radius, start), 600) ||
+                        FindPoint(map, start, s.campMinStartDistance, whole, 20f, out p, c => CampFits(map, c, radius, start), 1500))
+                        PlaceCamp(map, p, houses);
+                    else Debug.Log("[WorldFeatures] No swamp place found for a goblin camp: it is left out.");
+                }
             }
             Camps(s.campsSmall, s.campsSmallDistance, 2, 5);
             Camps(s.campsOba, s.campsObaDistance, G.obaAtHouses, G.obaAtHouses + 5);
             Camps(s.campsGreat, s.campsGreatDistance, G.greatObaAtHouses, G.greatObaAtHouses + 7);
+        }
+
+        static float CampRadius(int houses) => G.campRadiusBase + G.campRadiusPerHouse * Mathf.Sqrt(Mathf.Max(1, houses)) + G.campTowerExtraRadius + 1f;
+
+        static bool IsSwamp(MapData map, Vector2Int c) => map.InBounds(c) && HasTag(map, c, BiomeTags.Wet);
+
+        /// <summary>The camp's whole circle is swamp (water pools of the swamp count) and it is far from the kingdom.</summary>
+        static bool CampFits(MapData map, Vector2Int center, float radius, Vector2 start)
+        {
+            var s = S;
+            var p = MapData.CellCenter(center);
+            if ((p - start).sqrMagnitude < s.campMinStartDistance * s.campMinStartDistance) return false;
+            if (!IsSwamp(map, center)) return false;
+            int r = Mathf.CeilToInt(radius);
+            int total = 0, swamp = 0, land = 0;
+            for (int y = -r; y <= r; y += 2)
+            for (int x = -r; x <= r; x += 2)
+            {
+                if (x * x + y * y > r * r) continue;
+                var c = new Vector2Int(center.x + x, center.y + y);
+                total++;
+                if (!IsSwamp(map, c)) continue;
+                swamp++;
+                if (map.IsLand(c)) land++;
+            }
+            if (total == 0) return false;
+            // every sample in the swamp (the share is Inspector tunable), and enough firm ground for the houses
+            return swamp >= total * s.campSwampShare && land >= total * 0.45f;
+        }
+
+        /// <summary>The camp's data, and a clearing in the swamp for its houses and towers (trees, bushes, rocks go).</summary>
+        static void PlaceCamp(MapData map, Vector2 at, int houses)
+        {
+            GoblinCamps.Create(at, houses, rng);
+            float radius = CampRadius(houses);
+            var c0 = MapData.WorldToCell(at);
+            int r = Mathf.CeilToInt(radius);
+            var found = new List<WorldObject>();
+            map.CollectObjects(new RectInt(c0.x - r, c0.y - r, r * 2 + 1, r * 2 + 1), found);
+            foreach (var o in found)
+            {
+                if (o == null || o.IsCarried || o is Building) continue;
+                if (((Vector2)o.GroundPoint - at).sqrMagnitude > radius * radius) continue;
+                if (SitePlacement.IsNature(o)) o.Remove();
+            }
         }
 
         static void PlaceBosses(MapData map, Vector2 start)

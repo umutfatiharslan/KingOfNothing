@@ -170,6 +170,8 @@ namespace KingOfNothing.Goblins
 
         static Goblin Create(Vector2 position)
         {
+            // never in water or inside something (the camps stand in the swamp)
+            position = Standable(position);
             var go = new GameObject("Goblin");
             go.transform.position = new Vector3(position.x, position.y, 0f);
             var g = go.AddComponent<Goblin>();
@@ -283,7 +285,7 @@ namespace KingOfNothing.Goblins
         }
 
         /// <summary>The drawn size: x1 for everyone (GoblinSettings.sameSizeForAll), else the rolled size times the size of its kind.</summary>
-        float BodyScale => S.sameSizeForAll ? 1f : size * (Block != null ? Block.scale : 1f);
+        public float BodyScale => S.sameSizeForAll ? 1f : size * (Block != null ? Block.scale : 1f);
 
         public void SetSize(float value)
         {
@@ -325,6 +327,7 @@ namespace KingOfNothing.Goblins
             }
             GiftEffects.Tick(this, Time.deltaTime);
             UpdateMovement(Time.deltaTime);
+            KeepApart(Time.deltaTime);
             UpdateVisual(Time.deltaTime);
         }
 
@@ -346,7 +349,10 @@ namespace KingOfNothing.Goblins
                     w = Mathf.Max(w, b.size.x * 0.45f);
                     h = Mathf.Max(h, (b.max.y - p.y) * 0.75f);
                 }
-                return new Rect(p.x - w * 0.5f, p.y - 0.15f, w, h + 0.1f);
+                // a watcher on a tower is hit (and clicked) up on the deck
+                float up = PerchHeight;
+                if (drawn != null && drawn.sprite != null && up > 0f) h = Mathf.Max(0.9f * BodyScale, (drawn.bounds.max.y - p.y - up) * 0.75f);
+                return new Rect(p.x - w * 0.5f, p.y - 0.15f + up, w, h + 0.1f);
             }
         }
         public Vector2 GroundPoint => transform.position;
@@ -440,21 +446,17 @@ namespace KingOfNothing.Goblins
             var block = Block;
             var map = MapData.Instance;
             var c = CharacterSettings.Current;
-            // Bones (40% a small bone, 10% a skull; chiefs both)
-            if (map != null && block != null)
-            {
-                var cell = MapData.WorldToCell(transform.position);
-                var drops = new List<DropEntry>();
-                if (c.smallBone != null && Dice.Chance(block.boneChance)) drops.Add(new DropEntry(c.smallBone, 1));
-                if (c.skull != null && Dice.Chance(block.skullChance)) drops.Add(new DropEntry(c.skull, 1));
-                if (drops.Count > 0) ItemDropper.Drop(drops, new RectInt(cell, Vector2Int.one), null, map);
-            }
+            // Bones (40% a small bone, 60% a skull; chiefs both). Only a falling skull shows the death animation
+            bool skull = map != null && block != null && c.skull != null && Dice.Chance(block.skullChance);
+            if (skull) Remains.LeaveSkull(GroundPoint, map);
+            if (map != null && block != null && Dice.Chance(block.boneChance)) Remains.LeaveBones(1, GroundPoint, map);
             GoblinKnowledge.CountKill(this);
             GoblinCards.Remember(this);
             KingOfNothing.Special.OldestTale.NotifyDeath(maxHealth, 0f);
             GiftEffects.OnDeath(this, killer);
             Died?.Invoke(this, killer);
-            Effects.Play(FxKind.Dust, transform.position, 0.9f, new Color(0.6f, 0.65f, 0.5f, 0.9f));
+            // the others vanish in a cloud of dust
+            if (!skull) Effects.Play(FxKind.Dust, transform.position, 0.9f, new Color(0.6f, 0.65f, 0.5f, 0.9f));
             Destroy(gameObject);
         }
 

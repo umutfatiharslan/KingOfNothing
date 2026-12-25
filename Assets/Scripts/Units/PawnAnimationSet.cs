@@ -55,6 +55,9 @@ namespace KingOfNothing.Units
         [Header("Tools (walking to / working on an object)")]
         public List<ToolAnimations> tools = new List<ToolAnimations>();
 
+        [Header("Playing music (the bard: Bard_Sing)")]
+        public Sprite[] sing = new Sprite[0];
+
         [Header("Guard (blocking a hit)")]
         public Sprite[] guard = new Sprite[0];
 
@@ -66,12 +69,36 @@ namespace KingOfNothing.Units
         public Sprite[] idleMeat = new Sprite[0];
         public Sprite[] runMeat = new Sprite[0];
 
+        [Header("Holding an item above the head (Pawn_Holding_Item / Pawn_Run_Holding_Item)")]
+        [Tooltip("Both hands up: used for every carried or inventory item except wood and gold (bread, meat, fish...). The item's own picture is drawn above the head.")]
+        public Sprite[] holdIdle = new Sprite[0];
+        public Sprite[] holdRun = new Sprite[0];
+        [Tooltip("Where the held item is drawn: from the body's middle, in world units (x towards the facing side).")]
+        public Vector2 heldItemOffset = new Vector2(0f, 0.42f);
+        [Tooltip("The held item's picture is scaled so its longer side is this long (world units).")]
+        [Min(0.05f)] public float heldItemSize = 0.42f;
+
+        /// <summary>The animations of a tool; a set without a hoe digs with its pickaxe.</summary>
         public ToolAnimations ForTool(InteractionTool tool)
+        {
+            var entry = Exactly(tool);
+            return entry == null && tool == InteractionTool.Hoe ? Exactly(InteractionTool.Pickaxe) : entry;
+        }
+
+        /// <summary>The set's own entry of the tool, or null.</summary>
+        public ToolAnimations Exactly(InteractionTool tool)
         {
             if (tool == InteractionTool.Auto) return null;
             foreach (var t in tools)
                 if (t != null && t.tool == tool) return t;
             return null;
+        }
+
+        /// <summary>Idle / run frames while holding an item above the head (null if the set has none).</summary>
+        public Sprite[] Holding(bool moving)
+        {
+            var frames = moving && holdRun != null && holdRun.Length > 0 ? holdRun : holdIdle;
+            return frames != null && frames.Length > 0 ? frames : null;
         }
 
         /// <summary>Idle / run frames while carrying a resource (null if the pawn has no sprite for it).</summary>
@@ -92,7 +119,7 @@ namespace KingOfNothing.Units
 #if UNITY_EDITOR
         public ToolAnimations EditorSetTool(InteractionTool tool, Sprite[] idleFrames, Sprite[] runFrames, Sprite[] interactFrames)
         {
-            var entry = ForTool(tool);
+            var entry = Exactly(tool);
             if (entry == null)
             {
                 entry = new ToolAnimations { tool = tool };

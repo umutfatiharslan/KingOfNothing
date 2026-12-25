@@ -19,7 +19,6 @@ namespace KingOfNothing.Characters
         public const string RottenFood = "Depodan gelen koku midemi bulandırdı.";
         public const string Night = "Güneşi en son ne zaman gördüm?";
         public const string RainWeary = "Yine mi yağmur?";
-        public const string HearthCold = "Ocak söndü, ev buz gibi.";
         public const string Homeless = "Başımı sokacak bir çatım yok.";
         public const string NewHome = "Artık başımı sokacak bir evim var.";
         public const string EscortThanks = "Yolcular ulaştı; tüccar elimi sıktı.";

@@ -48,7 +48,7 @@ namespace KingOfNothing.Interaction
         {
             KingOfNothing.Characters.VillagerRole.Villager, KingOfNothing.Characters.VillagerRole.Warrior,
             KingOfNothing.Characters.VillagerRole.Lancer, KingOfNothing.Characters.VillagerRole.Archer,
-            KingOfNothing.Characters.VillagerRole.Priest,
+            KingOfNothing.Characters.VillagerRole.Priest, KingOfNothing.Characters.VillagerRole.Bard,
         };
         const int WindowId = 0x4B4F4E;
 
@@ -74,6 +74,7 @@ namespace KingOfNothing.Interaction
         string eventMessage;
         SpriteRenderer placeGhost;
         Vector2 paletteScroll;
+        string paletteFilter = "";
         Rect windowRect = new Rect(10, 52, 330, 120);
         bool confirmReset;
         float confirmResetUntil;
@@ -254,14 +255,16 @@ namespace KingOfNothing.Interaction
         {
             get
             {
-                var palette = generator != null ? generator.DeveloperPalette : null;
+                var palette = generator != null ? generator.FullDeveloperPalette() : null;
                 int count = palette != null ? palette.Count : 0;
                 if (sortedPalette == null || paletteSourceCount != count)
                 {
                     paletteSourceCount = count;
                     sortedPalette = new List<SpawnableDefinition>();
                     if (palette != null) foreach (var d in palette) if (d != null) sortedPalette.Add(d);
-                    sortedPalette.Sort((a, b) => string.Compare(a.DisplayName, b.DisplayName, System.StringComparison.OrdinalIgnoreCase));
+                    // Turkish alphabetical order (Ç after C, Ş after S, İ after I...)
+                    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR").CompareInfo;
+                    sortedPalette.Sort((a, b) => tr.Compare(a.DisplayName, b.DisplayName, System.Globalization.CompareOptions.IgnoreCase));
                 }
                 return sortedPalette;
             }
@@ -327,7 +330,18 @@ namespace KingOfNothing.Interaction
                 return;
             }
             var role = SpawnRoles[Mathf.Clamp(spawnRole, 0, SpawnRoles.Length - 1)];
-            var villager = spawner.SpawnVillager(role, world);
+            KingOfNothing.Characters.Villager villager;
+            if (role == KingOfNothing.Characters.VillagerRole.Bard)
+            {
+                // the Bard (Ozan): one in the world, with his playing
+                villager = spawner.SpawnVillager(role, world, KingOfNothing.Characters.VillagerOrigin.Free, "Ozan");
+                if (villager != null)
+                {
+                    KingOfNothing.Special.Ozan.Attach(villager);
+                    KingOfNothing.Game.GameSession.SetFlag("ozan_joined");
+                }
+            }
+            else villager = spawner.SpawnVillager(role, world);
             if (villager != null && logActions) Debug.Log($"[Dev] Added {villager.DisplayName} ({role})");
         }
 
@@ -586,7 +600,7 @@ namespace KingOfNothing.Interaction
                 if (GUILayout.Button("Haritayı orijinale döndür")) 
                 {
                     confirmReset = true;
-                    confirmResetUntil = Time.unscaledTime + 5f;
+                    confirmResetUntil = Time.unscaledTime + 15f;
                 }
             }
             else
@@ -615,7 +629,7 @@ namespace KingOfNothing.Interaction
                 if (GUILayout.Button(new GUIContent("Yeni oyun başlat", KingOfNothing.Characters.CharacterSave.FilePath)))
                 {
                     confirmCharacters = true;
-                    confirmCharactersUntil = Time.unscaledTime + 5f;
+                    confirmCharactersUntil = Time.unscaledTime + 15f;
                 }
             }
             else
@@ -675,9 +689,18 @@ namespace KingOfNothing.Interaction
                 return;
             }
             if (placeDefinition == null || !palette.Contains(placeDefinition)) placeDefinition = palette[0];
+            using (new GUILayout.HorizontalScope())
+            {
+                GUILayout.Label("Ara:", GUILayout.Width(34f));
+                paletteFilter = GUILayout.TextField(paletteFilter ?? "");
+                if (GUILayout.Button("x", GUILayout.Width(22f))) paletteFilter = "";
+            }
+            string filter = string.IsNullOrEmpty(paletteFilter) ? null : paletteFilter.Trim();
+            var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
             paletteScroll = GUILayout.BeginScrollView(paletteScroll, GUILayout.Height(220));
             foreach (var definition in palette)
             {
+                if (filter != null && tr.CompareInfo.IndexOf(definition.DisplayName, filter, System.Globalization.CompareOptions.IgnoreCase) < 0) continue;
                 bool on = GUILayout.Toggle(definition == placeDefinition, definition.DisplayName, "Button");
                 if (on) placeDefinition = definition;
             }
@@ -766,9 +789,9 @@ namespace KingOfNothing.Interaction
             }
             using (new GUILayout.HorizontalScope())
             {
-                if (GUILayout.Button("Gülen Şövalye"))
+                if (GUILayout.Button("Gülümseyen Şövalye"))
                     eventMessage = KingOfNothing.Special.SmilingKnight.IsPresent ? "Şövalye zaten burada." :
-                        KingOfNothing.Special.SmilingKnight.Arrive() ? "Gülen Şövalye geldi." : "Şövalye gelemedi.";
+                        KingOfNothing.Special.SmilingKnight.Arrive() ? "Gülümseyen Şövalye geldi." : "Şövalye gelemedi.";
                 if (GUILayout.Button("Goblin akını"))
                     eventMessage = KingOfNothing.Goblins.GoblinDirector.DeveloperRaid() != null ? "Goblin akını yola çıktı." : "Akın için yer bulunamadı.";
             }

@@ -217,6 +217,7 @@ namespace KingOfNothing.World
             ClearGenerated();
             palette = null;
             spawnablesById = null;
+            settingsSearched = false;
 
             var watch = System.Diagnostics.Stopwatch.StartNew();
             var snapshot = useOriginalMap ? LoadOrBakeOriginal(seed, progress) : CreateSnapshot(seed, progress);
@@ -421,6 +422,18 @@ namespace KingOfNothing.World
             }
         }
 
+        /// <summary>
+        /// Everything the developer Place tool can put down: the map palette plus every item the settings know (bread,
+        /// seeds, nectars, cacti, torches, skulls, meals...), so any object or item can be placed for a test.
+        /// </summary>
+        public List<SpawnableDefinition> FullDeveloperPalette()
+        {
+            FindSpawnable("\u0000");
+            var list = new List<SpawnableDefinition>();
+            if (spawnablesById != null) foreach (var d in spawnablesById.Values) if (d != null && !list.Contains(d)) list.Add(d);
+            return list;
+        }
+
         public SpawnableDefinition FindSpawnable(string id)
         {
             if (string.IsNullOrEmpty(id)) return null;
@@ -439,7 +452,54 @@ namespace KingOfNothing.World
                         spawnablesById[gameplay.goldCoin.name] = gameplay.goldCoin;
                 }
             }
-            return spawnablesById.TryGetValue(id, out var result) ? result : null;
+            if (spawnablesById.TryGetValue(id, out var result)) return result;
+            // things the world generator and the characters put down (cacti, giant skulls, torches, berries...) are
+            // not in the developer palette: they are looked up in the settings once, so the edited map can rebuild them
+            if (!settingsSearched)
+            {
+                settingsSearched = true;
+                AddFromSettings(KingOfNothing.Special.SpecialSettings.Current);
+                AddFromSettings(KingOfNothing.Goblins.GoblinSettings.Current);
+                AddFromSettings(KingOfNothing.Characters.CharacterSettings.Current);
+                AddFromSettings(WorldRules.Current);
+                AddFromSettings(MapData != null ? MapData.Gameplay : null);
+                if (spawnablesById.TryGetValue(id, out result)) return result;
+            }
+            return null;
+        }
+
+        bool settingsSearched;
+
+        /// <summary>Every SpawnableDefinition (and list of them) in a settings asset's fields, by asset name.</summary>
+        void AddFromSettings(ScriptableObject settingsAsset)
+        {
+            if (settingsAsset == null) return;
+            void Add(SpawnableDefinition d)
+            {
+                if (d == null || spawnablesById.ContainsKey(d.name)) return;
+                spawnablesById[d.name] = d;
+                if (d.Drops != null) foreach (var drop in d.Drops) if (drop != null) Add(drop.item);
+            }
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+            void Scan(object o, int depth)
+            {
+                if (o == null || depth > 2) return;
+                foreach (var f in o.GetType().GetFields(flags))
+                {
+                    var v = f.GetValue(o);
+                    if (v is SpawnableDefinition d) Add(d);
+                    else if (v is System.Collections.IEnumerable list && !(v is string))
+                    {
+                        foreach (var e in list)
+                        {
+                            if (e is SpawnableDefinition ed) Add(ed);
+                            else if (e != null && !(e is UnityEngine.Object) && e.GetType().IsClass) Scan(e, depth + 1);
+                        }
+                    }
+                    else if (v != null && !(v is UnityEngine.Object) && f.FieldType.IsClass && f.FieldType.IsSerializable) Scan(v, depth + 1);
+                }
+            }
+            Scan(settingsAsset, 0);
         }
 
         /// <summary>Parent for objects created by the developer tools and the edited map.</summary>

@@ -52,7 +52,7 @@ namespace KingOfNothing.Characters
             if (target == null) return 0;
             int n = 0;
             foreach (var u in Unit.All)
-                if (u != null && u != except && u.Worker != null && u.Worker.Current != null && ReferenceEquals(u.Worker.Current.TargetObject, target)) n++;
+                if (u != null && u != except && u.Worker != null && u.Worker.CurrentOrNext is UnitJob job && ReferenceEquals(job.TargetObject, target)) n++;
             return n;
         }
 
@@ -150,6 +150,9 @@ namespace KingOfNothing.Characters
 
         static float Distance(Villager v, Vector2 p) => Vector2.Distance(v.transform.position, p);
 
+        /// <summary>A villager never goes into the unexplored land on his own (only an order of the player sends him there).</summary>
+        static bool InFog(Vector2 p) => KingOfNothing.Visuals.FogOfWar.IsHidden(p);
+
         static UnitJob Build(Villager v)
         {
             Building best = null;
@@ -157,7 +160,7 @@ namespace KingOfNothing.Characters
             var c = C;
             foreach (var b in Building.All)
             {
-                if (b == null || b.IsDepleted || !b.NeedsWork || JobTargets.RecentlyFailed(b)) continue;
+                if (b == null || b.IsDepleted || !b.NeedsWork || JobTargets.RecentlyFailed(b) || InFog(b.GroundPoint)) continue;
                 bool site = !b.IsComplete;
                 if (site)
                 {
@@ -186,7 +189,9 @@ namespace KingOfNothing.Characters
             float bestDistance = float.MaxValue;
             foreach (var o in Designations.Marked(type))
             {
-                if (!(o is ResourceNode node) || !node.CanBeHit || node.IsCarried || JobTargets.RecentlyFailed(node)) continue;
+                if (!(o is ResourceNode node) || !node.CanBeHit || node.IsCarried || JobTargets.RecentlyFailed(node) || InFog(node.GroundPoint)) continue;
+                // a marked berry bush is only picked (it waits for its berries, it is never cut by the marking)
+                if (node is KingOfNothing.World.Nature.Gatherable g && g.BearsFruit && !g.HasFruit) continue;
                 if (JobTargets.Taken(node, v.Movement) || !HitObjectJob.CanWork(v.Movement, node)) continue;
                 float d = Distance(v, node.GroundPoint);
                 if (d < bestDistance)
@@ -204,7 +209,7 @@ namespace KingOfNothing.Characters
             float bestDistance = float.MaxValue;
             foreach (var b in Building.All)
             {
-                if (b == null || b.Info == null || !b.Info.IsMine || !b.IsUsable || b.MineExhausted || JobTargets.RecentlyFailed(b)) continue;
+                if (b == null || b.Info == null || !b.Info.IsMine || !b.IsUsable || b.MineExhausted || JobTargets.RecentlyFailed(b) || InFog(b.GroundPoint)) continue;
                 if (!b.Accepts(v.Movement, out _)) continue;
                 float d = Distance(v, b.GroundPoint);
                 if (d < bestDistance)
@@ -222,7 +227,7 @@ namespace KingOfNothing.Characters
             float bestDistance = float.MaxValue;
             foreach (var s in Sheep.All)
             {
-                if (s == null || !s.IsAlive || !s.MarkedForHunt || JobTargets.Taken(s, v.Movement) || JobTargets.RecentlyFailed(s)) continue;
+                if (s == null || !s.IsAlive || !s.MarkedForHunt || JobTargets.Taken(s, v.Movement) || JobTargets.RecentlyFailed(s) || InFog(s.transform.position)) continue;
                 float d = Distance(v, s.transform.position);
                 if (d < bestDistance)
                 {
@@ -284,9 +289,18 @@ namespace KingOfNothing.Characters
                 {
                     int want = b.Requested(r.item);
                     if (want <= 0) continue;
+                    // from the nearest store that has it (one that could not be reached is left out for a while)
+                    Building from = null;
+                    float nearest = float.MaxValue;
                     foreach (var store in Building.All)
-                        if (store != null && store.IsPublicStore && store.Inventory.Count(r.item) > 0)
-                            return new DeliverJob(store, b, r.item, want);
+                    {
+                        if (store == null || !store.IsPublicStore || store.Inventory.Count(r.item) <= 0 || JobTargets.RecentlyFailed(store)) continue;
+                        float d = Vector2.Distance(store.DoorPoint, b.DoorPoint);
+                        if (d >= nearest) continue;
+                        nearest = d;
+                        from = store;
+                    }
+                    if (from != null) return new DeliverJob(from, b, r.item, want);
                 }
             }
 
@@ -302,7 +316,7 @@ namespace KingOfNothing.Characters
             bestDistance = float.MaxValue;
             foreach (var o in Nearby)
             {
-                if (o == null || o.IsCarried || !(o is ResourceNode node) || !node.IsCollectable || !o.MovableByCharacters) continue;
+                if (o == null || o.IsCarried || !(o is ResourceNode node) || !node.IsCollectable || !o.MovableByCharacters || InFog(o.GroundPoint)) continue;
                 if (JobTargets.Taken(o, v.Movement) || JobTargets.RecentlyFailed(o)) continue;
                 var item = StockLootJob.StoredItemOf(o.Definition);
                 bool room = false;
@@ -358,7 +372,9 @@ namespace KingOfNothing.Characters
             float bestDistance = float.MaxValue;
             foreach (var b in Building.All)
             {
-                if (b == null || b.Type != BuildingType.Scarecrow || !b.IsUsable || JobTargets.Taken(b, v.Movement) || JobTargets.RecentlyFailed(b)) continue;
+                // at most three soldiers (StatSettings.dummyMaxSoldiers) on one dummy
+                if (b == null || b.Type != BuildingType.Scarecrow || !b.IsUsable || JobTargets.RecentlyFailed(b) || InFog(b.GroundPoint)) continue;
+                if (JobTargets.Count(b, v.Movement) >= StatSettings.Current.dummyMaxSoldiers) continue;
                 float d = Distance(v, b.GroundPoint);
                 if (d < bestDistance)
                 {

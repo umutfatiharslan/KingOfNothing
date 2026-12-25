@@ -108,6 +108,39 @@ namespace KingOfNothing.Units
         /// <summary>The best food: the villager's own slots when they are as good as the nearest store or pile.</summary>
         public static bool Find(Villager v, out Building store, out SpawnableDefinition storeItem, out WorldObject pile, out InventoryItem pocket)
         {
+            bool found = FindAny(v, out store, out storeItem, out pile, out pocket);
+            if (!found) return false;
+            int tier = pocket != null ? Tier(StockLootJob.StoredItemOf(ItemNames.Definition(pocket.id)), false)
+                : store != null && storeItem != null ? Tier(storeItem, storeItem.Spoils && store.Inventory.FreshCount(storeItem) <= 0)
+                : pile != null ? Tier(StockLootJob.StoredItemOf(pile.Definition), IsRottenPile(pile)) : 0;
+            if (SafeToEat(v, tier)) return true;
+            store = null;
+            storeItem = null;
+            pile = null;
+            pocket = null;
+            return false;
+        }
+
+        /// <summary>
+        /// Raw and rotten food cost health: a villager never eats a portion that would kill him, and eats rotten food
+        /// only as the last resort, when his belly is empty.
+        /// </summary>
+        public static bool SafeToEat(Villager v, int tier)
+        {
+            if (v == null || tier <= 0) return true;
+            var c = CharacterSettings.Current;
+            bool iron = v.Stats.Has(StatType.Hunger, 10);
+            float cost = tier >= 2 ? c.rottenHealthLoss * (iron ? 0.5f : 1f) : iron ? 0f : c.rawFoodHealthLoss;
+            if (v.CurrentHealth - cost <= 1f) return false;
+            if (tier >= 2 && v.Needs.Satiety.current > 0f) return false;
+            return true;
+        }
+
+        /// <summary>Whether there is any food the villager would eat now (the brain asks this before an EatJob).</summary>
+        public static bool HasSafeFood(Villager v) => Find(v, out _, out _, out _, out _);
+
+        static bool FindAny(Villager v, out Building store, out SpawnableDefinition storeItem, out WorldObject pile, out InventoryItem pocket)
+        {
             bool found = Find(v, out store, out storeItem, out pile);
             pocket = Pocket(v, out var food, out int pocketTier);
             if (pocket == null) return found;
@@ -131,7 +164,7 @@ namespace KingOfNothing.Units
     /// <summary>Goes to a store (or a food pile), takes one meal and eats it. Fine Dine (Hunger 20) eats one more when full.</summary>
     public sealed class EatJob : UnitJob
     {
-        readonly Approach approach = new Approach();
+        readonly Approach approach = new Approach { FrontAllowed = true };
         Building store;
         SpawnableDefinition storeItem;
         WorldObject pile;
@@ -170,6 +203,8 @@ namespace KingOfNothing.Units
                 if (portions < MaxPortions && v.Needs.Satiety.current < CharacterSettings.Current.eatThreshold + 25f
                     && FoodSources.Find(v, out store, out storeItem, out pile, out pocket))
                 {
+                    // topping up never with raw food: every raw portion costs health, so one is enough per meal
+                    if (NextIsRaw()) return JobState.Done;
                     if (pocket != null) return TakeFood(v) ? JobState.Running : JobState.Done;
                     // topping up never with rotten food
                     bool rottenOnly = (pile != null && FoodSources.PileIsRotten(pile))
@@ -236,8 +271,36 @@ namespace KingOfNothing.Units
                     pile = null;
                 }
             }
+            // the body may have weakened on the way (starving): a portion that would kill him now is put back
+            if (eating != null && !FoodSources.SafeToEat(v, eating.IsRawFood ? (eatingRotten ? 2 : 1) : eatingRotten ? 2 : 0))
+            {
+                PutBack(v);
+                eating = null;
+                eatingRotten = false;
+                return false;
+            }
             eatTime = CharacterSettings.Current.mealSeconds;
             return eating != null;
+        }
+
+        /// <summary>A portion taken but not eaten goes back: into the store it came from, else on the ground at his feet.</summary>
+        void PutBack(Villager v)
+        {
+            if (eating == null) return;
+            if (store != null && store.IsUsable && store.Stock(eating, 1) > 0) return;
+            var map = MapData.Instance;
+            if (map == null) return;
+            var cell = MapData.WorldToCell(v.transform.position);
+            ItemDropper.Drop(new List<DropEntry> { new DropEntry(eating, 1) }, new RectInt(cell, Vector2Int.one), null, map);
+        }
+
+        bool NextIsRaw()
+        {
+            SpawnableDefinition next = null;
+            if (pocket != null) next = StockLootJob.StoredItemOf(ItemNames.Definition(pocket.id));
+            else if (store != null) next = storeItem;
+            else if (pile != null) next = StockLootJob.StoredItemOf(pile.Definition);
+            return next != null && next.IsRawFood;
         }
 
         static bool ContainsPocket(Villager v, InventoryItem item)
@@ -677,6 +740,7 @@ namespace KingOfNothing.Units
                 return failed ? JobState.Failed : JobState.Running;
             }
             unit.SetWorkAnimation(InteractionTool.Hammer, true);
+            unit.Face(furnace.WorkBox.center - (Vector2)unit.transform.position);
             if (idleSince < 0f || Time.time - idleSince > 1.2f)
             {
                 idleSince = Time.time;

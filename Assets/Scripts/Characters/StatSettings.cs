@@ -72,9 +72,11 @@ namespace KingOfNothing.Characters
         public float musicListenerXp = 30f;
         public float lullabyXp = 50f;
 
-        [Tooltip("Dummy (Kukla): swings are this much slower than in a real fight; it stands again after these game hours.")]
+        [Tooltip("Dummy (Kukla): training swings are this much slower than in a real fight.")]
         public float dummyIntervalMultiplier = 1.5f;
-        public float dummyRebuildHours = 1f;
+        [Tooltip("Dummy: XP the hitting soldier gets for every hit (training never breaks it, there is no break bonus); at most this many soldiers train on one dummy.")]
+        public float dummyHitXp = 3f;
+        [Min(1)] public int dummyMaxSoldiers = 3;
 
         [Header("XP multiplier stack (total = (1 + permanent) * temporary, clamped)")]
         public float multiplierMin = 0.5f;

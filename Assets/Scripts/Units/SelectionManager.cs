@@ -87,8 +87,12 @@ namespace KingOfNothing.Units
 
         // ------------------------------------------------------------------ left: selection
 
+        /// <summary>A reading screen (book, shop, card) was open before the mouse button went down.</summary>
+        bool readingBefore;
+
         void UpdateLeft(Mouse mouse, Vector2 screen, bool shift, bool blocked)
         {
+            if (!leftPressing && !mouse.leftButton.wasPressedThisFrame) readingBefore = KingOfNothing.Core.TimeControl.IsReading;
             if (mouse.leftButton.wasPressedThisFrame && !blocked)
             {
                 leftPressing = true;
@@ -115,7 +119,8 @@ namespace KingOfNothing.Units
             // A book of something from outside the kingdom opens: the selection stays (its orders use it)
             if (unit == null && KingOfNothing.Special.BookSubjects.At(world) != null) return;
             // A reading screen opened by this click (Goblin Card, shop): the selection stays too
-            if (unit == null && KingOfNothing.Core.TimeControl.IsReading) return;
+            // (one that was open before the click does not keep the map beside it from being clicked)
+            if (unit == null && KingOfNothing.Core.TimeControl.IsReading && !readingBefore) return;
             WorldObject o = unit == null ? ObjectPicker.Pick(MapData.Instance, world) : null;
 
             if (!additive)
@@ -133,6 +138,44 @@ namespace KingOfNothing.Units
                 if (additive) ObjectSelection.Toggle(o);
                 else ObjectSelection.Add(o);
             }
+        }
+
+        /// <summary>
+        /// Can something be clicked at the point (the same tests as the clicks)? The area is where it stands for the
+        /// corners of the pointer; no area for plants, stones and items (the corners would jump about in a forest).
+        /// </summary>
+        public static bool ClickableAt(Vector2 world, out Rect? area)
+        {
+            area = null;
+            var enemy = EnemyAt(world);
+            if (enemy != null)
+            {
+                area = enemy is WorldObject structure ? SpriteEffects.VisibleArea(structure) : enemy.Hitbox;
+                return true;
+            }
+            var unit = UnitAt(world);
+            if (unit != null && !KingOfNothing.Visuals.FogOfWar.IsHidden(unit.transform.position))
+            {
+                Vector2 feet = unit.transform.position;
+                area = new Rect(feet.x - 0.55f, feet.y - 0.15f, 1.1f, 1.3f);
+                return true;
+            }
+            var sheep = SheepAt(world);
+            if (sheep != null && !KingOfNothing.Visuals.FogOfWar.IsHidden(sheep.transform.position))
+            {
+                area = sheep.Hitbox;
+                return true;
+            }
+            var subject = KingOfNothing.Special.BookSubjects.At(world);
+            if (subject != null)
+            {
+                area = subject is ICombatTarget body ? body.Hitbox : (Rect?)null;
+                return true;
+            }
+            var o = ObjectPicker.Pick(MapData.Instance, world);
+            if (o == null) return false;
+            if (o is KingOfNothing.World.Buildings.Building b && (b.Info == null || !b.Info.isBridge)) area = SpriteEffects.VisibleArea(b);
+            return true;
         }
 
         static Unit UnitAt(Vector2 world)

@@ -512,7 +512,9 @@ namespace KingOfNothing.EditorTools
                 item.EditorSetFood(value, raw);
                 changed = true;
             }
-            if (tint != Color.white && (overwrite || item.Tint == Color.white))
+            // only the raw meat's picture is coloured to tell the meals apart (a meal with its own picture stays as it is)
+            bool borrowed = item.Frames.Length > 0 && AssetDatabase.GetAssetPath(item.Frames[0]) == MeatSprite;
+            if (borrowed && tint != Color.white && (overwrite || item.Tint == Color.white))
             {
                 item.EditorSetTint(tint);
                 changed = true;
@@ -757,7 +759,7 @@ namespace KingOfNothing.EditorTools
                 castle.gameOverWhenDestroyed = true;
                 castle.capacity = -1;
                 castle.inventorySlots = 9;
-                castle.slotCapacity = 100;
+                castle.slotCapacity = 150;
                 castle.doorOffset = new Vector2(0f, -0.35f);
                 castle.buildCost = Cost(s, 200, 150, 30);
             }

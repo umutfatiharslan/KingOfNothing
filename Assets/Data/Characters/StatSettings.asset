@@ -40,7 +40,8 @@ MonoBehaviour:
   musicListenerXp: 30
   lullabyXp: 50
   dummyIntervalMultiplier: 1.5
-  dummyRebuildHours: 1
+  dummyHitXp: 3
+  dummyMaxSoldiers: 3
   multiplierMin: 0.5
   multiplierMax: 3
   schoolPerTraining: 0.2
@@ -51,7 +52,7 @@ MonoBehaviour:
   giantBoneHelperShare: 0.5
   titleBonus: 0.15
   witnessBonus: 0.05
-  inscriptionBonus: 0.1
+  inscriptionBonus: 0.15
   firstSilenceBonus: 0.15
   firstSilenceMoodCap: 20
   hillBonus: 0.1

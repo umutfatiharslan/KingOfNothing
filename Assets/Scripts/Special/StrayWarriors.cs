@@ -21,7 +21,7 @@ namespace KingOfNothing.Special
             yield return c.rawFish;
             yield return c.rawMeat;
             yield return c.vegetable;
-            yield return c.fruit;
+            yield return c.berry;
             yield return c.cookedFish;
             yield return c.cookedMeat;
             yield return c.masterMeat;
@@ -481,7 +481,7 @@ namespace KingOfNothing.Special
                 var weaponStat = VillagerRoles.WeaponStat((VillagerRole)m.role);
                 int weapon = weaponStat.HasValue ? StrayWarriors.Level(m, weaponStat.Value) : 0;
                 int damage = Mathf.Min(CharacterSettings.Current.hiredDamageCap, dice + weapon);
-                var hit = new HitInfo { Damage = damage, DicePart = Mathf.Min(dice, damage), HitBonus = weapon / 2, Source = f, Ranged = archer, Multiplier = 1f, BuildingMultiplier = 1f };
+                var hit = new HitInfo { Damage = damage, DicePart = Mathf.Min(dice, damage), DamageCap = CharacterSettings.Current.hiredDamageCap, HitBonus = weapon / 2, Source = f, Ranged = archer, Multiplier = 1f, BuildingMultiplier = 1f };
                 if (archer)
                 {
                     var settings = MapData.Instance != null ? MapData.Instance.Gameplay : GameplaySettings.Fallback;

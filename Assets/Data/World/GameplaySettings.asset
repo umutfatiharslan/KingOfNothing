@@ -13,6 +13,14 @@ MonoBehaviour:
   m_Name: GameplaySettings
   m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.World.GameplaySettings
   dayLengthMinutes: 24
+  startTries: 4000
+  startCandidates: 40
+  startEdgeDistance: 20
+  startGoblinDistance: 45
+  startMinTrees: 8
+  startTreeRadius: 12
+  startMinStones: 2
+  startStoneRadius: 20
   buildMenuKey: 16
   buildPowerPerHit: 50
   buildInterval: 0.8
@@ -55,6 +63,7 @@ MonoBehaviour:
   lancerAnimations: {fileID: 11400000, guid: 95e15ed30a145624f81b4232e617612f, type: 2}
   archerAnimations: {fileID: 11400000, guid: 1ed16d4065b99b444b0ff8ebbba25641, type: 2}
   priestAnimations: {fileID: 11400000, guid: 187fb23b828f81f40a5f76eff4c02d06, type: 2}
+  bardAnimations: {fileID: 11400000, guid: e26f61b638871224c8b7145c6d877a03, type: 2}
   colorAnimations:
   - color: 0
     villager: {fileID: 11400000, guid: 67d756a3e7220bd4d90e9cd31c34e4df, type: 2}

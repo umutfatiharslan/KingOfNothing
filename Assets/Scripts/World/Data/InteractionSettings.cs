@@ -35,6 +35,9 @@ namespace KingOfNothing.World
         [Tooltip("Several characters on one big object (building) keep at least this distance (cells) between their spots.")]
         [Min(0.1f)] public float workSpotSpacing = 0.65f;
 
+        [Tooltip("Gap (cells) between the drawn wall of a building and the feet of the character who works on it: the hammer reaches the wall, the body does not cover it.")]
+        [Min(0f)] public float workWallDistance = 0.42f;
+
         [Header("Hit shake (objects wobble when they are hit)")]
         [Min(0f)] public float shakeAmplitude = 0.07f;
         [Min(0.01f)] public float shakeDuration = 0.25f;
@@ -90,6 +93,21 @@ namespace KingOfNothing.World
         public Color healthBarGreen = new Color(0.35f, 0.85f, 0.3f, 1f);
         public Color healthBarYellow = new Color(0.95f, 0.8f, 0.2f, 1f);
         public Color healthBarRed = new Color(0.9f, 0.25f, 0.2f, 1f);
+
+        [Header("Mouse pointer (Tiny Swords Cursor_01..04; empty = the system's arrow)")]
+        [Tooltip("Cursor_01: the arrow.")]
+        public Texture2D cursorArrow;
+        [Tooltip("Cursor_02: the hand over something that can be clicked.")]
+        public Texture2D cursorHand;
+        [Tooltip("Cursor_03: a building or a load cannot be put here.")]
+        public Texture2D cursorBlocked;
+        public Vector2 cursorArrowTip = new Vector2(23f, 18f);
+        public Vector2 cursorHandTip = new Vector2(24f, 18f);
+        public Vector2 cursorBlockedTip = new Vector2(32f, 31f);
+        [Tooltip("Cursor_04: the four corners around the character, animal or building under the pointer (top left, top right, bottom left, bottom right).")]
+        public Sprite[] cursorCorners = new Sprite[0];
+        [Tooltip("Size of the corners (1 = the picture's size).")]
+        [Min(0.1f)] public float cursorCornerScale = 0.6f;
 
         [Header("Rendering")]
         [Tooltip("Shader that draws a sprite as one solid colour (outlines, bar colours). Empty = built-in fallback.")]

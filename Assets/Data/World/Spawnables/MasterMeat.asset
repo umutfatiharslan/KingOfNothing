@@ -15,12 +15,12 @@ MonoBehaviour:
   displayName: "Ocak Ustas\u0131 Eti"
   kind: 13
   frames:
-  - {fileID: 21300000, guid: 7ae60e0e3b7fd419aa2a0b999da0fb07, type: 3}
+  - {fileID: 2113207022, guid: afeb5dfe746f0da47a2c1c6dfb3c1ef8, type: 3}
   animate: 0
   animationFps: 10
   prefabOverride: {fileID: 0}
   visualScale: 1
-  tint: {r: 0.78, g: 0.55, b: 1, a: 1}
+  tint: {r: 1, g: 1, b: 1, a: 1}
   footprint: {x: 1, y: 1}
   groundInset: 0.3
   blocksBuilding: 0
@@ -47,6 +47,17 @@ MonoBehaviour:
   rawFood: 0
   cookedEquivalent: 0
   freshDays: 5
+  growthLooks: []
+  growthStageHours: 24
+  fruitOverlay: {fileID: 0}
+  fruitOverlayOffset: {x: 0, y: 0.05}
+  fruitItem: {fileID: 0}
+  fruitAmount: 3
+  fruitHours: 24
+  lightRadius: 0
+  lightColor: {r: 1, g: 0.72, b: 0.35, a: 0.32}
+  burnsOutHours: 0
+  burntInto: {fileID: 0}
   placeholderId: 
   healthDice:
     count: 0

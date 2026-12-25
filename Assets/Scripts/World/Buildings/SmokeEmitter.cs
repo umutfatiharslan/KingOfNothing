@@ -56,7 +56,8 @@ namespace KingOfNothing.World.Buildings
                 // Loop the first frames while rising, end with the fading frames
                 int frame = Mathf.Clamp((int)(t * frames.Length), 0, frames.Length - 1);
                 p.Renderer.sprite = frames[frame];
-                float height = info.smokeHeight * Mathf.Sqrt(t);
+                // slowly out of the chimney (no gap between its mouth and the puffs)
+                float height = info.smokeHeight * Mathf.Pow(t, 1.25f);
                 var start = (Vector3)(Vector2)info.smokeOffset;
                 p.Renderer.transform.localPosition = start + new Vector3(p.Drift * t + Mathf.Sin(p.Age * 2.3f) * 0.08f, height, 0f);
                 float scale = info.smokeScale * Mathf.Lerp(0.6f, 1.4f, t);

@@ -141,6 +141,39 @@ MonoBehaviour:
     interactUpSide: []
     interactDown: []
     interactDownSide: []
+  - tool: 9
+    idle:
+    - {fileID: 2713808373944368681, guid: c16c2b88b431df94090ff67944bf88a1, type: 3}
+    - {fileID: 2454788089220330843, guid: c16c2b88b431df94090ff67944bf88a1, type: 3}
+    - {fileID: -8638148808797224752, guid: c16c2b88b431df94090ff67944bf88a1, type: 3}
+    - {fileID: 4192206113817357537, guid: c16c2b88b431df94090ff67944bf88a1, type: 3}
+    - {fileID: -6558970240817635175, guid: c16c2b88b431df94090ff67944bf88a1, type: 3}
+    - {fileID: 4681469953761429577, guid: c16c2b88b431df94090ff67944bf88a1, type: 3}
+    - {fileID: 1104838685084593949, guid: c16c2b88b431df94090ff67944bf88a1, type: 3}
+    - {fileID: -5862087322374347812, guid: c16c2b88b431df94090ff67944bf88a1, type: 3}
+    run:
+    - {fileID: -2566467297733073513, guid: 8274a341ecbcf014880bcaad2013b128, type: 3}
+    - {fileID: 7388668928300539163, guid: 8274a341ecbcf014880bcaad2013b128, type: 3}
+    - {fileID: 161356207805352818, guid: 8274a341ecbcf014880bcaad2013b128, type: 3}
+    - {fileID: -3186015400997313340, guid: 8274a341ecbcf014880bcaad2013b128, type: 3}
+    - {fileID: 1080574994797262149, guid: 8274a341ecbcf014880bcaad2013b128, type: 3}
+    - {fileID: 4905702726056542870, guid: 8274a341ecbcf014880bcaad2013b128, type: 3}
+    interact:
+    - {fileID: 8449085758999273110, guid: f1485f05120865c4bb67041b84bf820a, type: 3}
+    - {fileID: 2411067174830913235, guid: f1485f05120865c4bb67041b84bf820a, type: 3}
+    - {fileID: 7116800283305159039, guid: f1485f05120865c4bb67041b84bf820a, type: 3}
+    - {fileID: -7654802048520705705, guid: f1485f05120865c4bb67041b84bf820a, type: 3}
+    - {fileID: 6491830045341496858, guid: f1485f05120865c4bb67041b84bf820a, type: 3}
+    - {fileID: 5927058270392068802, guid: f1485f05120865c4bb67041b84bf820a, type: 3}
+    - {fileID: 7267104967901256267, guid: f1485f05120865c4bb67041b84bf820a, type: 3}
+    - {fileID: -6856989390464418577, guid: f1485f05120865c4bb67041b84bf820a, type: 3}
+    - {fileID: 498132609411483227, guid: f1485f05120865c4bb67041b84bf820a, type: 3}
+    interactAlternate: []
+    interactUp: []
+    interactUpSide: []
+    interactDown: []
+    interactDownSide: []
+  sing: []
   guard: []
   idleWood:
   - {fileID: -5085043012632821289, guid: 03c23c57817d24c54ab9aa7ac40df536, type: 3}
@@ -190,3 +223,21 @@ MonoBehaviour:
   - {fileID: -3474626165232038075, guid: 9ab7e27f721014b6e94b0ceba83fdcae, type: 3}
   - {fileID: 4511737243138824817, guid: 9ab7e27f721014b6e94b0ceba83fdcae, type: 3}
   - {fileID: 5941728732924915974, guid: 9ab7e27f721014b6e94b0ceba83fdcae, type: 3}
+  holdIdle:
+  - {fileID: 7887395773803965050, guid: cfd5978b679a19e46a0b1a454122cdad, type: 3}
+  - {fileID: -2951735934942301843, guid: cfd5978b679a19e46a0b1a454122cdad, type: 3}
+  - {fileID: -7576202914768057449, guid: cfd5978b679a19e46a0b1a454122cdad, type: 3}
+  - {fileID: -4508928240016480546, guid: cfd5978b679a19e46a0b1a454122cdad, type: 3}
+  - {fileID: -8208097316525408757, guid: cfd5978b679a19e46a0b1a454122cdad, type: 3}
+  - {fileID: 5249226203062560712, guid: cfd5978b679a19e46a0b1a454122cdad, type: 3}
+  - {fileID: -522459555338730354, guid: cfd5978b679a19e46a0b1a454122cdad, type: 3}
+  - {fileID: -2133954568203808038, guid: cfd5978b679a19e46a0b1a454122cdad, type: 3}
+  holdRun:
+  - {fileID: 3780528886105777769, guid: 302ebe10ebe24cb47b340aa17bd7ffbd, type: 3}
+  - {fileID: -745745856261638427, guid: 302ebe10ebe24cb47b340aa17bd7ffbd, type: 3}
+  - {fileID: 779229356794898930, guid: 302ebe10ebe24cb47b340aa17bd7ffbd, type: 3}
+  - {fileID: -649073655904766215, guid: 302ebe10ebe24cb47b340aa17bd7ffbd, type: 3}
+  - {fileID: 5972283783022367008, guid: 302ebe10ebe24cb47b340aa17bd7ffbd, type: 3}
+  - {fileID: 865163906110634150, guid: 302ebe10ebe24cb47b340aa17bd7ffbd, type: 3}
+  heldItemOffset: {x: 0, y: 0.42}
+  heldItemSize: 0.42

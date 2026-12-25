@@ -151,6 +151,8 @@ namespace KingOfNothing.Units
         }
 
         public override string Label => $"{(target != null ? target.DisplayName : "?")} {(climb ? "üstüne çıkıyor" : "içine giriyor")}";
+        /// <summary>A door that cannot be reached is remembered as failed for a while, so the routine picks other work.</summary>
+        public override object TargetObject => target;
 
         public override void Begin(Unit unit)
         {
@@ -243,7 +245,7 @@ namespace KingOfNothing.Units
     public sealed class StockLootJob : UnitJob
     {
         readonly Building target;
-        readonly Approach approach = new Approach();
+        readonly Approach approach = new Approach { FrontAllowed = true };
 
         public StockLootJob(Building target) => this.target = target;
 
@@ -303,7 +305,7 @@ namespace KingOfNothing.Units
         readonly Building target;
         readonly SpawnableDefinition item;
         readonly int maxAmount;
-        readonly Approach approach = new Approach();
+        readonly Approach approach = new Approach { FrontAllowed = true };
 
         /// <param name="maxAmount">At most this many (0 = one full pile).</param>
         public WithdrawJob(Building target, SpawnableDefinition item, int maxAmount = 0)

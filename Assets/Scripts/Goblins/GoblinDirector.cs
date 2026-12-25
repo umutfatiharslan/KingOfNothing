@@ -277,7 +277,8 @@ namespace KingOfNothing.Goblins
             int wandering = 0;
             foreach (var g in groups.Values) if (g.kind == (int)GroupKind.Wandering) wandering++;
             if (wandering >= S.maxGroups) return;
-            SpawnWanderingGroup();
+            // no free place around the kingdom at the moment: the next noon tries again
+            if (SpawnWanderingGroup() == null) nextWanderingDay = GameCalendar.Day + 1;
         }
 
         static float Interval() => S.groupEveryDays;
@@ -356,7 +357,7 @@ namespace KingOfNothing.Goblins
             if (map == null || !map.IsReady) return false;
             var anchors = new List<Vector2>();
             foreach (var v in Villager.All) if (v != null && !v.IsDead) anchors.Add(v.GroundPoint);
-            foreach (var b in Building.All) if (b != null && !b.IsDepleted) anchors.Add(b.GroundPoint);
+            foreach (var b in Building.All) if (b != null && !b.IsDepleted && !b.IsAbandoned) anchors.Add(b.GroundPoint);
             if (anchors.Count == 0) return false;
             var cam = Camera.main;
             var s = S;

@@ -53,8 +53,9 @@ namespace KingOfNothing.Units
                 // Wood / gold / meat piles: the pawn sprite shows the load, the pile itself is hidden while carried
                 var resource = target is ResourceNode node && target.Definition != null && target.Definition.Kind == WorldObjectKind.Item
                     ? node.ResourceType : ResourceType.None;
-                hidden = unit.ShowsCarried(resource);
-                unit.SetCarrying(hidden ? resource : ResourceType.None);
+                unit.LoadSprite = unit.LoadPictureFor(target, resource);
+                hidden = unit.LoadSprite != null || unit.ShowsCarried(resource);
+                unit.SetCarrying(hidden && unit.LoadSprite == null ? resource : ResourceType.None);
                 SetVisible(!hidden);
                 unit.WorkSpeedModifier = settings.carrySpeedMultiplier;
                 phase = Phase.Carry;
@@ -92,6 +93,7 @@ namespace KingOfNothing.Units
         {
             var map = MapData.Instance;
             unit.WorkSpeedModifier = 1f;
+            unit.LoadSprite = null;
             unit.SetCarrying(ResourceType.None);
             if (hidden) SetVisible(true);
             hidden = false;
@@ -116,6 +118,7 @@ namespace KingOfNothing.Units
         {
             if (target != null && target.IsCarried && phase == Phase.Carry) PutDownNear(unit);
             unit.WorkSpeedModifier = 1f;
+            unit.LoadSprite = null;
             unit.SetCarrying(ResourceType.None);
         }
     }

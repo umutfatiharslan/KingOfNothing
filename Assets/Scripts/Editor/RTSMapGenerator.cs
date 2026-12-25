@@ -28,6 +28,26 @@ namespace KingOfNothing.EditorTools
         static RTSMapGenerator()
         {
             EditorApplication.playModeStateChanged += OnPlayModeChanged;
+            EditorApplication.delayCall += AutoUpdateAssets;
+        }
+
+        static string VersionKey => "KingOfNothing.AssetsVersion." + Application.dataPath;
+
+        /// <summary>
+        /// After a code update the default assets are brought up to date by themselves once (Create Default Map Assets
+        /// without overwrite: values changed in the Inspector are kept). Only in a project already set up.
+        /// </summary>
+        static void AutoUpdateAssets()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating)
+            {
+                EditorApplication.delayCall += AutoUpdateAssets;
+                return;
+            }
+            if (EditorPrefs.GetInt(VersionKey, 0) >= DefaultMapAssetsBuilder.AssetsVersion) return;
+            if (AssetDatabase.LoadAssetAtPath<KingOfNothing.World.MapGenerationSettings>(DefaultMapAssetsBuilder.SettingsPath) == null) return;
+            Debug.Log($"[King of Nothing] New code (assets version {DefaultMapAssetsBuilder.AssetsVersion}): updating the default map assets.");
+            if (DefaultMapAssetsBuilder.Build(false) != null) EditorPrefs.SetInt(VersionKey, DefaultMapAssetsBuilder.AssetsVersion);
         }
 
         /// <summary>Editor previews are removed before Play so the generator starts from a clean scene.</summary>
@@ -45,7 +65,11 @@ namespace KingOfNothing.EditorTools
         public static void CreateDefaultAssets()
         {
             var settings = DefaultMapAssetsBuilder.Build(false);
-            if (settings != null) Selection.activeObject = settings;
+            if (settings != null)
+            {
+                Selection.activeObject = settings;
+                EditorPrefs.SetInt(VersionKey, DefaultMapAssetsBuilder.AssetsVersion);
+            }
         }
 
         [MenuItem("King of Nothing/Setup/Reset Default Map Assets (overwrite)", priority = 1)]

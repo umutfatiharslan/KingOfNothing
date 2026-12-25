@@ -135,6 +135,8 @@ namespace KingOfNothing.EditorTools
                     EditorUtility.SetDirty(map);
                 }
             }
+
+            BuildKon19(s, it, settings);
         }
     }
 }

@@ -12,17 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10a4a630219e95a47ad23e0674ee93b3, type: 3}
   m_Name: Mushroom2
   m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.World.SpawnableDefinition
-  displayName: "K\u0131rm\u0131z\u0131 Mantar 2"
+  displayName: Mantar
   kind: 7
   frames:
-  - {fileID: 21300000, guid: 97714e79bee73c3458412840523f13c2, type: 3}
+  - {fileID: 577075098, guid: 35a0dc4cd688bc24ea8ba2829d148ef9, type: 3}
   animate: 0
   animationFps: 10
   prefabOverride: {fileID: 0}
   visualScale: 1
   tint: {r: 1, g: 1, b: 1, a: 1}
   footprint: {x: 1, y: 1}
-  groundInset: 0.3
+  groundInset: 0.02
   blocksBuilding: 0
   walkThrough: 0
   walkThroughSpeed: 1
@@ -44,12 +44,43 @@ MonoBehaviour:
   damagedFrames: []
   movableByCharacters: 0
   interactionTool: 0
-  dataVersion: 15
+  dataVersion: 20
   stump: {fileID: 0}
   foodValue: 0
   rawFood: 0
   cookedEquivalent: 0
   freshDays: 0
+  growthLooks:
+  - name: Red_Mushroom
+    stages:
+    - {fileID: 577075098, guid: 35a0dc4cd688bc24ea8ba2829d148ef9, type: 3}
+    - {fileID: -566767528, guid: 48154b012c661ee4891809c189aa1531, type: 3}
+    - {fileID: -879616107, guid: 28b0b4edc3ae21846aedd0d26fed0132, type: 3}
+  - name: Blue_Mushroom
+    stages:
+    - {fileID: -2136456391, guid: 1faf79ca5fa56ae4fa2e48db8c4b518c, type: 3}
+    - {fileID: 1117453644, guid: 929e6da50050ded46b5c7ccd4144d7e2, type: 3}
+    - {fileID: 778015881, guid: cc2677a0721bf504eba95e2c89640797, type: 3}
+  - name: Green_Mushroom
+    stages:
+    - {fileID: -1709893302, guid: 3a0feb090a33df34085e1f6fb93f0a7d, type: 3}
+    - {fileID: 646133362, guid: 21ce521069cc88c4ab4322bb322ce41a, type: 3}
+    - {fileID: 192162598, guid: 1963aea1db36aaa48b7fc3155d176400, type: 3}
+  - name: Brown_Mushroom
+    stages:
+    - {fileID: -1876750077, guid: d5202d325b613d442a29fb446af57b51, type: 3}
+    - {fileID: -1615738022, guid: 6fc2ee2f9b56aa741938a25c162232dc, type: 3}
+    - {fileID: 138738996, guid: d8cfd5313e0917c4aae5f0ae5b0cfcb4, type: 3}
+  growthStageHours: 12
+  fruitOverlay: {fileID: 0}
+  fruitOverlayOffset: {x: 0, y: 0.0546875}
+  fruitItem: {fileID: 0}
+  fruitAmount: 3
+  fruitHours: 36
+  lightRadius: 0
+  lightColor: {r: 1, g: 0.72, b: 0.35, a: 0.32}
+  burnsOutHours: 0
+  burntInto: {fileID: 0}
   placeholderId: 
   healthDice:
     count: 0

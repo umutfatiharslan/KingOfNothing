@@ -491,6 +491,18 @@ namespace KingOfNothing.Characters
                 var item = inventory[i];
                 if (item != null && item.id == ItemIds.Nectar && now - item.takenAt >= C.nectarWiltHours) inventory.RemoveAt(i);
             }
+            // a lit torch in the hand burns down: a burned torch is left
+            bool burnt = false;
+            foreach (var item in inventory)
+            {
+                var def = item != null ? ItemNames.Definition(item.id) : null;
+                if (def == null || def.LightRadius <= 0f || def.BurnsOutHours <= 0f || def.BurntInto == null) continue;
+                if (now - item.takenAt < def.BurnsOutHours) continue;
+                item.id = def.BurntInto.name;
+                item.takenAt = now;
+                burnt = true;
+            }
+            if (burnt) RefreshInventoryCarry();
         }
 
         void TickHealthMilestones()
@@ -582,8 +594,9 @@ namespace KingOfNothing.Characters
             }
             if (unit != null && unit.Carrier != null && unit.Carrier.IsHolding) unit.Carrier.DropHere();
             if (unit != null && unit.Host is Building host) host.Release(unit);
-            DropInventory(spot);
+            // first his skull, exactly where he fell; then what he carried, around it
             DropRemains(spot);
+            DropInventory(spot);
             // Hired warriors are not of the kingdom: no grave, no grief, no kingdom death; the merchants remember a mercenary
             if (IsHired)
             {
@@ -634,15 +647,12 @@ namespace KingOfNothing.Characters
         }
 
         /// <summary>Where one of the player's characters dies, a skull and bones always stay behind.</summary>
-        void DropRemains(Vector2 spot)
+        static void DropRemains(Vector2 spot)
         {
-            var map = KingOfNothing.World.MapData.Instance;
+            var map = MapData.Instance;
             if (map == null) return;
-            var remains = new List<KingOfNothing.World.DropEntry>();
-            if (C.skull != null) remains.Add(new KingOfNothing.World.DropEntry(C.skull, 1));
-            if (C.smallBone != null) remains.Add(new KingOfNothing.World.DropEntry(C.smallBone, 2));
-            if (remains.Count == 0) return;
-            KingOfNothing.World.Objects.ItemDropper.Drop(remains, new RectInt(KingOfNothing.World.MapData.WorldToCell(spot), Vector2Int.one), null, map);
+            Remains.LeaveSkull(spot, map);
+            Remains.LeaveBones(2, spot, map);
         }
 
         /// <summary>The small things he carried stay where he fell or left (an Ancient Inscription too).</summary>

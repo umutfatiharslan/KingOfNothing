@@ -112,8 +112,16 @@ namespace KingOfNothing.Characters
         public SpawnableDefinition rawFish;
         public SpawnableDefinition cookedFish;
         public SpawnableDefinition vegetable;
-        public SpawnableDefinition fruit;
         public SpawnableDefinition grain;
+        [Tooltip("Berries picked from the bushes (Yaban Yemişi).")]
+        public SpawnableDefinition berry;
+        [Tooltip("Torches: the unlit one (bought, carried; \"Yak\" lights it), the lit one (in the hand or on the ground: light; burns out), the burned one.")]
+        public SpawnableDefinition torchUnlit;
+        public SpawnableDefinition torch;
+        public SpawnableDefinition torchBurned;
+        [Tooltip("Where a lit torch is held (from the feet, world units) and how tall its picture is.")]
+        public Vector2 torchHandOffset = new Vector2(0.3f, 0.5f);
+        [Min(0.1f)] public float torchHeight = 0.55f;
         public SpawnableDefinition seed;
         public SpawnableDefinition smallBone;
         public SpawnableDefinition skull;
@@ -143,11 +151,9 @@ namespace KingOfNothing.Characters
         public float shieldTitleReduction = 0.05f;
         public float keeperHealBonus = 0.1f;
 
-        [Header("Character book (Humble Gift Paper UI)")]
-        [Tooltip("Pictures of the character book: desk, pages, name ribbon, bookmarks, frames. Filled by the asset builder from Assets/Paper UI.")]
-        public BookSkin book = new BookSkin();
-
         [Header("Speech bubbles")]
+        [Tooltip("The bubble pictures and the icons inside (Game Assets/Speech Bubbles); filled by the asset builder.")]
+        public KingOfNothing.Visuals.SpeechBubbleArt bubbleArt = new KingOfNothing.Visuals.SpeechBubbleArt();
         [Tooltip("Seconds between two bubbles of one villager.")]
         public float bubbleCooldown = 30f;
         [Header("Soldiers")]
@@ -171,6 +177,8 @@ namespace KingOfNothing.Characters
         [Header("Day plan")]
         [Tooltip("Hour of the day the game starts at.")]
         [Range(0, 23)] public int startHour = 6;
+        [Tooltip("Bread put in the Castle at the start of a new game, so the first villagers do not starve before their first harvest.")]
+        [Min(0)] public int startingBread = 120;
         [Tooltip("Default plan, one entry per hour: 0 work (06-18), 1 free time (18-22), 2 sleep (22-06).")]
         public int[] defaultSchedule = { 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2 };
 

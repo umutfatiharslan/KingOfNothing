@@ -70,7 +70,13 @@ namespace KingOfNothing.Characters
             return villager;
         }
 
-        public string PickName() => namePool != null ? namePool.PickRandom() : "Köylü " + (spawned.Count + 1);
+        /// <summary>A name no living member of the kingdom carries (two villagers are never called the same).</summary>
+        public string PickName()
+        {
+            var taken = new HashSet<string>();
+            foreach (var v in Villager.All) if (v != null && !v.IsDead) taken.Add(v.DisplayName);
+            return namePool != null ? namePool.PickUnused(taken) : "Köylü " + (spawned.Count + 1);
+        }
 
         /// <summary>A new member of the kingdom with a fresh stat roll (migrants, slaves, joined characters).</summary>
         public Villager SpawnVillager(VillagerRole role, Vector2 position, VillagerOrigin origin = VillagerOrigin.Free, string forcedName = null)

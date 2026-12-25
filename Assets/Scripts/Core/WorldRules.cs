@@ -14,9 +14,14 @@ namespace KingOfNothing.Core
     public enum DayPhase
     {
         Dawn,
+        /// <summary>Morning (Sabah): from dawn to noon.</summary>
         Day,
         Dusk,
         Night,
+        /// <summary>Noon (Öğle).</summary>
+        Noon,
+        /// <summary>Afternoon (Öğleden sonra): from noon to dusk.</summary>
+        Afternoon,
     }
 
     /// <summary>The hours of the parts of the day (only names on the clock; night has no effect on the game).</summary>
@@ -41,11 +46,20 @@ namespace KingOfNothing.Core
         }
     }
 
+    /// <summary>
+    /// The hours of the parts of the day for one season: dawn, morning, noon, afternoon, dusk, night (clock names;
+    /// night has no effect on the game except the few night stories).
+    /// </summary>
     [Serializable]
     public class DayPhaseTable
     {
         [Range(0f, 24f)] public float dawnStart = 5f;
+        [Tooltip("Morning (Sabah) starts.")]
         [Range(0f, 24f)] public float dayStart = 6f;
+        [Tooltip("Noon (Öğle) starts.")]
+        [Range(0f, 24f)] public float noonStart = 12f;
+        [Tooltip("Afternoon (Öğleden sonra) starts.")]
+        [Range(0f, 24f)] public float afternoonStart = 14f;
         [Range(0f, 24f)] public float duskStart = 18f;
         [Range(0f, 24f)] public float nightStart = 19f;
 
@@ -59,15 +73,33 @@ namespace KingOfNothing.Core
             nightStart = night;
         }
 
+        public DayPhaseTable(float dawn, float day, float noon, float afternoon, float dusk, float night)
+        {
+            dawnStart = dawn;
+            dayStart = day;
+            noonStart = noon;
+            afternoonStart = afternoon;
+            duskStart = dusk;
+            nightStart = night;
+        }
+
         public DayPhase PhaseAt(float hour)
         {
             if (hour >= nightStart || hour < dawnStart) return DayPhase.Night;
             if (hour < dayStart) return DayPhase.Dawn;
-            if (hour < duskStart) return DayPhase.Day;
+            // an older table without noon hours (both 0): noon and afternoon are left out
+            bool hasNoon = noonStart > dayStart && afternoonStart >= noonStart;
+            if (!hasNoon) return hour < duskStart ? DayPhase.Day : DayPhase.Dusk;
+            if (hour < noonStart) return DayPhase.Day;
+            if (hour < afternoonStart) return DayPhase.Noon;
+            if (hour < duskStart) return DayPhase.Afternoon;
             return DayPhase.Dusk;
         }
 
         public float NightHours => 24f - nightStart + dawnStart;
+
+        /// <summary>Morning, noon and afternoon: the light part of the day.</summary>
+        public static bool IsDaylight(DayPhase phase) => phase == DayPhase.Day || phase == DayPhase.Noon || phase == DayPhase.Afternoon;
     }
 
     /// <summary>
@@ -92,8 +124,28 @@ namespace KingOfNothing.Core
         [Tooltip("Hour the work day starts and the daily events arrive.")]
         [Range(0, 23)] public int morningHour = 6;
 
-        [Header("Parts of the day (hours: dawn, day, dusk, night start; clock names only)")]
-        public DayPhaseTable dayParts = new DayPhaseTable(5f, 6f, 19f, 21f);
+        [Header("Parts of the day (hours: dawn, morning, noon, afternoon, dusk, night start; clock names only)")]
+        [Tooltip("Used when a season has no table below.")]
+        public DayPhaseTable dayParts = new DayPhaseTable(5f, 6f, 12f, 14f, 19f, 21f);
+        [Tooltip("The hours change with the season: Autumn, Winter, Spring, Summer.")]
+        public DayPhaseTable autumnDayParts = new DayPhaseTable(6f, 7f, 12f, 14f, 18f, 19.5f);
+        public DayPhaseTable winterDayParts = new DayPhaseTable(7f, 8f, 12f, 13.5f, 16.5f, 18f);
+        public DayPhaseTable springDayParts = new DayPhaseTable(5.5f, 6.5f, 12f, 14f, 19f, 20.5f);
+        public DayPhaseTable summerDayParts = new DayPhaseTable(4.5f, 5.5f, 12f, 15f, 20f, 21.5f);
+
+        /// <summary>The day's hours of a season.</summary>
+        public DayPhaseTable DayPartsOf(Season season)
+        {
+            DayPhaseTable t;
+            switch (season)
+            {
+                case Season.Autumn: t = autumnDayParts; break;
+                case Season.Winter: t = winterDayParts; break;
+                case Season.Spring: t = springDayParts; break;
+                default: t = summerDayParts; break;
+            }
+            return t != null && t.nightStart > t.dawnStart ? t : dayParts;
+        }
 
         [Header("Fire")]
         [Tooltip("Game hours an object smoulders before it bursts into flames.")]
@@ -134,13 +186,13 @@ namespace KingOfNothing.Core
         public float waterEveryHours = 48f;
         [Tooltip("Abundant Ear (Farming 15): fields grow this much faster.")]
         public float abundantEarGrowth = 1.25f;
-        [Tooltip("Wild vegetables / fruit bushes: days to grow back after picking.")]
+        [Tooltip("Wild vegetables: days to grow back after picking.")]
         public float gatherRegrowDays = 3f;
         [Tooltip("Chance of one seed when a wild vegetable is gathered.")]
         [Range(0f, 1f)] public float wildSeedChance = 0.2f;
         [Tooltip("Harvest Calendar (Farming 5): chance a harvest gives the seed back.")]
         [Range(0f, 1f)] public float seedRecoveryChance = 0.1f;
-        [Tooltip("Products of one fruit bush / wild vegetable when picked.")]
+        [Tooltip("Products of one wild vegetable when picked.")]
         public DiceSpec gatherProducts = new DiceSpec(1, 2, 1);
 
         [Tooltip("Planting needs this many seeds; sowing / tilling / harvesting work points of a field.")]
@@ -176,8 +228,9 @@ namespace KingOfNothing.Core
         public PriceLine cookedMeat = new PriceLine(5f, 2f, 1, new DiceSpec(1, 4, 1));
         public PriceLine cookedFish = new PriceLine(4f, 2f, 1, new DiceSpec(1, 4, 1));
         public PriceLine vegetable = new PriceLine(3f, 1f, 5, new DiceSpec(1, 4, 1));
-        public PriceLine fruit = new PriceLine(3f, 1f, 5, new DiceSpec(1, 4, 1));
         public PriceLine seed = new PriceLine(4f, 2f, 5, new DiceSpec(1, 3, 0));
+        [Tooltip("Unlit torches (Sönük Meşale).")]
+        public PriceLine torch = new PriceLine(4f, 1f, 1, new DiceSpec(1, 4, 1));
         public PriceLine wood = new PriceLine(6f, 3f, 10, new DiceSpec(1, 4, 1));
         public PriceLine stone = new PriceLine(9f, 4f, 10, new DiceSpec(1, 4, 0));
         public PriceLine smallBone = new PriceLine(4f, 2f, 1, new DiceSpec(1, 4, 0));

@@ -46,7 +46,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -113,23 +113,23 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Goblin_House_Destroyed_0
+      name: Goblin_House_Destroyed
       rect:
         serializedVersion: 2
-        x: 16
-        y: 17
-        width: 100
-        height: 104
+        x: 0
+        y: 0
+        width: 128
+        height: 192
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: b6fe8d01638d53d40800000000000000
-      internalID: 5563590641408601963
+      spriteID: da23b79766ebfef4299863e58e7dbf19
+      internalID: 92070869
       vertices: []
       indices: 
       edges: []
@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Goblin_House_Destroyed: 92070869
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

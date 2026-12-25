@@ -25,6 +25,14 @@ namespace KingOfNothing.World
         }
     }
 
+    /// <summary>The growth stages of one colour of a plant (1Bush1, 1Bush2, 1Bush3...), smallest first.</summary>
+    [Serializable]
+    public class GrowthLook
+    {
+        public string name;
+        public Sprite[] stages = new Sprite[0];
+    }
+
     /// <summary>
     /// Everything about one kind of map object: its sprites, footprint and gameplay values.
     /// Biomes refer to these from their spawn rules. Either give it sprite frames (the object is built in code)
@@ -104,6 +112,28 @@ namespace KingOfNothing.World
         [Tooltip("Fresh days before it rots (Zaman 3.8: raw fish 2, raw meat 3, cooked fish 4, cooked meat 5, harvest 6, bread 8). 0 = never.")]
         [Min(0f)] [SerializeField] float freshDays;
 
+        [Header("Growing (plants: stage after stage, one colour per plant)")]
+        [Tooltip("The colours of the plant, each with its stages (smallest first). Every plant keeps one colour (by its place). Empty = it does not grow.")]
+        [SerializeField] List<GrowthLook> growthLooks = new List<GrowthLook>();
+        [Tooltip("Game hours from one stage to the next.")]
+        [Min(0.1f)] [SerializeField] float growthStageHours = 24f;
+        [Tooltip("Drawn over the last stage while the plant bears (Bush_Berries); empty = it bears nothing.")]
+        [SerializeField] Sprite fruitOverlay;
+        [Tooltip("Where the fruit picture sits on the plant (world units from the plant picture's middle).")]
+        [SerializeField] Vector2 fruitOverlayOffset = new Vector2(0f, 0.05f);
+        [Tooltip("What picking the fruit gives, how many, and the game hours on the last stage until it bears (again).")]
+        [SerializeField] SpawnableDefinition fruitItem;
+        [Min(1)] [SerializeField] int fruitAmount = 3;
+        [Min(0.1f)] [SerializeField] float fruitHours = 24f;
+
+        [Header("Light (a torch)")]
+        [Tooltip("Light around the object on the ground or in a hand, in cells; 0 = it gives no light.")]
+        [Min(0f)] [SerializeField] float lightRadius;
+        [SerializeField] Color lightColor = new Color(1f, 0.72f, 0.35f, 0.32f);
+        [Tooltip("A light burns out after this many game hours (0 = never) and turns into the item below (a burned torch).")]
+        [Min(0f)] [SerializeField] float burnsOutHours;
+        [SerializeField] SpawnableDefinition burntInto;
+
         [Header("Placeholder (missing asset)")]
         [Tooltip("Id in the PlaceholderCatalog. Used while the frames above are empty: the coloured square with its name label.")]
         [SerializeField] string placeholderId;
@@ -121,6 +151,19 @@ namespace KingOfNothing.World
         public float FreshDays => freshDays;
         public bool Spoils => freshDays > 0f;
         public string PlaceholderId => placeholderId;
+        public IReadOnlyList<GrowthLook> GrowthLooks => growthLooks;
+        public bool Grows => growthLooks != null && growthLooks.Exists(l => l != null && l.stages != null && l.stages.Length > 0);
+        public float GrowthStageHours => growthStageHours;
+        public Sprite FruitOverlay => fruitOverlay;
+        public Vector2 FruitOverlayOffset => fruitOverlayOffset;
+        public SpawnableDefinition FruitItem => fruitItem;
+        public int FruitAmount => fruitAmount;
+        public float FruitHours => fruitHours;
+        public bool BearsFruit => fruitOverlay != null && fruitItem != null;
+        public float LightRadius => lightRadius;
+        public Color LightColor => lightColor;
+        public float BurnsOutHours => burnsOutHours;
+        public SpawnableDefinition BurntInto => burntInto;
         /// <summary>No sprite yet: drawn as its placeholder square.</summary>
         public bool UsesPlaceholder => !string.IsNullOrEmpty(placeholderId) && (frames == null || frames.Length == 0);
         public KingOfNothing.Core.DiceSpec HealthDice => healthDice;
@@ -184,6 +227,9 @@ namespace KingOfNothing.World
 
         public void EditorSetStump(SpawnableDefinition newStump) => stump = newStump;
 
+        /// <summary>No separate "damaged" pictures (a growing plant shows its stage).</summary>
+        public void EditorClearDamagedFrames() => damagedFrames = new Sprite[0];
+
         public void EditorSetFreshness(float days, int cookedValue)
         {
             freshDays = days;
@@ -221,6 +267,9 @@ namespace KingOfNothing.World
             return true;
         }
 
+        /// <summary>Removes the drops that match (an item taken out of the game). Returns how many went.</summary>
+        public int EditorRemoveDrops(System.Predicate<DropEntry> match) => drops.RemoveAll(d => d == null || match(d));
+
         public void EditorSetMovable(bool movable) => movableByCharacters = movable;
 
         public bool EditorMovementConfigured => movementConfigured;
@@ -247,11 +296,33 @@ namespace KingOfNothing.World
         /// <summary>Marks the version of the defaults written by the asset builder (kon15: 15).</summary>
         public void EditorSetDataVersion(int version) => dataVersion = version;
 
+        public void EditorSetGrowth(List<GrowthLook> looks, float stageHours, Sprite overlay, Vector2 overlayOffset, SpawnableDefinition fruit, int amount, float hours)
+        {
+            growthLooks = looks ?? new List<GrowthLook>();
+            growthStageHours = stageHours;
+            fruitOverlay = overlay;
+            fruitOverlayOffset = overlayOffset;
+            fruitItem = fruit;
+            fruitAmount = amount;
+            fruitHours = hours;
+        }
+
+        public void EditorSetLight(float radius, Color color, float burnHours, SpawnableDefinition burnt)
+        {
+            lightRadius = radius;
+            lightColor = color;
+            burnsOutHours = burnHours;
+            burntInto = burnt;
+        }
+
         public void EditorSetFrames(Sprite[] newFrames, bool newAnimate)
         {
             frames = newFrames ?? new Sprite[0];
             animate = newAnimate;
         }
+
+        /// <summary>Transparent space under the visible base of the sprite (units, before scaling).</summary>
+        public void EditorSetGroundInset(float inset) => groundInset = inset;
 
         public void EditorSetMovement(bool newWalkThrough, float newSpeed, Vector2 newHitboxSize, Vector2 newHitboxOffset, bool newFade)
         {

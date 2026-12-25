@@ -23,7 +23,7 @@ namespace KingOfNothing.Utilities
         public static Sprite Square => square != null ? square : square = MakeSolid(4, new Vector2(0.5f, 0.5f), 4f);
         /// <summary>White 1x1 cell square standing on its bottom edge (placeholder objects on the ground).</summary>
         public static Sprite BottomSquare => bottomSquare != null ? bottomSquare : bottomSquare = MakeSolid(4, new Vector2(0.5f, 0f), 4f);
-        /// <summary>Speech bubble: white rounded box with a thin dark frame and a small tail, 1 cell wide.</summary>
+        /// <summary>Speech bubble: white rounded box with a thin dark frame and a tail at its lower left corner, 1 cell wide.</summary>
         public static Sprite Bubble => bubble != null ? bubble : bubble = MakeBubble(48);
         /// <summary>Radial soft disc (light, glow, fog holes), 1 cell across.</summary>
         public static Sprite SoftCircle => softCircle != null ? softCircle : softCircle = Make(32, (x, y) =>
@@ -81,14 +81,14 @@ namespace KingOfNothing.Utilities
             for (int x = 0; x < size; x++)
             {
                 float u = (x + 0.5f) / size, v = (y + 0.5f) / h;
-                // Body: rounded box from v 0.2 to 1; tail: small triangle under the middle
+                // Body: rounded box from v 0.2 to 1; tail: a triangle from the left end of its lower edge down to the corner
                 float bx = Mathf.Clamp(u, radius, 1f - radius), by = Mathf.Clamp(v, 0.2f + radius, 1f - radius);
                 float d = (new Vector2(u, v) - new Vector2(bx, by)).magnitude;
                 bool body = v >= 0.2f && d <= radius;
-                bool tail = v < 0.22f && v > 0.02f && Mathf.Abs(u - 0.5f) < (v - 0.02f) * 0.6f;
+                float from = v * 0.8f, to = 0.02f + v * 1.9f;
+                bool tail = v < 0.24f && u > from && u < to;
                 if (!body && !tail) { pixels[y * size + x] = Color.clear; continue; }
-                bool edge = body ? d > radius - 0.045f || v < 0.245f && !tail && Mathf.Abs(u - 0.5f) > 0.12f
-                                 : Mathf.Abs(Mathf.Abs(u - 0.5f) - (v - 0.02f) * 0.6f) < 0.04f;
+                bool edge = body ? d > radius - 0.045f || v < 0.245f && u > 0.42f : u < from + 0.045f || u > to - 0.05f;
                 pixels[y * size + x] = edge ? frame : Color.white;
             }
             texture.SetPixels(pixels);

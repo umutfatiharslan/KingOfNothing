@@ -138,7 +138,11 @@ namespace KingOfNothing.Special
             st.playing = on;
             v.OzanPlaying = on;
             if (!on) v.AddJournal(JournalLines.OzanStops);
-            if (on) HandItem.Show(v, PH.SmallHarp, new Vector2(0.25f, 0.4f));
+            // the bard's own pictures (Bard_Sing with his lute) when there are any, else the small harp in his hand
+            var sing = v.Movement != null && v.Movement.Animations != null ? v.Movement.Animations.sing : null;
+            bool drawn = sing != null && sing.Length > 0;
+            if (v.Movement != null) v.Movement.LoopOverride = on && drawn ? sing : null;
+            if (on && !drawn) HandItem.Show(v, PH.SmallHarp, new Vector2(0.25f, 0.4f));
             else HandItem.Hide(v, PH.SmallHarp);
             PlayingChanged?.Invoke(on);
         }
@@ -148,6 +152,11 @@ namespace KingOfNothing.Special
             if (v == null || v.IsDead) return;
             float hours = GameClock.HoursFromSeconds(Time.deltaTime);
             v.OzanPlaying = Playing;
+            if (v.Movement != null && v.Movement.Animations != null)
+            {
+                var sing = v.Movement.Animations.sing;
+                v.Movement.LoopOverride = Playing && sing != null && sing.Length > 0 ? sing : null;
+            }
             // a stun or a knock interrupts the music (not with Unshakable or Endless Melody)
             bool steady = v.Stats.Has(StatType.Defense, 20) || v.Stats.Has(StatType.MusicMastery, 20);
             if (Playing && !steady && v.Status != null && v.Status.IsStunned)
@@ -202,7 +211,15 @@ namespace KingOfNothing.Special
             nextNote = Time.time + Mathf.Lerp(1.6f, 0.5f, st.breath / 100f);
             var head = v.GroundPoint + new Vector2(UnityEngine.Random.Range(-0.3f, 0.3f), 1.2f);
             Effects.Puff(head, new Color(0.42f, 0.35f, 0.8f, 0.85f), 0.12f, 0.2f, 1.4f, new Vector2(UnityEngine.Random.Range(-0.15f, 0.15f), 0.6f));
+            // now and then a note in his bubble (Note1..Note5: only the bard shows them)
+            if (Time.time >= nextNoteBubble && !SpeechBubble.HasBubble(v.transform))
+            {
+                nextNoteBubble = Time.time + UnityEngine.Random.Range(5f, 9f);
+                SpeechBubble.ShowIcon(v.transform, 1.45f, BubbleIcon.Note);
+            }
         }
+
+        float nextNoteBubble;
 
         /// <summary>Lullaby (Music 10): every 30 s enemies within 4 cells fall asleep for 6 s (Will DC 12); damage wakes them.</summary>
         void Lullaby()

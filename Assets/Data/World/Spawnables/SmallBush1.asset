@@ -12,17 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10a4a630219e95a47ad23e0674ee93b3, type: 3}
   m_Name: SmallBush1
   m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.World.SpawnableDefinition
-  displayName: "K\xFC\xE7\xFCk \xC7al\u0131 1"
+  displayName: "K\xFC\xE7\xFCk \xC7al\u0131"
   kind: 3
   frames:
-  - {fileID: 21300000, guid: 8d948c93441bd1e439740b30c77b6b23, type: 3}
+  - {fileID: 718526331, guid: d38ee2f955f300546aa1d99f8a080c96, type: 3}
   animate: 0
   animationFps: 10
   prefabOverride: {fileID: 0}
   visualScale: 1
   tint: {r: 1, g: 1, b: 1, a: 1}
   footprint: {x: 1, y: 1}
-  groundInset: 0.3
+  groundInset: 0.02
   blocksBuilding: 0
   walkThrough: 1
   walkThroughSpeed: 0.7
@@ -41,12 +41,51 @@ MonoBehaviour:
   damagedFrames: []
   movableByCharacters: 0
   interactionTool: 0
-  dataVersion: 15
+  dataVersion: 20
   stump: {fileID: 0}
   foodValue: 0
   rawFood: 0
   cookedEquivalent: 0
   freshDays: 0
+  growthLooks:
+  - name: 1Mini_Bush
+    stages:
+    - {fileID: 718526331, guid: d38ee2f955f300546aa1d99f8a080c96, type: 3}
+    - {fileID: 400026602, guid: b79ae37316c83b246a9ba5212fd94d24, type: 3}
+  - name: 2Mini_Bush
+    stages:
+    - {fileID: 296962750, guid: 142cbc4e5d89f1c4e8571a21b19d41e9, type: 3}
+    - {fileID: 2034268815, guid: 4468007ebecbaae4b91fffda4281f9a9, type: 3}
+  - name: 3Mini_Bush
+    stages:
+    - {fileID: 870303113, guid: 0d729c2979f05b94c879432cb3c6fcca, type: 3}
+    - {fileID: -943349899, guid: 7214c2a71a14b5747a54c255df329ea8, type: 3}
+  - name: 4Mini_Bush
+    stages:
+    - {fileID: 713510247, guid: fa95a2d7afa2c62408ab3ba7a5b42b2b, type: 3}
+    - {fileID: -1415749055, guid: 31631c3a5bf156943b366a37f45703da, type: 3}
+  - name: 5Mini_Bush
+    stages:
+    - {fileID: -2008899770, guid: 4a833b0e83203d3469854cbb33176852, type: 3}
+    - {fileID: -702659858, guid: dc9a653e305b87a44bfce28359af77f6, type: 3}
+  - name: 6Mini_Bush
+    stages:
+    - {fileID: -2082314926, guid: 4e10146a51f85344b9bd1d1a78dde623, type: 3}
+    - {fileID: -453701417, guid: e764663a4cab87b4bb39e06bfd80ab66, type: 3}
+  - name: 7Mini_Bush
+    stages:
+    - {fileID: -2095273668, guid: 5761a1ee89dd0474a8ffd233caf29e3f, type: 3}
+    - {fileID: 771335848, guid: 9d559979641864041887dcc4de254fa2, type: 3}
+  growthStageHours: 24
+  fruitOverlay: {fileID: 0}
+  fruitOverlayOffset: {x: 0, y: 0.0546875}
+  fruitItem: {fileID: 0}
+  fruitAmount: 3
+  fruitHours: 36
+  lightRadius: 0
+  lightColor: {r: 1, g: 0.72, b: 0.35, a: 0.32}
+  burnsOutHours: 0
+  burntInto: {fileID: 0}
   placeholderId: 
   healthDice:
     count: 0

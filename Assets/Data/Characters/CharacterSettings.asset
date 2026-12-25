@@ -77,10 +77,14 @@ MonoBehaviour:
   rawFish: {fileID: 11400000, guid: e37fd36cf1987914e9993ef0b0622742, type: 2}
   cookedFish: {fileID: 11400000, guid: f442578c701917b43b6629fd3f847c94, type: 2}
   vegetable: {fileID: 11400000, guid: fdb2d775bdc4cee4a8aa13954534b75b, type: 2}
-  fruit: {fileID: 11400000, guid: c84b5b8475ddd1c4b8d29ff8ff2cd8d7, type: 2}
   grain: {fileID: 11400000, guid: 41ba0994ef61e7046b92713b8bd9f219, type: 2}
+  berry: {fileID: 11400000, guid: 28fb864d8291fb64cbd345732e93345c, type: 2}
+  torchUnlit: {fileID: 11400000, guid: 6e3348b4e2a930e41b7a0415ac822490, type: 2}
+  torch: {fileID: 11400000, guid: 31975b3ec2d2c1440a20374e8c2288c6, type: 2}
+  torchBurned: {fileID: 11400000, guid: f490e48dd7184f74c844cc6b3183dbe8, type: 2}
+  torchHandOffset: {x: 0.3, y: 0.5}
+  torchHeight: 0.55
   seed: {fileID: 11400000, guid: 3b6550ec91f398f45b38890a099ec818, type: 2}
-  wool: {fileID: 11400000, guid: 59d2efafa50515c48aaadb5d5927556c, type: 2}
   smallBone: {fileID: 11400000, guid: 96129a36a8373694ba0dc4465daad600, type: 2}
   skull: {fileID: 11400000, guid: 424c2057ddedb2342949337cbb58a0c6, type: 2}
   wood: {fileID: 11400000, guid: 84b4c11467022ff4896d4d95d158e3b3, type: 2}
@@ -103,28 +107,51 @@ MonoBehaviour:
   endOfWallsBonus: 0.1
   shieldTitleReduction: 0.05
   keeperHealBonus: 0.1
-  book:
-    desks:
-    - {fileID: 2800000, guid: 5ba05f9638ddedf41b781ab577bf521f, type: 3}
-    - {fileID: 2800000, guid: 5b73e7ff067f52d48b2002f3eee9bddd, type: 3}
-    - {fileID: 2800000, guid: 916c0a082cba5a64cae69f55f99e5cc2, type: 3}
-    - {fileID: 2800000, guid: 552fe6624b8c8604cbeffb8a3590a390, type: 3}
-    page: {fileID: 2800000, guid: b152f27e29764c449a6c7b846f53dfdc, type: 3}
-    pageBorder: 30
-    ribbon: {fileID: 2800000, guid: 52138e6c2b04f4542bc779184ef2b651, type: 3}
-    tab: {fileID: 2800000, guid: a5b5f909fe6ac5e47a3fb7d0c2649ff7, type: 3}
-    tabActive: {fileID: 2800000, guid: 85bc976fb75bef746963648059ab1276, type: 3}
-    portraitFrame: {fileID: 2800000, guid: b37fff46a802bf8428e96546fcf0a18c, type: 3}
-    slotFrame: {fileID: 2800000, guid: 28c2aba59f2e6c34aaa75032bba29ca2, type: 3}
-    check: {fileID: 2800000, guid: 349dcc8e5c68e864b9f42562588e57f1, type: 3}
-    pixelScale: 1.75
+  bubbleArt:
+    human: {fileID: -1379384882, guid: f56c1117b9f013f4d8dfea268dcb8573, type: 3}
+    goblin:
+    - {fileID: -1895089861, guid: bfd627d92fd6b1243a73909633195b7a, type: 3}
+    - {fileID: 1104286761, guid: 8bbaa1137a77b7c4ba7ce3892b5c4a6e, type: 3}
+    gruk: {fileID: 1181028618, guid: d83bdd5fa6c690849a48f545940afecf, type: 3}
+    you: {fileID: -1961915461, guid: 49ff24adc71c0544aa539c2fc04cab64, type: 3}
+    agree: {fileID: 1929042121, guid: 2a034a299e73304409c3f344fa87e1ca, type: 3}
+    angry: {fileID: -1235398277, guid: 24d8cad6b6516914facc4c6301b03429, type: 3}
+    annoyed: {fileID: 607641977, guid: 48076fad5346fca41bca6278aa464575, type: 3}
+    book: {fileID: 1692365475, guid: edd390a85b8da3a45ae84a509b9b8ac9, type: 3}
+    cloud: {fileID: -2128328543, guid: 915935c58226ff448ba4f6f56c09e76d, type: 3}
+    exclamation: {fileID: -1091950723, guid: 4c484bcd3c65b0142b7865b3c8d14bbd, type: 3}
+    happy: {fileID: -1282592585, guid: ad222761a55e9204682c38f0bf3fd69d, type: 3}
+    heart: {fileID: 210086670, guid: d8c05d3cf9bc4354cbafb0f9eff4d166, type: 3}
+    heartBroken: {fileID: -121275724, guid: c54befc1aeed42742bdb112ace8c80ac, type: 3}
+    idea: {fileID: 1211333730, guid: 8dabfc54faaf3a5458fc1ab85bc34d0a, type: 3}
+    levelUp: {fileID: 1245215755, guid: 29372beb8551bc9478bddce399db37c1, type: 3}
+    pen: {fileID: 1608094061, guid: 941ee051f4aad0f4d8762b8025ce4969, type: 3}
+    question: {fileID: -459599058, guid: 1a3dbf7cd5de8fd4bba1e689e80da5c7, type: 3}
+    star: {fileID: -717343993, guid: 1ec982c00116c474881ea015a4e141b7, type: 3}
+    sleep: {fileID: -307205272, guid: 594101604b0ba964da06adbe1c075a9d, type: 3}
+    sun: {fileID: 1310918174, guid: e16c5f272cc4cf44da815f4e691fc214, type: 3}
+    waiting: {fileID: 612830237, guid: 0e0c02e3f6912cc4f83b925b5b6bec70, type: 3}
+    coin: {fileID: 1024259012, guid: 5a1c5d79c38be3f48adb041291d74294, type: 3}
+    swords: {fileID: 701206158, guid: 0c2f8a5e5f8159c4f9d83d9c0aad688b, type: 3}
+    notes:
+    - {fileID: 691103086, guid: 136e8b3cdcf63b84d957fc1752850ed0, type: 3}
+    - {fileID: -749645705, guid: 2e356d49e394f5a4f802ea613595265e, type: 3}
+    - {fileID: -363926968, guid: 68c3259b2d1115349aaec818390745d3, type: 3}
+    - {fileID: 967624097, guid: 569f9dd6d289f78419760a121c5353ce, type: 3}
+    - {fileID: 918691613, guid: 2e9c93541f11fd74bb9703748577d07c, type: 3}
+    size: 0.75
+    iconShare: 0.5
+    wordShare: 0.8
   bubbleCooldown: 30
+  soldierAggroRadius: 7
+  sleepSearchRadius: 30
   penBubbleChance: 0.2
   faces: []
   moodBubbleInterval: 20
   moodBubbleChance: 0.08
   equipSeconds: 8
   startHour: 6
+  startingBread: 120
   defaultSchedule: 020000000200000002000000020000000200000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000100000001000000010000000200000002000000
   settlementRadius: 25
   repairBelow: 0.85

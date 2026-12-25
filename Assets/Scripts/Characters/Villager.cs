@@ -174,7 +174,7 @@ namespace KingOfNothing.Characters
             role = savedRole;
             origin = savedOrigin;
             ApplyRoleLook();
-            if (nameTag != null) WorldText.SetText(nameTag, FullName);
+            RefreshNameTag();
         }
 
         public void LoadParts(VillagerIdentity savedIdentity, MoodState savedMood, List<InventoryItem> savedInventory,
@@ -463,17 +463,34 @@ namespace KingOfNothing.Characters
         {
             if (unit == null) unit = GetComponent<Unit>();
             if (unit == null) return;
+            // Wood or gold: the Tiny Swords carrying sheets; a lit torch: in the hand with its light; anything else
+            // with a picture: held above the head
             var carry = ResourceType.None;
+            Sprite held = null;
+            SpawnableDefinition torch = null;
             foreach (var it in inventory)
             {
                 if (it == null || !it.Stackable) continue;
                 var def = ItemNames.Definition(it.id);
                 if (def == null) continue;
+                if (def.LightRadius > 0f)
+                {
+                    if (torch == null) torch = def;
+                    continue;
+                }
                 var r = def.ResourceType;
-                if (r == ResourceType.None && def.IsFood) r = ResourceType.Meat;
-                if (r != ResourceType.None && unit.ShowsCarried(r)) { carry = r; break; }
+                if ((r == ResourceType.Wood || r == ResourceType.Gold) && unit.ShowsCarried(r))
+                {
+                    carry = r;
+                    held = null;
+                    break;
+                }
+                if (held == null) held = ItemNames.HeldPicture(def);
             }
             unit.InventoryCarry = carry;
+            unit.HeldItemSprite = held;
+            if (torch != null) KingOfNothing.Visuals.HeldTorch.Show(this, torch, C.torchHandOffset, C.torchHeight);
+            else KingOfNothing.Visuals.HeldTorch.Hide(this);
         }
 
         public InventoryItem FindItem(string itemId) => inventory.Find(i => i != null && i.id == itemId);
@@ -519,9 +536,10 @@ namespace KingOfNothing.Characters
                 short.MaxValue - 10, TextAnchor.LowerCenter);
         }
 
+        /// <summary>Over the head only the name; the title stands before it in the book (FullName).</summary>
         public void RefreshNameTag()
         {
-            if (nameTag != null) WorldText.SetText(nameTag, FullName);
+            if (nameTag != null) WorldText.SetText(nameTag, DisplayName);
         }
     }
 }

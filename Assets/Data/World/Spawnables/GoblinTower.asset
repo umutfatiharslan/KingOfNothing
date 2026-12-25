@@ -15,8 +15,11 @@ MonoBehaviour:
   displayName: "G\xF6zc\xFC Kulesi"
   kind: 0
   frames:
-  - {fileID: 21300000, guid: b4f877a82a4c0e340aff2cdf9ad190bd, type: 3}
-  animate: 0
+  - {fileID: -5443547844040458350, guid: b4f877a82a4c0e340aff2cdf9ad190bd, type: 3}
+  - {fileID: 1609324871089018516, guid: b4f877a82a4c0e340aff2cdf9ad190bd, type: 3}
+  - {fileID: 294189858064011285, guid: b4f877a82a4c0e340aff2cdf9ad190bd, type: 3}
+  - {fileID: -194081275239146009, guid: b4f877a82a4c0e340aff2cdf9ad190bd, type: 3}
+  animate: 1
   animationFps: 10
   prefabOverride: {fileID: 0}
   visualScale: 1
@@ -44,6 +47,17 @@ MonoBehaviour:
   rawFood: 0
   cookedEquivalent: 0
   freshDays: 0
+  growthLooks: []
+  growthStageHours: 24
+  fruitOverlay: {fileID: 0}
+  fruitOverlayOffset: {x: 0, y: 0.05}
+  fruitItem: {fileID: 0}
+  fruitAmount: 3
+  fruitHours: 24
+  lightRadius: 0
+  lightColor: {r: 1, g: 0.72, b: 0.35, a: 0.32}
+  burnsOutHours: 0
+  burntInto: {fileID: 0}
   placeholderId: 
   healthDice:
     count: 0

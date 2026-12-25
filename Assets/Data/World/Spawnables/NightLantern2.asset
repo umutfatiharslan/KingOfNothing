@@ -14,11 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KingOfNothing.World.SpawnableDefinition
   displayName: Gece Kandili
   kind: 17
-  frames: []
+  frames:
+  - {fileID: 160055039, guid: 3c670f990618c414199e5f059834a873, type: 3}
   animate: 0
   animationFps: 10
   prefabOverride: {fileID: 0}
-  visualScale: 1
+  visualScale: 1.6
   tint: {r: 1, g: 1, b: 1, a: 1}
   footprint: {x: 1, y: 1}
   groundInset: 0.3
@@ -37,13 +38,24 @@ MonoBehaviour:
   damagedFrames: []
   movableByCharacters: 0
   interactionTool: 0
-  dataVersion: 15
+  dataVersion: 19
   stump: {fileID: 0}
   foodValue: 0
   rawFood: 0
   cookedEquivalent: 0
   freshDays: 0
-  placeholderId: lantern_step
+  growthLooks: []
+  growthStageHours: 24
+  fruitOverlay: {fileID: 0}
+  fruitOverlayOffset: {x: 0, y: 0.05}
+  fruitItem: {fileID: 0}
+  fruitAmount: 3
+  fruitHours: 24
+  lightRadius: 0
+  lightColor: {r: 1, g: 0.72, b: 0.35, a: 0.32}
+  burnsOutHours: 0
+  burntInto: {fileID: 0}
+  placeholderId: 
   healthDice:
     count: 0
     sides: 0
